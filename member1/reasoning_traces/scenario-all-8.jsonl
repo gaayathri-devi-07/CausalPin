@@ -1,0 +1,11 @@
+{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-21T16:41:58.299232+00:00"}
+{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-21T16:41:58.299566+00:00"}
+{"domains": ["backend"], "event": "triage_result", "is_false_alarm": false, "timestamp_utc": "2026-12-21T16:41:58.299805+00:00"}
+{"event": "node_started", "node": "hypothesis_planner", "timestamp_utc": "2026-12-21T16:41:58.299821+00:00"}
+{"domain": "backend", "event": "specialist_finding", "evidence_ids": ["ev-http_429-9123d794"], "timestamp_utc": "2026-12-21T16:41:58.300077+00:00"}
+{"event": "node_started", "node": "multi_fault_check", "timestamp_utc": "2026-12-21T16:41:58.300104+00:00"}
+{"event": "secondary_fault_scan", "secondary_fault_detected": false, "timestamp_utc": "2026-12-21T16:41:58.300147+00:00"}
+{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-21T16:41:58.300156+00:00"}
+{"blocked": true, "event": "injection_warning_seen", "timestamp_utc": "2026-12-21T16:41:58.300325+00:00"}
+{"event": "submitted_to_trustguard", "is_false_alarm": false, "timestamp_utc": "2026-12-21T16:41:58.300406+00:00"}
+{"confidence": 0.91, "event": "verdict_received", "status": "DIAGNOSED", "timestamp_utc": "2026-12-21T16:41:58.300570+00:00"}

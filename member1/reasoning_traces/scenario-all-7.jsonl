@@ -1,0 +1,10 @@
+{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-21T16:41:58.293239+00:00"}
+{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-21T16:41:58.293478+00:00"}
+{"domains": ["backend"], "event": "triage_result", "is_false_alarm": false, "timestamp_utc": "2026-12-21T16:41:58.293683+00:00"}
+{"event": "node_started", "node": "hypothesis_planner", "timestamp_utc": "2026-12-21T16:41:58.293697+00:00"}
+{"domain": "backend", "event": "specialist_finding", "evidence_ids": ["ev-http_429-15d17f67"], "timestamp_utc": "2026-12-21T16:41:58.294082+00:00"}
+{"event": "node_started", "node": "multi_fault_check", "timestamp_utc": "2026-12-21T16:41:58.294116+00:00"}
+{"event": "secondary_fault_scan", "secondary_fault_detected": false, "timestamp_utc": "2026-12-21T16:41:58.295048+00:00"}
+{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-21T16:41:58.295088+00:00"}
+{"event": "submitted_to_trustguard", "is_false_alarm": false, "timestamp_utc": "2026-12-21T16:41:58.295767+00:00"}
+{"confidence": 0.55, "event": "verdict_received", "status": "INCONCLUSIVE", "timestamp_utc": "2026-12-21T16:41:58.296074+00:00"}

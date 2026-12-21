@@ -1,0 +1,10 @@
+{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-21T16:41:58.268370+00:00"}
+{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-21T16:41:58.268519+00:00"}
+{"domains": ["database", "infrastructure"], "event": "triage_result", "is_false_alarm": false, "timestamp_utc": "2026-12-21T16:41:58.271940+00:00"}
+{"event": "node_started", "node": "hypothesis_planner", "timestamp_utc": "2026-12-21T16:41:58.271965+00:00"}
+{"domain": "database", "event": "specialist_finding", "evidence_ids": ["ev-sql_semantics-c16d948a"], "timestamp_utc": "2026-12-21T16:41:58.276602+00:00"}
+{"event": "node_started", "node": "multi_fault_check", "timestamp_utc": "2026-12-21T16:41:58.276848+00:00"}
+{"event": "secondary_fault_scan", "secondary_fault_detected": false, "timestamp_utc": "2026-12-21T16:41:58.276904+00:00"}
+{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-21T16:41:58.276911+00:00"}
+{"event": "submitted_to_trustguard", "is_false_alarm": false, "timestamp_utc": "2026-12-21T16:41:58.277137+00:00"}
+{"confidence": 0.91, "event": "verdict_received", "status": "DIAGNOSED", "timestamp_utc": "2026-12-21T16:41:58.277366+00:00"}

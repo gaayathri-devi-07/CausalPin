@@ -1,0 +1,6 @@
+{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-21T16:41:58.289693+00:00"}
+{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-21T16:41:58.289925+00:00"}
+{"domains": [], "event": "triage_result", "is_false_alarm": true, "timestamp_utc": "2026-12-21T16:41:58.290344+00:00"}
+{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-21T16:41:58.290370+00:00"}
+{"event": "submitted_to_trustguard", "is_false_alarm": true, "timestamp_utc": "2026-12-21T16:41:58.291106+00:00"}
+{"confidence": 0.91, "event": "verdict_received", "status": "FALSE_ALARM", "timestamp_utc": "2026-12-21T16:41:58.291254+00:00"}

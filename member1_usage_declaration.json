@@ -1,0 +1,118 @@
+{
+  "external_services": [
+    "None in replay mode"
+  ],
+  "runs": [
+    {
+      "estimated_cost_usd": 4.01e-05,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "680ff6d073ba95a4939fde3499f6dc19fd3a9ad991254c0b837e6a2e14faa452;7659f74fc8561d61ba1d5b39b0a0e51c1142590ae31c24d6d94d244ed2720855",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 363,
+      "tokens_out": 38,
+      "tokens_saved_by_triage": 3100,
+      "tool_calls": 2
+    },
+    {
+      "estimated_cost_usd": 2.0799999999999997e-05,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "076540c30108ba670dd4f61038e0c8cfd35813e44adf80d980114a0acf11b93e",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 189,
+      "tokens_out": 19,
+      "tokens_saved_by_triage": 3100,
+      "tool_calls": 1
+    },
+    {
+      "estimated_cost_usd": 4.26e-05,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "89dd986a803c37ed87f0604f91261fd64c7657dcf2351f98f5cb5bb9bb787940;88049580afad704069d7473113e8356babc8c79caa5fc3bc05ce02bd3f84e6f6",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 388,
+      "tokens_out": 38,
+      "tokens_saved_by_triage": 3100,
+      "tool_calls": 2
+    },
+    {
+      "estimated_cost_usd": 4.34e-05,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "f6415b27031b8c5c589e43a0d7b30e9ba01b6a487e1a6c77802e69fea786364e;11d2da2b5f3faa003a58c71a25f5c5c4d7f35481f16ccb5f0d2e21d8352e172f",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 396,
+      "tokens_out": 38,
+      "tokens_saved_by_triage": 3100,
+      "tool_calls": 2
+    },
+    {
+      "estimated_cost_usd": 3.8199999999999993e-05,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "b504ab3846299928c6ce7c6c5b55b895e6f7f5057cb9e28a22e6546183991dd5;e0731bcfff25823aefca8115629d21569d4d10964af64fea495ff7eb4226f18c",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 344,
+      "tokens_out": 38,
+      "tokens_saved_by_triage": 3100,
+      "tool_calls": 2
+    },
+    {
+      "estimated_cost_usd": 0.0,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens_saved_by_triage": 3200,
+      "tool_calls": 0
+    },
+    {
+      "estimated_cost_usd": 1.89e-05,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "5d42f41900ed4f7a8eab8448da30c430f822e89c5a5369b2937cede0757b2934",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 170,
+      "tokens_out": 19,
+      "tokens_saved_by_triage": 3100,
+      "tool_calls": 1
+    },
+    {
+      "estimated_cost_usd": 2.28e-05,
+      "exact_mode": "replay",
+      "latency_ms": 0,
+      "model_version": "gemini-3.6-flash",
+      "prompt_sha256": "4f2d66e2d65ab3003ed46a6c70880b72f0d141b6296a3b5440c294db6c28d2f2",
+      "seed": 42,
+      "temperature": 0.0,
+      "tokens_in": 209,
+      "tokens_out": 19,
+      "tokens_saved_by_triage": 3100,
+      "tool_calls": 1
+    }
+  ],
+  "totals": {
+    "estimated_cost_usd": 0.00022679999999999998,
+    "tokens_in": 2059,
+    "tokens_out": 209,
+    "tokens_saved_by_triage": 24900,
+    "tool_calls": 11
+  }
+}
