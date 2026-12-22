@@ -1,0 +1,22 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python environment and cache
+.venv/
+**/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Signing keys and local evidence
+member2/keys/
+*.pem
+*.key
+member2/evidence_storage/
+
+# Generated evaluation report
+member2/evals/evaluation_report.json
