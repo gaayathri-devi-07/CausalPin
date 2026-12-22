@@ -1,12 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import uuid
 from pathlib import Path
 from typing import Any, Literal
 
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
 from pydantic import BaseModel, Field
@@ -283,7 +284,7 @@ def usage_report() -> dict[str, Any]:
 
 
 @app.post("/api/v1/investigations/{run_id}/verify-signature")
-def verify_stored_signature(run_id: str, payload: Any = Body(default=None)) -> dict[str, Any]:
+async def verify_stored_signature(run_id: str, request: Request) -> dict[str, Any]:
     detail = store.get(run_id)
     if detail is None:
         raise HTTPException(status_code=404, detail="Investigation not found")
@@ -293,14 +294,19 @@ def verify_stored_signature(run_id: str, payload: Any = Body(default=None)) -> d
     if not isinstance(report, dict) or not isinstance(signature, dict):
         raise HTTPException(status_code=409, detail="No signed report is stored for this run")
 
-    candidate_report = report
-    if payload is not None:
-        if isinstance(payload, dict) and isinstance(payload.get("report"), dict):
-            candidate_report = payload["report"]
-        elif isinstance(payload, dict):
-            candidate_report = payload
-        else:
+    raw_body = await request.body()
+    payload: Any = None
+    if raw_body.strip():
+        try:
+            payload = json.loads(raw_body)
+        except json.JSONDecodeError as error:
+            raise HTTPException(status_code=422, detail="Expected valid JSON.") from error
+        if not isinstance(payload, dict):
             raise HTTPException(status_code=422, detail="Expected a report object")
+
+    candidate_report = report
+    if isinstance(payload, dict) and payload:
+        candidate_report = payload.get("report") if isinstance(payload.get("report"), dict) else payload
 
     from member2.app.signatures.ed25519_signer import Ed25519Signer
 

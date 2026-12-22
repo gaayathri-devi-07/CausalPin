@@ -115,14 +115,26 @@ def test_dashboard_api_all_nine_routes_and_signature_tamper_detection(tmp_path, 
     assert usage.status_code == 200
     assert usage.json()["total_runs"] == 2
 
-    valid_signature = client.post(f"/api/v1/investigations/{run_id}/verify-signature")
-    assert valid_signature.json()["signature_valid"] is True
+    empty_body_signature = client.post(f"/api/v1/investigations/{run_id}/verify-signature", content=b"")
+    assert empty_body_signature.json()["signature_valid"] is True
+
+    empty_object_signature = client.post(
+        f"/api/v1/investigations/{run_id}/verify-signature",
+        json={},
+    )
+    assert empty_object_signature.json()["signature_valid"] is True
 
     tampered_report = dict(detail["report"])
     tampered_report["summary"] = "tampered"
     tampered_signature = client.post(
         f"/api/v1/investigations/{run_id}/verify-signature",
-        json={"report": tampered_report},
+        json=tampered_report,
     )
     assert tampered_signature.json()["signature_valid"] is False
     assert tampered_signature.json()["tamper_reason"]
+
+    non_dict_payload = client.post(
+        f"/api/v1/investigations/{run_id}/verify-signature",
+        json=[],
+    )
+    assert non_dict_payload.status_code == 422
