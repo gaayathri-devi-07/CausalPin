@@ -17,6 +17,7 @@ def export_usage() -> tuple[Path, Path]:
 
     declaration = {
         "runs": runs,
+        "estimation_note": "estimated (replay mode)",
         "totals": {
             "tokens_in": sum(item["tokens_in"] for item in runs),
             "tokens_out": sum(item["tokens_out"] for item in runs),
@@ -33,6 +34,7 @@ def export_usage() -> tuple[Path, Path]:
     md_lines = [
         "# Member 1 Usage Declaration",
         "",
+        "- Token and cost figures: estimated (replay mode)",
         f"- Tokens in: {declaration['totals']['tokens_in']}",
         f"- Tokens out: {declaration['totals']['tokens_out']}",
         f"- Tool calls: {declaration['totals']['tool_calls']}",

@@ -2,6 +2,8 @@
 .env
 .env.*
 !.env.example
+.local_keys/
+.runtime_data/
 
 # Python environment and cache
 .venv/
@@ -13,6 +15,7 @@ __pycache__/
 htmlcov/
 
 # Signing keys and local evidence
+keys/
 member2/keys/
 *.pem
 *.key

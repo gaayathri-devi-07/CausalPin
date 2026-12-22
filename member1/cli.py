@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .coordinator import run_investigation
-from .gateway_client import MockGatewayClient
+from .gateway_client import MockGatewayClient, TrustGuardGatewayAdapter
 from .ingest import ingest_from_uploaded_files
 from .scenario_logic import SCENARIOS
 
@@ -15,6 +15,7 @@ def main() -> None:
     parser.add_argument("--scenario", default="all", help="1..8, all, or helper fixture name")
     parser.add_argument("--input", action="append", default=[], help="Uploaded signal file")
     parser.add_argument("--mode", choices=["replay", "live", "ollama"], default="replay")
+    parser.add_argument("--gateway", choices=["mock", "trustguard"], default="mock")
     args = parser.parse_args()
 
     inputs: list[dict]
@@ -31,7 +32,11 @@ def main() -> None:
     trace_dir.mkdir(exist_ok=True)
     rows = []
     for index, raw in enumerate(inputs, start=1):
-        gateway = MockGatewayClient()
+        gateway = (
+            MockGatewayClient()
+            if args.gateway == "mock"
+            else TrustGuardGatewayAdapter(incident_id=f"cli-{args.scenario}-{index}")
+        )
         result = run_investigation(raw, gateway=gateway, mode=args.mode)
         trace_path = trace_dir / f"scenario-{args.scenario}-{index}.jsonl"
         with trace_path.open("w", encoding="utf-8") as stream:

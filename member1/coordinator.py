@@ -188,6 +188,7 @@ def run_investigation(
         missing_evidence_hints=missing,
         reasoning_trace=trace,
         usage_manifest=usage,
+        regulatory_notices=regulatory,
     )
     _trace(trace, "submitted_to_trustguard", is_false_alarm=triage.is_false_alarm)
     verdict = gateway.submit_investigation(submission)
@@ -211,6 +212,7 @@ def run_investigation(
         "confidence": verdict.confidence,
         "signature_valid": verdict.signature_valid,
         "report_sha256": verdict.report_sha256,
+        "report_bundle": verdict.report_bundle,
         "usage_manifest": usage.model_dump(mode="json"),
         "reasoning_trace": trace,
         "dag_sanity_ok": dag_ok,

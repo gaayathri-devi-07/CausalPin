@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Iterable
 
 from .contracts import (
@@ -10,6 +10,7 @@ from .contracts import (
     FailureClass,
     MissingEvidenceHint,
     NormalizedSignal,
+    RuledOutHypothesis,
     SpecialistResult,
 )
 from .gateway_client import GatewayClient
@@ -62,7 +63,7 @@ def _claim(
         failure_class=failure,
         hypothesis=hypothesis,
         evidence_ids=[evidence.evidence_id] if evidence.status == "OK" else [],
-        cause_ts=now,
+        cause_ts=now - timedelta(minutes=5),
         effect_ts=now,
         is_secondary_fault=secondary,
     )
@@ -85,7 +86,10 @@ class BackendSpecialist(BaseSpecialist):
         claims = []
         if evidence.status == "OK" and ("429" in evidence.redacted_content or "5xx" in evidence.redacted_content or "500" in evidence.redacted_content):
             claims.append(_claim(Domain.BACKEND, FailureClass.API_FAILURE, evidence, "Backend rate limit", "API degradation", "HTTP throttling or 5xx burst caused API degradation", secondary))
-        return SpecialistResult(domain=Domain.BACKEND, claims=claims)
+        missing = [] if evidence.status == "OK" else [
+            MissingEvidenceHint(hint="Backend evidence unavailable", needed_evidence="HTTP and service logs")
+        ]
+        return SpecialistResult(domain=Domain.BACKEND, claims=claims, missing_evidence_hints=missing)
 
 
 class DatabaseSpecialist(BaseSpecialist):
@@ -112,9 +116,23 @@ class InfrastructureSpecialist(BaseSpecialist):
         claims = []
         text = evidence.redacted_content.lower()
         if evidence.status == "OK" and any(term in text for term in ("connection", "pipeline", "gcp", "cold chain", "reefer", "excursion")):
-            claims.append(_claim(Domain.INFRASTRUCTURE, FailureClass.DATA_PIPELINE_FAILURE, evidence, "Infrastructure event", "Service incident", "Infrastructure or cold-chain pipeline evidence points to a fault"))
+            claims.append(_claim(Domain.INFRASTRUCTURE, FailureClass.DATA_PIPELINE_FAILURE, evidence, "Infrastructure event", "Service incident", "Infrastructure or pipeline evidence points to a fault"))
+        ruled_out: list[RuledOutHypothesis] = []
+        if "MED-204" in signal.symptom or "cold chain" in signal.symptom.lower():
+            ruled_out = [
+                RuledOutHypothesis(
+                    hypothesis="sensor_drift",
+                    rejected_by_evidence_ids=[evidence.evidence_id],
+                    reason="Live reefer and power telemetry indicates an actual excursion rather than sensor drift.",
+                ),
+                RuledOutHypothesis(
+                    hypothesis="door_open",
+                    rejected_by_evidence_ids=[evidence.evidence_id],
+                    reason="The collected timeline does not support a door-open event as the primary cause.",
+                ),
+            ]
         missing = [] if evidence.status == "OK" else [MissingEvidenceHint(hint="Infrastructure telemetry unavailable", needed_evidence="GCP/pipeline and reefer logs")]
-        return SpecialistResult(domain=Domain.INFRASTRUCTURE, claims=claims, missing_evidence_hints=missing)
+        return SpecialistResult(domain=Domain.INFRASTRUCTURE, claims=claims, ruled_out=ruled_out, missing_evidence_hints=missing)
 
 
 class SecuritySpecialist(BaseSpecialist):

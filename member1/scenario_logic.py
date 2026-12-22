@@ -20,4 +20,4 @@ SCENARIOS: dict[str, dict[str, Any]] = {
 def scenario_fixture(key: str) -> dict[str, Any]:
     if key not in SCENARIOS:
         raise ValueError(f"Unknown scenario: {key}")
-    return dict(SCANARIOS[key])
+    return dict(SCENARIOS[key])

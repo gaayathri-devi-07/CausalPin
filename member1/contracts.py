@@ -149,6 +149,7 @@ class InvestigationSubmission(BaseModel):
     missing_evidence_hints: list[MissingEvidenceHint]
     reasoning_trace: list[dict[str, Any]]
     usage_manifest: UsageManifest
+    regulatory_notices: list[str] = Field(default_factory=list)
 
 
 class VerifiedResult(BaseModel):
@@ -159,6 +160,7 @@ class VerifiedResult(BaseModel):
     confidence: float
     signature_valid: bool = False
     report_sha256: str = ""
+    report_bundle: dict[str, Any] | None = None
 
 
 TriageResult.model_rebuild()

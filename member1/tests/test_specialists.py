@@ -3,6 +3,7 @@ from member1.ingest import normalize_signal
 from member1.llm_adapter import LLMAdapter
 from member1.specialists import BackendSpecialist
 from member1.prompts import build_specialist_prompt, wrap_untrusted
+from member1.scenario_logic import SCENARIOS
 
 
 def test_specialist_prompt_preserves_redaction_tags_and_wraps_evidence():
@@ -21,3 +22,15 @@ def test_backend_specialist_returns_typed_result():
         normalize_signal({"symptom": "HTTP 429", "metric": "latency", "service": "api"})
     )
     assert result.domain.value == "backend"
+
+
+def test_scenario_one_through_four_have_distinct_fixture_evidence_ids():
+    gateway = MockGatewayClient()
+    evidence_ids = [
+        gateway.fetch_evidence(
+            "sql_semantics",
+            {"scenario": SCENARIOS[str(index)]["scenario"]},
+        ).evidence_id
+        for index in range(1, 5)
+    ]
+    assert len(set(evidence_ids)) == 4

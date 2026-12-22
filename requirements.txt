@@ -1,0 +1,16 @@
+fastapi
+uvicorn
+pydantic
+pydantic-settings
+sqlglot
+psycopg[binary]
+presidio-analyzer
+presidio-anonymizer
+cryptography
+rfc8785
+pytest
+httpx
+langgraph
+networkx
+google-genai
+anthropic
