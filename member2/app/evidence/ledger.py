@@ -144,6 +144,65 @@ class EvidenceLedger:
         with self.storage_path.open("a", encoding="utf-8") as file:
             file.write(self._canonical_json(entry) + "\n")
 
+    def add_evidence_with_provenance(
+        self,
+        evidence: EvidenceRecord,
+        provenance: EvidenceProvenance,
+    ) -> None:
+        """
+        Store evidence and provenance together.
+
+        If either write fails, restore both files to their
+        original sizes to prevent incomplete records.
+        """
+
+        if evidence.evidence_id != provenance.evidence_id:
+            raise ValueError(
+                "Evidence and provenance IDs do not match."
+            )
+
+        paths = [
+            self.storage_path,
+            self.provenance_path,
+        ]
+
+        # Remember the original state of both files.
+        snapshots = {
+            path: (
+                path.exists(),
+                path.stat().st_size if path.exists() else 0,
+            )
+            for path in paths
+        }
+
+        try:
+            self.add_evidence(evidence)
+            self.add_provenance(provenance)
+
+        except Exception:
+            rollback_errors = []
+
+            # Restore both files to their original state.
+            for path in reversed(paths):
+                existed, original_size = snapshots[path]
+
+                try:
+                    if existed:
+                        with path.open("r+b") as file:
+                            file.truncate(original_size)
+                    elif path.exists():
+                        path.unlink()
+
+                except OSError as rollback_error:
+                    rollback_errors.append(rollback_error)
+
+            if rollback_errors:
+                raise OSError(
+                    "Evidence storage failed and rollback was incomplete."
+                ) from rollback_errors[0]
+
+            raise
+
     def get_all_evidence(self) -> list[EvidenceRecord]:
         entries = self._read_entries(self.storage_path)
 
