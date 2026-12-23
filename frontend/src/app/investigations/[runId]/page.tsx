@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -61,6 +61,7 @@ function DetailSkeleton() {
 
 function InvestigationContent() {
   const params = useParams<{ runId: string }>();
+  const router = useRouter();
   const runId = params.runId;
   const [detail, setDetail] = useState<InvestigationDetail | null>(null);
   const [evidence, setEvidence] = useState<EvidenceRecord[]>([]);
@@ -115,7 +116,7 @@ function InvestigationContent() {
     return detail.domino_graph.nodes.map((node) => ({
       id: node.id,
       position: node.position,
-      data: { label: node.data.label },
+      data: { ...node.data },
       className: `rounded-lg border px-3 py-2 text-sm shadow-sm ${statusColor(node.data.status)}`,
     }));
   }, [detail]);
@@ -134,6 +135,7 @@ function InvestigationContent() {
         id: edge.id,
         source: edge.source,
         target: edge.target,
+        data: { ...edge.data },
         label: status,
         style: { stroke: color },
         labelStyle: { fill: color, fontWeight: 600 },
@@ -185,11 +187,11 @@ function InvestigationContent() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading) return <DetailSkeleton />;
+  if (loading)   return <DetailSkeleton />;
 
   if (error || !detail) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-[#f7f8fa] p-5">
+      <main className="detail-error">
         <Card className="max-w-md">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-red-700">
@@ -198,7 +200,7 @@ function InvestigationContent() {
             <CardDescription>{error || "Run not found"}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Button variant="outline" onClick={() => window.history.back()}>
+            <Button variant="outline" onClick={() => router.push("/dashboard")}>
               <ArrowLeft /> Back to dashboard
             </Button>
           </CardContent>
@@ -225,10 +227,13 @@ function InvestigationContent() {
         );
 
   return (
-    <main className="min-h-screen bg-[#f7f8fa] text-[#111827]">
-      <header className="border-b bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 lg:px-8">
-          <Button variant="ghost" onClick={() => window.history.back()}>
+    <main className="page-stack investigation-page">
+      <header className="detail-toolbar">
+        <div className="detail-toolbar-copy">
+          <p className="eyebrow"><span className="eyebrow-index">INVESTIGATION</span> / {scenario.replaceAll("_", " ").toUpperCase() || "RUN DETAIL"}</p>
+        </div>
+        <div className="detail-toolbar-actions">
+          <Button variant="ghost" onClick={() => router.push("/dashboard")}>
             <ArrowLeft /> Dashboard
           </Button>
           <Button variant="outline" onClick={downloadReport}>
@@ -237,7 +242,7 @@ function InvestigationContent() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
+      <div className="detail-content">
         {humanReview && (
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
             <ShieldAlert className="mt-0.5 size-5" />
@@ -274,6 +279,12 @@ function InvestigationContent() {
                 {detail.secondary_fault && (
                   <Badge variant="outline">Secondary fault detected</Badge>
                 )}
+              </div>
+
+              <div className="detail-metadata-row">
+                <span><strong>Run ID</strong><code>{detail.run_id}</code></span>
+                {detail.created_at && <span><strong>Created</strong>{new Date(detail.created_at).toLocaleString()}</span>}
+                <span><strong>Report SHA-256</strong><code>{detail.report_sha256 || "Not generated"}</code></span>
               </div>
               <CardTitle className="mt-3 text-2xl">{detail.summary}</CardTitle>
               <CardDescription>
@@ -401,7 +412,7 @@ function InvestigationContent() {
         <section className="mt-8">
           <h2 className="mb-4 text-xl font-semibold">Causal domino graph</h2>
           <Card className="p-0">
-            <div className="h-[440px]">
+            <div className="h-[440px] investigation-flow">
               {graphNodes.length === 0 ? (
                 <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
                   No causal graph available.
@@ -413,18 +424,21 @@ function InvestigationContent() {
                   onNodeClick={handleNodeClick}
                   fitView
                   nodesDraggable={false}
+                  nodesConnectable={false}
+                  edgesReconnectable={false}
+                  elementsSelectable={false}
                   minZoom={0.4}
                 >
                   <Background />
-                  <Controls />
+                  <Controls showInteractive={false} />
                 </ReactFlow>
               )}
             </div>
           </Card>
           {selectedNodeLabel && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              Evidence filtered to node: {selectedNodeLabel}
-            </p>
+            <button className="evidence-filter-note" onClick={() => { setSelectedEvidenceIds([]); setSelectedNodeLabel(""); }}>
+              Evidence filtered to node: {selectedNodeLabel} · clear filter
+            </button>
           )}
         </section>
 
@@ -530,9 +544,14 @@ function InvestigationContent() {
                       <div key={item.evidence_id} className="rounded-lg border p-4">
                         <div className="flex flex-wrap justify-between gap-2">
                           <p className="font-mono text-xs">{item.evidence_id}</p>
-                          <Badge variant="outline">{item.status}</Badge>
+                          <div className="flex flex-wrap gap-2">
+                            <Badge variant="outline">{item.status}</Badge>
+                            {item.injection_flagged && <Badge variant="destructive">Prompt injection flagged</Badge>}
+                          </div>
                         </div>
                         <p className="mt-2 text-sm">{item.redacted_content}</p>
+                        {item.missing_reason && <p className="mt-2 text-xs text-muted-foreground">Missing: {item.missing_reason}</p>}
+                        {Object.keys(item.redaction_counts).length > 0 && <p className="mt-2 text-xs text-muted-foreground">Redactions: {Object.entries(item.redaction_counts).map(([kind, count]) => `${kind} ${count}`).join(" · ")}</p>}
                         <p className="mt-2 text-xs text-muted-foreground">
                           {item.source_ref} · {item.timestamp_utc}
                         </p>

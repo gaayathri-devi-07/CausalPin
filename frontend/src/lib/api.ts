@@ -170,15 +170,15 @@ async function request<T>(
 export const api = {
   scenarios: () =>
     request<{ items: Scenario[] }>("/api/v1/scenarios"),
-  runScenario: (scenarioId: string) =>
+  runScenario: (scenarioId: string, mode: "replay" | "live" | "ollama" = "replay") =>
     request<RunResponse>(`/api/v1/scenarios/${scenarioId}/run`, {
       method: "POST",
-      body: JSON.stringify({ mode: "replay" }),
+      body: JSON.stringify({ mode }),
     }),
-  createInvestigation: (signal: Record<string, unknown>) =>
+  createInvestigation: (signal: Record<string, unknown>, mode: "replay" | "live" | "ollama" = "replay") =>
     request<RunResponse>("/api/v1/investigations", {
       method: "POST",
-      body: JSON.stringify({ mode: "replay", signal }),
+      body: JSON.stringify({ mode, signal }),
     }),
   investigations: () =>
     request<{ items: InvestigationListItem[] }>("/api/v1/investigations"),
