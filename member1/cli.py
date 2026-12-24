@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from .coordinator import run_investigation
-from .gateway_client import MockGatewayClient, TrustGuardGatewayAdapter
+from .gateway_client import BundleEvidenceGateway, MockGatewayClient, TrustGuardGatewayAdapter
 from .ingest import ingest_from_uploaded_files
 from .scenario_logic import SCENARIOS
 
@@ -34,10 +34,12 @@ def main() -> None:
     trace_dir.mkdir(exist_ok=True)
     rows = []
     for index, raw in enumerate(inputs, start=1):
+        source = BundleEvidenceGateway(raw.get("evidence")) if args.input and args.mode == "replay" else MockGatewayClient()
         gateway = (
-            MockGatewayClient()
+            source
             if args.gateway == "mock"
             else TrustGuardGatewayAdapter(
+                member2_gateway=source if args.mode == "replay" else None,
                 incident_id=f"cli-{args.scenario}-{index}",
                 evidence_mode="replay" if args.mode == "replay" else "live",
             )

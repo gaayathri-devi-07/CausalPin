@@ -1,0 +1,8 @@
+{
+  "scenario": "semantic_drift",
+  "service": "payments",
+  "metric": "gross_value",
+  "symptom": "Currency semantic drift with healthy row counts",
+  "sql_before": "SELECT amount * 1 AS amount FROM payments WHERE currency = 'USD'",
+  "sql_after": "SELECT amount * 83 AS amount FROM payments WHERE currency = 'INR'"
+}

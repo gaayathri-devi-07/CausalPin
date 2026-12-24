@@ -14,3 +14,5 @@ langgraph
 networkx
 google-genai
 anthropic
+pymupdf
+python-dotenv

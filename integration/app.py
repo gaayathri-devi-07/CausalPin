@@ -10,13 +10,15 @@ from typing import Any, Literal
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from member1.coordinator import run_investigation
-from member1.gateway_client import TrustGuardGatewayAdapter
+from member1.gateway_client import BundleEvidenceGateway, TrustGuardGatewayAdapter
+from member1.prompts import sanitize_untrusted_text
 from member1.scenario_logic import SCENARIOS
 
 from .store import RunStore
+from .diagnosis import build_diagnosis, render_markdown
 
 
 store = RunStore()
@@ -127,6 +129,8 @@ def _build_detail(
         "incident": raw_signal,
         "root_causes": root_causes,
         "claims": result.get("claims", []),
+        "specialist_findings": result.get("specialist_findings", []),
+        "causal_relationships": result.get("causal_relationships", []),
         "ruled_out_hypotheses": result.get("ruled_out", []),
         "missing_evidence_cards": result.get("missing_evidence_hints", []),
         "regulatory_notices": result.get("regulatory_notices", []),
@@ -149,15 +153,31 @@ def _build_detail(
     }
 
 
-def _run(raw_signal: dict[str, Any], mode: str) -> dict[str, Any]:
+def _run(raw_signal: dict[str, Any], mode: str, *, practice_fixture: bool = False) -> dict[str, Any]:
     run_id = str(uuid.uuid4())
+    safe_signal = _sanitize_signal(raw_signal)
     gateway = TrustGuardGatewayAdapter(
+        member2_gateway=(
+            BundleEvidenceGateway(safe_signal.get("evidence"))
+            if mode == "replay" and not practice_fixture else None
+        ),
         storage_path=store.run_directory(run_id),
         incident_id=run_id,
+        evidence_mode="replay" if mode == "replay" else "live",
     )
-    result = run_investigation(raw_signal, gateway=gateway, mode=mode)
-    detail = _build_detail(run_id, raw_signal, result, gateway)
+    result = run_investigation(safe_signal, gateway=gateway, mode=mode)
+    detail = _build_detail(run_id, safe_signal, result, gateway)
     return store.save(run_id, detail)
+
+
+def _sanitize_signal(value: Any) -> Any:
+    if isinstance(value, str):
+        return sanitize_untrusted_text(value).sanitized_text
+    if isinstance(value, list):
+        return [_sanitize_signal(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _sanitize_signal(item) for key, item in value.items()}
+    return value
 
 
 @app.get("/health")
@@ -196,6 +216,22 @@ def get_investigation(run_id: str) -> dict[str, Any]:
     if detail is None:
         raise HTTPException(status_code=404, detail="Investigation not found")
     return detail
+
+
+@app.get("/api/v1/investigations/{run_id}/diagnosis.json")
+def export_round1_json(run_id: str) -> dict[str, Any]:
+    detail = store.get(run_id)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+    return build_diagnosis(detail)
+
+
+@app.get("/api/v1/investigations/{run_id}/diagnosis.md")
+def export_round1_markdown(run_id: str) -> PlainTextResponse:
+    detail = store.get(run_id)
+    if detail is None:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+    return PlainTextResponse(render_markdown(build_diagnosis(detail)), media_type="text/markdown")
 
 
 @app.get("/api/v1/investigations/{run_id}/report.md")
@@ -249,7 +285,7 @@ def run_scenario(scenario_id: str, request: ScenarioRunRequest) -> dict[str, Any
     fixture = SCENARIOS.get(scenario_id)
     if fixture is None:
         raise HTTPException(status_code=404, detail="Scenario not found")
-    detail = _run(dict(fixture), request.mode)
+    detail = _run(dict(fixture), request.mode, practice_fixture=True)
     return {"run_id": detail["run_id"], "status": detail["status"]}
 
 

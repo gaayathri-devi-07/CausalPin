@@ -210,7 +210,7 @@ class TrustGuardGatewayAdapter:
                 missing_evidence_cards=[
                     hint.model_dump(mode="json") for hint in submission.missing_evidence_hints
                 ],
-                confidence=0.1 if has_missing_evidence else 1.0,
+                confidence=0.1 if has_missing_evidence else 0.6,
                 signature_valid=False,
                 report_sha256="",
                 report_bundle=None,
@@ -307,7 +307,13 @@ class TrustGuardGatewayAdapter:
         ]
         total_claims = len(translated_claims)
         verified_count = len(proof_result.verified_claims)
-        confidence = verified_count / total_claims if total_claims else 0.0
+        verification_fraction = verified_count / total_claims if total_claims else 0.0
+        supported_confidences = [
+            claim.confidence or 0.5
+            for claim in submission.claims
+            if [claim.from_node, claim.to_node] in verified_edges
+        ]
+        confidence = min(0.85, verification_fraction * min(supported_confidences)) if supported_confidences else 0.0
         if proof_result.missing_evidence or submission.missing_evidence_hints:
             confidence *= 0.5
 
@@ -439,6 +445,75 @@ class LiveReadOnlyEvidenceGateway:
 
     def submit_investigation(self, _submission: InvestigationSubmission) -> VerifiedResult:
         raise RuntimeError("LiveReadOnlyEvidenceGateway does not implement TrustGuard submission.")
+
+
+class BundleEvidenceGateway:
+    """Read source records supplied with an incident bundle; never invent records."""
+
+    evidence_mode = "replay"
+
+    def __init__(self, records: list[dict[str, Any]] | None = None) -> None:
+        self.records = list(records or [])
+        self.fetch_count = 0
+        self._fetch_lock = threading.Lock()
+
+    def fetch_evidence(self, tool_name: str, params: dict) -> EvidenceResponse:
+        with self._fetch_lock:
+            self.fetch_count += 1
+        phase = str(params.get("phase", "effect"))
+        matching = [
+            record for record in self.records
+            if isinstance(record, dict) and record.get("tool") == tool_name
+        ]
+        now = datetime.now(timezone.utc)
+        if not matching:
+            return EvidenceResponse(
+                evidence_id=f"missing-{tool_name}-{phase}",
+                source_ref=tool_name,
+                timestamp_utc=now,
+                redacted_content="",
+                status="NOT_FOUND",
+                missing_reason="Incident bundle has no record for this evidence tool.",
+            )
+        try:
+            ordered = sorted(
+                matching,
+                key=lambda record: datetime.fromisoformat(
+                    str(record["event_time"]).replace("Z", "+00:00")
+                ),
+            )
+            selected = ordered[0] if phase == "cause" else ordered[-1]
+            event_time = datetime.fromisoformat(
+                str(selected["event_time"]).replace("Z", "+00:00")
+            )
+            if event_time.tzinfo is None or event_time > now:
+                raise ValueError("Invalid or future timestamp")
+            content = str(selected["content"])
+            record_id = str(selected.get("evidence_id") or hashlib.sha256(
+                f"{tool_name}|{event_time.isoformat()}|{content}".encode("utf-8")
+            ).hexdigest()[:24])
+        except (KeyError, TypeError, ValueError):
+            return EvidenceResponse(
+                evidence_id=f"invalid-{tool_name}-{phase}",
+                source_ref=tool_name,
+                timestamp_utc=now,
+                redacted_content="",
+                status="INVALID_RECORD",
+                missing_reason="Bundle record needs content and a timezone-aware past event_time.",
+            )
+        return EvidenceResponse(
+            evidence_id=record_id,
+            source_ref=str(selected.get("source_ref") or tool_name),
+            source_event_id=record_id,
+            timestamp_utc=event_time.astimezone(timezone.utc),
+            collected_at=now,
+            timestamp_source="bundle_event_time",
+            redacted_content=content,
+            status="OK",
+        )
+
+    def query_incident_memory(self, _symptoms: list[str], _domain: str) -> list[MemoryPlaybook]:
+        return []
 
 
 class MockGatewayClient:

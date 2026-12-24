@@ -1,6 +1,20 @@
 # CausalPin
 
-CausalPin is an AI-assisted incident investigation system that builds evidence-backed causal explanations while keeping verification, evidence integrity, and signing independent from the model. End to end, the Member 1 investigation engine normalizes an alert, triages it, and dispatches relevant specialists; `TrustGuardGatewayAdapter` then bridges it to Member 2's `SecurityPipeline`, `EvidenceCollector`/`EvidenceLedger`, `ProofVerificationEngine`, `Ed25519Signer`, and `DiagnosisReportService`. The `integration/app.py` FastAPI server exposes the resulting investigations through nine dashboard API routes. Member 3's dashboard UI is a separate client that connects to those routes; it is not part of this repository's integration server.
+CausalPin is an AI-assisted incident investigation system that builds evidence-backed causal explanations while keeping verification, evidence integrity, and signing independent from the model. The Member 1 investigation engine normalizes an alert, triages it, and dispatches relevant specialists; `TrustGuardGatewayAdapter` then bridges it to Member 2's security, evidence, proof verification, signing, and report modules. The FastAPI server exposes investigations to the Next.js dashboard in `frontend/`.
+
+## Hackathon Round 1
+
+The [Round 1 submission pack](submission/round1/README.md) contains the technical design, a recorded-demo guide, a sample unseen incident bundle, and generated practice diagnoses. Round 1 runs Observe → Detect → Investigate → Diagnose. It reports missing evidence and caps diagnostic confidence even when ledger checks pass. Replay practice fixtures are synthetic sources; custom replay inputs use only the evidence records supplied in the bundle.
+
+Generate all eight practice outputs with one command after installing dependencies:
+
+```powershell
+python -m integration.export_round1
+```
+
+On Windows, a fresh checkout can install dependencies, regenerate outputs and build the PDFs in one command: `powershell -ExecutionPolicy Bypass -File scripts/round1.ps1`. Add `-Serve` to start the API after generation.
+
+For a custom incident, POST a JSON body shaped like [custom-bundle.json](submission/round1/custom-bundle.json) to `/api/v1/investigations`. `GET /api/v1/investigations/{run_id}/diagnosis.json` gives the `round1.v1` schema and `.md` gives a readable review. The incident signal alone is insufficient for a verified cause: include timestamped source records with a matching evidence `tool`, or configure live read-only evidence. The current proof check validates source references and temporal consistency; time order alone is not proof of a causal mechanism.
 
 ## Architecture
 
@@ -76,6 +90,8 @@ Open [http://127.0.0.1:3000](http://127.0.0.1:3000) for the frontend and [http:/
 |---|---|---|
 | `GET` | `/api/v1/investigations` | List stored investigations. |
 | `GET` | `/api/v1/investigations/{run_id}` | Get investigation detail, graph, evidence, trace, usage, and signed report data. |
+| `GET` | `/api/v1/investigations/{run_id}/diagnosis.json` | Export the Round 1 structured diagnosis. |
+| `GET` | `/api/v1/investigations/{run_id}/diagnosis.md` | Export the Round 1 human-readable diagnosis. |
 | `GET` | `/api/v1/investigations/{run_id}/report.md` | Export a report as Markdown. |
 | `GET` | `/api/v1/investigations/{run_id}/evidence` | Get evidence and reasoning trace. |
 | `GET` | `/api/v1/scenarios` | List the eight replay scenarios. |
@@ -103,7 +119,7 @@ These are the observed outcomes of `python -m member1.cli --scenario all --mode 
 
 ## Usage declaration
 
-See [member1_usage_declaration.md](./member1_usage_declaration.md) for the usage declaration. Its replay snapshot reports 2,094 input tokens, 209 output tokens, 11 tool calls, 24,900 tokens saved by triage, and an estimated cost of `$0.00023030`. **Token and cost figures are estimated (replay mode); replay makes no external LLM calls.**
+See [Round 1 usage declaration](submission/round1/USAGE.md) and the generated `results.json`. The eight current offline runs make 30 evidence tool calls and zero external model calls. Legacy replay token and cost figures are hypothetical estimates, not API consumption.
 
 ## Current status and pending setup
 
@@ -111,7 +127,7 @@ See [member1_usage_declaration.md](./member1_usage_declaration.md) for the usage
 - The root Dockerfiles and Compose services are configured, but container builds and startup have not been tested because Docker is unavailable in this environment.
 - PostgreSQL live tests remain unexecuted. `member2/docker-compose.yml` and `member2/.env.example` are absent; `member2/sql/001_readonly_role.sql` and `member2/requirements.txt` are present. The root Compose file can start PostgreSQL, but live evidence still needs an `incident_evidence` table and records; the two DB-dependent tests above are therefore excluded from the offline test command.
 - The configured live-provider default is Gemini `gemini-3.6-flash`, but no model API key is configured in the checked environment or examples, and no real provider request was made. Live Gemini requires `GOOGLE_API_KEY` or `GEMINI_API_KEY`; Anthropic requires `ANTHROPIC_API_KEY`. Ollama requires a running local endpoint and a pulled/configured model.
-- The integration server exposes the API only. Member 3's frontend/dashboard is a separate consumer.
+- The integration server exposes the API; the Next.js dashboard is in `frontend/` and consumes it.
 
 ## Secrets and local data
 

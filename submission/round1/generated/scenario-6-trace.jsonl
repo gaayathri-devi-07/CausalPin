@@ -1,0 +1,10 @@
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.026216+00:00", "node": "normalize_signal"}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.027858+00:00", "node": "deterministic_triage"}
+{"event": "triage_result", "timestamp_utc": "2026-12-24T14:55:31.028163+00:00", "is_false_alarm": true, "domains": [], "failure_classes": [], "false_alarm_basis": "Input metric recovered and signal reports no downstream cascade; requires source verification before production closure"}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.030709+00:00", "node": "multi_fault_check"}
+{"event": "secondary_fault_scan", "timestamp_utc": "2026-12-24T14:55:31.030788+00:00", "secondary_fault_detected": false}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.031597+00:00", "node": "local_dag_sanity_check"}
+{"event": "dag_validation", "timestamp_utc": "2026-12-24T14:55:31.031688+00:00", "accepted": true, "claim_count": 0}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.032837+00:00", "node": "submit_to_trustguard"}
+{"event": "submitted_to_trustguard", "timestamp_utc": "2026-12-24T14:55:31.050968+00:00", "is_false_alarm": true}
+{"event": "verdict_received", "timestamp_utc": "2026-12-24T14:55:31.050996+00:00", "status": "FALSE_ALARM", "confidence": 0.6}

@@ -131,6 +131,11 @@ def build_coordinator_graph(
             is_false_alarm=triage.is_false_alarm,
             domains=[domain.value for domain in triage.flagged_domains],
             failure_classes=[failure.value for failure in triage.failure_classes],
+            false_alarm_basis=(
+                "Input metric recovered and signal reports no downstream cascade; "
+                "requires source verification before production closure"
+                if triage.is_false_alarm else None
+            ),
         )
         return {"triage": triage, "timings": timings, "trace": state["trace"]}
 
@@ -200,6 +205,14 @@ def build_coordinator_graph(
                     specialist_id=agent.specialist_id,
                     status=finding.status,
                     evidence_ids=finding.evidence_ids,
+                )
+                _trace(
+                    state,
+                    "evidence_retrieved",
+                    specialist_id=agent.specialist_id,
+                    approved_tools=list(agent.approved_evidence_tools),
+                    evidence_ids=finding.evidence_ids,
+                    missing_evidence=finding.missing_evidence,
                 )
                 return finding
 

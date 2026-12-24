@@ -1,0 +1,19 @@
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:30.291199+00:00", "node": "normalize_signal"}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:30.292311+00:00", "node": "deterministic_triage"}
+{"event": "triage_result", "timestamp_utc": "2026-12-24T14:55:30.292472+00:00", "is_false_alarm": false, "domains": ["security", "backend"], "failure_classes": ["api_failure", "auth_permission_connectivity"], "false_alarm_basis": null}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:30.294811+00:00", "node": "hypothesis_planner"}
+{"event": "specialist_plan", "timestamp_utc": "2026-12-24T14:55:30.294955+00:00", "specialist_ids": ["iam_access", "api_availability"]}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:30.296709+00:00", "node": "specialist_fanout"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:30.296800+00:00", "specialist_id": "iam_access"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:30.296931+00:00", "specialist_id": "api_availability"}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:30.697266+00:00", "specialist_id": "api_availability", "status": "findings", "evidence_ids": ["af658294-15fb-4283-ae16-fa5a020deb61", "d42e59c5-3fe4-4771-a719-fbce4554f695"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:30.697295+00:00", "specialist_id": "api_availability", "approved_tools": ["http_429"], "evidence_ids": ["af658294-15fb-4283-ae16-fa5a020deb61", "d42e59c5-3fe4-4771-a719-fbce4554f695"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:30.821403+00:00", "specialist_id": "iam_access", "status": "findings", "evidence_ids": ["71e6ede0-b15c-4876-8bb6-28c1901a6a39", "f859ed64-c8f3-4d62-918a-989ec74e21ef"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:30.821423+00:00", "specialist_id": "iam_access", "approved_tools": ["iam_auth"], "evidence_ids": ["71e6ede0-b15c-4876-8bb6-28c1901a6a39", "f859ed64-c8f3-4d62-918a-989ec74e21ef"], "missing_evidence": []}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:30.823166+00:00", "node": "multi_fault_check"}
+{"event": "secondary_fault_scan", "timestamp_utc": "2026-12-24T14:55:30.824674+00:00", "secondary_fault_detected": true}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:30.825667+00:00", "node": "local_dag_sanity_check"}
+{"event": "dag_validation", "timestamp_utc": "2026-12-24T14:55:30.825770+00:00", "accepted": true, "claim_count": 2}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:30.826315+00:00", "node": "submit_to_trustguard"}
+{"event": "submitted_to_trustguard", "timestamp_utc": "2026-12-24T14:55:30.866355+00:00", "is_false_alarm": false}
+{"event": "verdict_received", "timestamp_utc": "2026-12-24T14:55:30.866373+00:00", "status": "DIAGNOSED", "confidence": 0.85}

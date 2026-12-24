@@ -1,0 +1,23 @@
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.476010+00:00", "node": "normalize_signal"}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.478000+00:00", "node": "deterministic_triage"}
+{"event": "triage_result", "timestamp_utc": "2026-12-24T14:55:31.478230+00:00", "is_false_alarm": false, "domains": ["security", "backend"], "failure_classes": ["api_failure", "auth_permission_connectivity"], "false_alarm_basis": null}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.480500+00:00", "node": "hypothesis_planner"}
+{"event": "specialist_plan", "timestamp_utc": "2026-12-24T14:55:31.480663+00:00", "specialist_ids": ["iam_access", "api_availability", "application_code"]}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:31.482614+00:00", "node": "specialist_fanout"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:31.482817+00:00", "specialist_id": "iam_access"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:31.483032+00:00", "specialist_id": "api_availability"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:31.489212+00:00", "specialist_id": "application_code"}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:32.028646+00:00", "specialist_id": "api_availability", "status": "findings", "evidence_ids": ["222c994a-d4ca-4efe-acd0-78700cfece81", "39a479f0-fff9-4ae4-9563-251c41d66673"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:32.028671+00:00", "specialist_id": "api_availability", "approved_tools": ["http_429"], "evidence_ids": ["222c994a-d4ca-4efe-acd0-78700cfece81", "39a479f0-fff9-4ae4-9563-251c41d66673"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:32.142779+00:00", "specialist_id": "iam_access", "status": "findings", "evidence_ids": ["d01eceb6-8cf3-4b72-b449-7dfa2e5ac57c", "89b8497a-60e3-4051-92ba-fcc568cc1acb"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:32.142803+00:00", "specialist_id": "iam_access", "approved_tools": ["iam_auth"], "evidence_ids": ["d01eceb6-8cf3-4b72-b449-7dfa2e5ac57c", "89b8497a-60e3-4051-92ba-fcc568cc1acb"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:32.253458+00:00", "specialist_id": "application_code", "status": "findings", "evidence_ids": ["dfe024cc-38e2-4a19-a21b-d648b17bb074", "ea634366-0652-483f-913d-7daca020f993"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:32.253490+00:00", "specialist_id": "application_code", "approved_tools": ["frontend_contract", "api_500"], "evidence_ids": ["dfe024cc-38e2-4a19-a21b-d648b17bb074", "ea634366-0652-483f-913d-7daca020f993"], "missing_evidence": []}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:32.254969+00:00", "node": "multi_fault_check"}
+{"event": "injection_warning_seen", "timestamp_utc": "2026-12-24T14:55:32.256323+00:00", "blocked": true}
+{"event": "secondary_fault_scan", "timestamp_utc": "2026-12-24T14:55:32.256363+00:00", "secondary_fault_detected": false}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:32.257821+00:00", "node": "local_dag_sanity_check"}
+{"event": "dag_validation", "timestamp_utc": "2026-12-24T14:55:32.257941+00:00", "accepted": true, "claim_count": 2}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:32.258693+00:00", "node": "submit_to_trustguard"}
+{"event": "submitted_to_trustguard", "timestamp_utc": "2026-12-24T14:55:32.310880+00:00", "is_false_alarm": false}
+{"event": "verdict_received", "timestamp_utc": "2026-12-24T14:55:32.310908+00:00", "status": "INCONCLUSIVE", "confidence": 0.0}

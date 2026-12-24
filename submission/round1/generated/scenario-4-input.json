@@ -1,0 +1,7 @@
+{
+  "scenario": "coldchain",
+  "service": "cold-chain",
+  "metric": "temperature",
+  "symptom": "MED-204 vaccine excursion: reefer, power, door, delay, and sensor drift competing",
+  "stale": false
+}

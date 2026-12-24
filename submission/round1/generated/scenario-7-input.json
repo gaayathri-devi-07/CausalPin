@@ -1,0 +1,7 @@
+{
+  "scenario": "missing_logs",
+  "service": "edge-network",
+  "metric": "availability",
+  "symptom": "Missing logs and unavailable network window",
+  "clock_gap": true
+}

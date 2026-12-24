@@ -406,8 +406,9 @@ function InvestigationContent() {
                 LLM tokens
               </p>
               <p className="mt-1 text-xl font-semibold">
-                {(detail.usage.tokens_in ?? 0) +
-                  (detail.usage.tokens_out ?? 0)}
+                {detail.usage.tokens_in == null || detail.usage.tokens_out == null
+                  ? "Unknown"
+                  : detail.usage.tokens_in + detail.usage.tokens_out}
               </p>
             </div>
             <div>

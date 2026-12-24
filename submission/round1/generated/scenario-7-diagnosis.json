@@ -1,0 +1,151 @@
+{
+  "schema_version": "round1.v1",
+  "run_id": "c8d32f21-85a6-4a1c-972e-277760111f47",
+  "status": "INCONCLUSIVE",
+  "summary": "Missing logs and unavailable network window",
+  "initial_signal": {
+    "scenario": "missing_logs",
+    "service": "edge-network",
+    "metric": "availability",
+    "symptom": "Missing logs and unavailable network window",
+    "clock_gap": true
+  },
+  "classification": {
+    "domains": [],
+    "failure_classes": [],
+    "severity": "undetermined",
+    "severity_basis": "No supported impact or SLA data to grade severity",
+    "first_affected_component": "edge-network",
+    "first_affected_component_basis": "reported by initial signal; earliest affected component not independently established"
+  },
+  "impact": {
+    "reported": null,
+    "sla_breach": null,
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "dependency_basis": "not available"
+  },
+  "investigation_activities": [
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.247521+00:00",
+      "node": "normalize_signal"
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.249280+00:00",
+      "node": "deterministic_triage"
+    },
+    {
+      "event": "triage_result",
+      "timestamp_utc": "2026-12-24T14:55:31.249552+00:00",
+      "is_false_alarm": false,
+      "domains": [
+        "backend"
+      ],
+      "failure_classes": [],
+      "false_alarm_basis": null
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.253797+00:00",
+      "node": "hypothesis_planner"
+    },
+    {
+      "event": "specialist_plan",
+      "timestamp_utc": "2026-12-24T14:55:31.254113+00:00",
+      "specialist_ids": []
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.257453+00:00",
+      "node": "multi_fault_check"
+    },
+    {
+      "event": "secondary_fault_scan",
+      "timestamp_utc": "2026-12-24T14:55:31.257804+00:00",
+      "secondary_fault_detected": false
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.259347+00:00",
+      "node": "local_dag_sanity_check"
+    },
+    {
+      "event": "dag_validation",
+      "timestamp_utc": "2026-12-24T14:55:31.259467+00:00",
+      "accepted": true,
+      "claim_count": 0
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.260564+00:00",
+      "node": "submit_to_trustguard"
+    },
+    {
+      "event": "submitted_to_trustguard",
+      "timestamp_utc": "2026-12-24T14:55:31.271955+00:00",
+      "is_false_alarm": false
+    },
+    {
+      "event": "verdict_received",
+      "timestamp_utc": "2026-12-24T14:55:31.271977+00:00",
+      "status": "INCONCLUSIVE",
+      "confidence": 0.1
+    }
+  ],
+  "evidence": [],
+  "timeline": [],
+  "hypotheses": [],
+  "diagnosis": {
+    "symptom": "Missing logs and unavailable network window",
+    "root_causes": [],
+    "causal_relationships": [],
+    "confidence": 0.1,
+    "missing_evidence": [
+      "network, logs, or metrics window",
+      "Verified upstream and downstream dependency map",
+      "Business impact and SLA evidence for severity assessment"
+    ],
+    "limitations": [
+      "Time order alone does not establish causation"
+    ]
+  },
+  "usage": {
+    "exact_mode": "replay",
+    "model_version": "not_called",
+    "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": "replay",
+    "seed": 42,
+    "temperature": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cached_tokens": 0,
+    "tool_calls": 0,
+    "external_model_calls": 0,
+    "attempted_model_requests": 0,
+    "successful_model_requests": 0,
+    "failed_model_requests": 0,
+    "rejected_model_outputs": 0,
+    "attempted_provider_requests": 0,
+    "successful_provider_responses": 0,
+    "failed_provider_requests": 0,
+    "retry_count": 0,
+    "latency_ms": 0,
+    "triage_latency_ms": 0,
+    "routing_latency_ms": 0,
+    "specialist_fanout_latency_ms": 0,
+    "max_concurrent_specialists": 0,
+    "evidence_retrieval_latency_ms": 0,
+    "coordinator_latency_ms": 16,
+    "verification_latency_ms": 0,
+    "sequential_estimate_latency_ms": 0,
+    "tokens_saved_by_triage": 3100,
+    "estimated_cost_usd": 0.0,
+    "usage_basis": "replay",
+    "pricing_source": null,
+    "cost_basis": "none",
+    "external_services": []
+  },
+  "security_audit": []
+}

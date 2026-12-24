@@ -324,8 +324,10 @@ class SpecialistAgent:
             )
 
     def _tools(self, signal: NormalizedSignal) -> list[tuple[str, str]]:
-        extra = signal.model_dump()
-        if self.specialist_id == "application_code" and "prompt_injection" in str(extra.get("scenario", "")):
+        signal_text = " ".join((signal.symptom, str(signal.model_dump().get("log_text") or ""))).casefold()
+        if self.specialist_id == "application_code" and any(
+            term in signal_text for term in ("500", "5xx", "api failure")
+        ):
             tool_name = "api_500"
         else:
             tool_name = self.evidence_tool
@@ -373,7 +375,6 @@ class SpecialistAgent:
             )
 
         text = " ".join(item.redacted_content for item in usable).casefold()
-        scenario = str(signal.model_extra.get("scenario", "")) if signal.model_extra else ""
         suspicious = [
             "Untrusted evidence contained an instruction-like payload; it was treated as passive data."
         ] if any(item.injection_flagged for item in usable) else []
@@ -382,8 +383,8 @@ class SpecialistAgent:
             for item in usable
         ]
         candidates: list[CandidateRootCause] = []
-        if self._deterministic_match(text, scenario):
-            hypothesis = self._deterministic_hypothesis()
+        if self._deterministic_match(text):
+            hypothesis = self._deterministic_hypothesis(text)
             if len(ids) >= 2:
                 candidates.append(self._candidate(hypothesis, ids, ids[:1], ids[1:], 0.86))
 
@@ -393,7 +394,7 @@ class SpecialistAgent:
         )
         alternatives = (
             ["sensor_drift", "door_open"]
-            if scenario == "coldchain" and self.specialist_id == "infrastructure"
+            if "door sensor remained closed" in text and self.specialist_id == "infrastructure"
             else []
         )
         return SpecialistResponse(
@@ -430,13 +431,13 @@ class SpecialistAgent:
             ],
         )
 
-    def _deterministic_match(self, text: str, scenario: str) -> bool:
+    def _deterministic_match(self, text: str) -> bool:
         if self.specialist_id == "infrastructure":
             return any(term in text for term in ("connection", "failover", "power", "network", "reefer", "excursion"))
         if self.specialist_id == "gcp_platform":
             return any(term in text for term in ("gcp", "google cloud", "gke", "region quota", "cloud deployment"))
         if self.specialist_id == "sql_query":
-            return scenario in {"semantic_drift", "inventory_mismatch"} and any(
+            return any(
                 term in text for term in ("sql", "join", "where", "query", "transform")
             )
         if self.specialist_id == "semantic_drift":
@@ -450,15 +451,21 @@ class SpecialistAgent:
         if self.specialist_id == "iam_access":
             return any(term in text for term in ("403", "iam", "token", "permission", "unauthorized"))
         if self.specialist_id == "application_code":
-            return (
-                scenario == "prompt_injection"
-                or any(term in text for term in ("frontend", "browser", "application code", "framework defect"))
-            )
+            return any(term in text for term in ("frontend", "browser", "application code", "framework defect", "api 500 cascade"))
         return False
 
-    def _deterministic_hypothesis(self) -> str:
+    def _deterministic_hypothesis(self, text: str) -> str:
+        if self.specialist_id == "infrastructure":
+            if "power loss" in text:
+                return "Power loss preceded the observed infrastructure degradation"
+            if "connection pool exhausted" in text:
+                return "Database connection-pool exhaustion preceded failover"
+            return "Infrastructure fault preceded service degradation"
+        if self.specialist_id == "sql_query" and "join key changed" in text:
+            return "SQL join-key change preceded result mismatch"
+        if self.specialist_id == "semantic_drift" and "usd" in text and "inr" in text:
+            return "Currency transformation from USD to INR changed payment semantics"
         fixed = {
-            "infrastructure": "Database connection-pool exhaustion triggered failover",
             "gcp_platform": "GCP platform configuration or deployment caused service degradation",
             "sql_query": "SQL query transformation changed the incident-facing result",
             "semantic_drift": "Currency transformation from USD to INR changed payment semantics",

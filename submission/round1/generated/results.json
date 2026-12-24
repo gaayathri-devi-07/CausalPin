@@ -1,0 +1,82 @@
+[
+  {
+    "scenario": "1",
+    "run_id": "055bc6a3-cc11-4688-b865-dd771f78910f",
+    "status": "DIAGNOSED",
+    "confidence": 0.85,
+    "evidence_records": 4,
+    "verified_causes": 1,
+    "tool_calls": 4,
+    "model_calls": 0
+  },
+  {
+    "scenario": "2",
+    "run_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+    "status": "DIAGNOSED",
+    "confidence": 0.85,
+    "evidence_records": 6,
+    "verified_causes": 3,
+    "tool_calls": 6,
+    "model_calls": 0
+  },
+  {
+    "scenario": "3",
+    "run_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+    "status": "DIAGNOSED",
+    "confidence": 0.85,
+    "evidence_records": 8,
+    "verified_causes": 3,
+    "tool_calls": 8,
+    "model_calls": 0
+  },
+  {
+    "scenario": "4",
+    "run_id": "fe2e182e-b326-4b92-b38d-88bb59ddd506",
+    "status": "DIAGNOSED",
+    "confidence": 0.85,
+    "evidence_records": 2,
+    "verified_causes": 1,
+    "tool_calls": 2,
+    "model_calls": 0
+  },
+  {
+    "scenario": "5",
+    "run_id": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3",
+    "status": "DIAGNOSED",
+    "confidence": 0.85,
+    "evidence_records": 4,
+    "verified_causes": 2,
+    "tool_calls": 4,
+    "model_calls": 0
+  },
+  {
+    "scenario": "6",
+    "run_id": "eb43cfa4-5aa0-49f7-9b6b-1e0c42b2a7f9",
+    "status": "FALSE_ALARM",
+    "confidence": 0.6,
+    "evidence_records": 0,
+    "verified_causes": 0,
+    "tool_calls": 0,
+    "model_calls": 0
+  },
+  {
+    "scenario": "7",
+    "run_id": "c8d32f21-85a6-4a1c-972e-277760111f47",
+    "status": "INCONCLUSIVE",
+    "confidence": 0.1,
+    "evidence_records": 0,
+    "verified_causes": 0,
+    "tool_calls": 0,
+    "model_calls": 0
+  },
+  {
+    "scenario": "8",
+    "run_id": "3bfacfee-93eb-4255-b360-a2415f71f6fc",
+    "status": "INCONCLUSIVE",
+    "confidence": 0.0,
+    "evidence_records": 6,
+    "verified_causes": 0,
+    "tool_calls": 6,
+    "model_calls": 0
+  }
+]

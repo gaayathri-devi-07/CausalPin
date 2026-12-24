@@ -1,0 +1,8 @@
+{
+  "scenario": "inventory_mismatch",
+  "service": "warehouse",
+  "metric": "inventory",
+  "symptom": "200 DB inventory records versus zero physical scans; inventory mismatch",
+  "sql_before": "SELECT * FROM inventory JOIN stock ON stock.id = inventory.id",
+  "sql_after": "SELECT * FROM inventory JOIN stock ON stock.sku = inventory.sku"
+}

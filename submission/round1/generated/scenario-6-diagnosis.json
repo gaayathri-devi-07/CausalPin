@@ -1,0 +1,150 @@
+{
+  "schema_version": "round1.v1",
+  "run_id": "eb43cfa4-5aa0-49f7-9b6b-1e0c42b2a7f9",
+  "status": "FALSE_ALARM",
+  "summary": "Metric briefly spiked but recovered inside baseline tolerance",
+  "initial_signal": {
+    "scenario": "false_alarm",
+    "service": "search",
+    "metric": "latency",
+    "symptom": "Metric briefly spiked but recovered inside baseline tolerance",
+    "baseline": [
+      100.0,
+      101.0,
+      99.0,
+      100.0
+    ],
+    "current": [
+      500.0,
+      102.0
+    ],
+    "recovered": true
+  },
+  "classification": {
+    "domains": [],
+    "failure_classes": [],
+    "severity": "undetermined",
+    "severity_basis": "No supported impact or SLA data to grade severity",
+    "first_affected_component": "search",
+    "first_affected_component_basis": "reported by initial signal; earliest affected component not independently established"
+  },
+  "impact": {
+    "reported": null,
+    "sla_breach": null,
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "dependency_basis": "not available"
+  },
+  "investigation_activities": [
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.026216+00:00",
+      "node": "normalize_signal"
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.027858+00:00",
+      "node": "deterministic_triage"
+    },
+    {
+      "event": "triage_result",
+      "timestamp_utc": "2026-12-24T14:55:31.028163+00:00",
+      "is_false_alarm": true,
+      "domains": [],
+      "failure_classes": [],
+      "false_alarm_basis": "Input metric recovered and signal reports no downstream cascade; requires source verification before production closure"
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.030709+00:00",
+      "node": "multi_fault_check"
+    },
+    {
+      "event": "secondary_fault_scan",
+      "timestamp_utc": "2026-12-24T14:55:31.030788+00:00",
+      "secondary_fault_detected": false
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.031597+00:00",
+      "node": "local_dag_sanity_check"
+    },
+    {
+      "event": "dag_validation",
+      "timestamp_utc": "2026-12-24T14:55:31.031688+00:00",
+      "accepted": true,
+      "claim_count": 0
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:31.032837+00:00",
+      "node": "submit_to_trustguard"
+    },
+    {
+      "event": "submitted_to_trustguard",
+      "timestamp_utc": "2026-12-24T14:55:31.050968+00:00",
+      "is_false_alarm": true
+    },
+    {
+      "event": "verdict_received",
+      "timestamp_utc": "2026-12-24T14:55:31.050996+00:00",
+      "status": "FALSE_ALARM",
+      "confidence": 0.6
+    }
+  ],
+  "evidence": [],
+  "timeline": [],
+  "hypotheses": [],
+  "diagnosis": {
+    "symptom": "Metric briefly spiked but recovered inside baseline tolerance",
+    "root_causes": [],
+    "causal_relationships": [],
+    "confidence": 0.6,
+    "missing_evidence": [
+      "Verified upstream and downstream dependency map",
+      "Business impact and SLA evidence for severity assessment",
+      "Independent recovery and downstream-health source records"
+    ],
+    "limitations": [
+      "Time order alone does not establish causation",
+      "False-alarm decision uses alert-provided recovery metrics; source verification is still needed"
+    ]
+  },
+  "usage": {
+    "exact_mode": "replay",
+    "model_version": "not_called",
+    "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": "replay",
+    "seed": 42,
+    "temperature": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cached_tokens": 0,
+    "tool_calls": 0,
+    "external_model_calls": 0,
+    "attempted_model_requests": 0,
+    "successful_model_requests": 0,
+    "failed_model_requests": 0,
+    "rejected_model_outputs": 0,
+    "attempted_provider_requests": 0,
+    "successful_provider_responses": 0,
+    "failed_provider_requests": 0,
+    "retry_count": 0,
+    "latency_ms": 0,
+    "triage_latency_ms": 0,
+    "routing_latency_ms": 0,
+    "specialist_fanout_latency_ms": 0,
+    "max_concurrent_specialists": 0,
+    "evidence_retrieval_latency_ms": 0,
+    "coordinator_latency_ms": 9,
+    "verification_latency_ms": 0,
+    "sequential_estimate_latency_ms": 0,
+    "tokens_saved_by_triage": 3200,
+    "estimated_cost_usd": 0.0,
+    "usage_basis": "replay",
+    "pricing_source": null,
+    "cost_basis": "none",
+    "external_services": []
+  },
+  "security_audit": []
+}

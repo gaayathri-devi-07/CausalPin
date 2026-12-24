@@ -1,0 +1,477 @@
+{
+  "schema_version": "round1.v1",
+  "run_id": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3",
+  "status": "DIAGNOSED",
+  "summary": "Expired IAM token and HTTP 429 rate limit",
+  "initial_signal": {
+    "scenario": "dual_fault",
+    "service": "payments-api",
+    "metric": "availability",
+    "symptom": "Expired IAM token and HTTP 429 rate limit",
+    "symptoms": [
+      "expired IAM token",
+      "HTTP 429 rate limit"
+    ]
+  },
+  "classification": {
+    "domains": [
+      "backend",
+      "security"
+    ],
+    "failure_classes": [
+      "api_failure",
+      "auth_permission_connectivity"
+    ],
+    "severity": "undetermined",
+    "severity_basis": "No supported impact or SLA data to grade severity",
+    "first_affected_component": "payments-api",
+    "first_affected_component_basis": "reported by initial signal; earliest affected component not independently established"
+  },
+  "impact": {
+    "reported": null,
+    "sla_breach": null,
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "dependency_basis": "not available"
+  },
+  "investigation_activities": [
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.291199+00:00",
+      "node": "normalize_signal"
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.292311+00:00",
+      "node": "deterministic_triage"
+    },
+    {
+      "event": "triage_result",
+      "timestamp_utc": "2026-12-24T14:55:30.292472+00:00",
+      "is_false_alarm": false,
+      "domains": [
+        "security",
+        "backend"
+      ],
+      "failure_classes": [
+        "api_failure",
+        "auth_permission_connectivity"
+      ],
+      "false_alarm_basis": null
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.294811+00:00",
+      "node": "hypothesis_planner"
+    },
+    {
+      "event": "specialist_plan",
+      "timestamp_utc": "2026-12-24T14:55:30.294955+00:00",
+      "specialist_ids": [
+        "iam_access",
+        "api_availability"
+      ]
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.296709+00:00",
+      "node": "specialist_fanout"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:30.296800+00:00",
+      "specialist_id": "iam_access"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:30.296931+00:00",
+      "specialist_id": "api_availability"
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:30.697266+00:00",
+      "specialist_id": "api_availability",
+      "status": "findings",
+      "evidence_ids": [
+        "af658294-15fb-4283-ae16-fa5a020deb61",
+        "d42e59c5-3fe4-4771-a719-fbce4554f695"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:30.697295+00:00",
+      "specialist_id": "api_availability",
+      "approved_tools": [
+        "http_429"
+      ],
+      "evidence_ids": [
+        "af658294-15fb-4283-ae16-fa5a020deb61",
+        "d42e59c5-3fe4-4771-a719-fbce4554f695"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:30.821403+00:00",
+      "specialist_id": "iam_access",
+      "status": "findings",
+      "evidence_ids": [
+        "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+        "f859ed64-c8f3-4d62-918a-989ec74e21ef"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:30.821423+00:00",
+      "specialist_id": "iam_access",
+      "approved_tools": [
+        "iam_auth"
+      ],
+      "evidence_ids": [
+        "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+        "f859ed64-c8f3-4d62-918a-989ec74e21ef"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.823166+00:00",
+      "node": "multi_fault_check"
+    },
+    {
+      "event": "secondary_fault_scan",
+      "timestamp_utc": "2026-12-24T14:55:30.824674+00:00",
+      "secondary_fault_detected": true
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.825667+00:00",
+      "node": "local_dag_sanity_check"
+    },
+    {
+      "event": "dag_validation",
+      "timestamp_utc": "2026-12-24T14:55:30.825770+00:00",
+      "accepted": true,
+      "claim_count": 2
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.826315+00:00",
+      "node": "submit_to_trustguard"
+    },
+    {
+      "event": "submitted_to_trustguard",
+      "timestamp_utc": "2026-12-24T14:55:30.866355+00:00",
+      "is_false_alarm": false
+    },
+    {
+      "event": "verdict_received",
+      "timestamp_utc": "2026-12-24T14:55:30.866373+00:00",
+      "status": "DIAGNOSED",
+      "confidence": 0.85
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "af658294-15fb-4283-ae16-fa5a020deb61",
+      "incident_id": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3",
+      "source_type": "investigation_tool",
+      "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-cause:2",
+      "event_time": "2026-01-01T01:12:36Z",
+      "collected_at": "2026-12-24T14:55:30.367860Z",
+      "content": "Two independent signals: HTTP 429 rate limit and expired IAM token with permission_denied.",
+      "trust_status": "untrusted",
+      "content_hash": "95b38addfa8defca9527dfbcfbef3949486edec6353119f526e65c17ceebd47e",
+      "provenance": {
+        "evidence_id": "af658294-15fb-4283-ae16-fa5a020deb61",
+        "source_type": "investigation_tool",
+        "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-cause:2",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:30.367860Z",
+        "source_timestamp": "2026-01-01T01:12:36Z",
+        "source_metadata": {
+          "tool_name": "http_429",
+          "source_event_id": "event-40e0bcb6-http_429-api_availability-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+      "incident_id": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3",
+      "source_type": "investigation_tool",
+      "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-cause:1",
+      "event_time": "2026-01-01T01:19:01Z",
+      "collected_at": "2026-12-24T14:55:30.464736Z",
+      "content": "Two independent signals: HTTP 429 rate limit and expired IAM token with permission_denied.",
+      "trust_status": "untrusted",
+      "content_hash": "95b38addfa8defca9527dfbcfbef3949486edec6353119f526e65c17ceebd47e",
+      "provenance": {
+        "evidence_id": "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+        "source_type": "investigation_tool",
+        "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-cause:1",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:30.464736Z",
+        "source_timestamp": "2026-01-01T01:19:01Z",
+        "source_metadata": {
+          "tool_name": "iam_auth",
+          "source_event_id": "event-40e0bcb6-iam_auth-iam_access-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "d42e59c5-3fe4-4771-a719-fbce4554f695",
+      "incident_id": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3",
+      "source_type": "investigation_tool",
+      "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-effect:3",
+      "event_time": "2026-01-01T01:12:46Z",
+      "collected_at": "2026-12-24T14:55:30.596816Z",
+      "content": "Two independent signals: HTTP 429 rate limit and expired IAM token with permission_denied.",
+      "trust_status": "untrusted",
+      "content_hash": "95b38addfa8defca9527dfbcfbef3949486edec6353119f526e65c17ceebd47e",
+      "provenance": {
+        "evidence_id": "d42e59c5-3fe4-4771-a719-fbce4554f695",
+        "source_type": "investigation_tool",
+        "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-effect:3",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:30.596816Z",
+        "source_timestamp": "2026-01-01T01:12:46Z",
+        "source_metadata": {
+          "tool_name": "http_429",
+          "source_event_id": "event-40e0bcb6-http_429-api_availability-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "f859ed64-c8f3-4d62-918a-989ec74e21ef",
+      "incident_id": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3",
+      "source_type": "investigation_tool",
+      "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-effect:4",
+      "event_time": "2026-01-01T01:19:11Z",
+      "collected_at": "2026-12-24T14:55:30.714421Z",
+      "content": "Two independent signals: HTTP 429 rate limit and expired IAM token with permission_denied.",
+      "trust_status": "untrusted",
+      "content_hash": "95b38addfa8defca9527dfbcfbef3949486edec6353119f526e65c17ceebd47e",
+      "provenance": {
+        "evidence_id": "f859ed64-c8f3-4d62-918a-989ec74e21ef",
+        "source_type": "investigation_tool",
+        "source_reference": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-effect:4",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:30.714421Z",
+        "source_timestamp": "2026-01-01T01:19:11Z",
+        "source_metadata": {
+          "tool_name": "iam_auth",
+          "source_event_id": "event-40e0bcb6-iam_auth-iam_access-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "time_utc": "2026-01-01T01:12:36Z",
+      "evidence_id": "af658294-15fb-4283-ae16-fa5a020deb61",
+      "source": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-cause:2"
+    },
+    {
+      "time_utc": "2026-01-01T01:12:46Z",
+      "evidence_id": "d42e59c5-3fe4-4771-a719-fbce4554f695",
+      "source": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-effect:3"
+    },
+    {
+      "time_utc": "2026-01-01T01:19:01Z",
+      "evidence_id": "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+      "source": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-cause:1"
+    },
+    {
+      "time_utc": "2026-01-01T01:19:11Z",
+      "evidence_id": "f859ed64-c8f3-4d62-918a-989ec74e21ef",
+      "source": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-effect:4"
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis": "Expired IAM credentials caused authorized service access to fail",
+      "status": "verified",
+      "evidence_ids": [
+        "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+        "f859ed64-c8f3-4d62-918a-989ec74e21ef"
+      ]
+    },
+    {
+      "hypothesis": "HTTP throttling or server errors caused API availability degradation",
+      "status": "verified",
+      "evidence_ids": [
+        "af658294-15fb-4283-ae16-fa5a020deb61",
+        "d42e59c5-3fe4-4771-a719-fbce4554f695"
+      ]
+    }
+  ],
+  "diagnosis": {
+    "symptom": "Expired IAM token and HTTP 429 rate limit",
+    "root_causes": [
+      {
+        "hypothesis": "Expired IAM credentials caused authorized service access to fail",
+        "domain": "security",
+        "failure_class": "auth_permission_connectivity",
+        "cause": "Expired IAM credentials",
+        "effect": "authorized service access to fail",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+          "f859ed64-c8f3-4d62-918a-989ec74e21ef"
+        ]
+      },
+      {
+        "hypothesis": "HTTP throttling or server errors caused API availability degradation",
+        "domain": "backend",
+        "failure_class": "api_failure",
+        "cause": "HTTP throttling or server errors",
+        "effect": "API availability degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "af658294-15fb-4283-ae16-fa5a020deb61",
+          "d42e59c5-3fe4-4771-a719-fbce4554f695"
+        ]
+      }
+    ],
+    "causal_relationships": [
+      {
+        "claim_id": "f9caed109f41f85775125d55856ca4ef",
+        "cause": "Expired IAM credentials",
+        "effect": "authorized service access to fail",
+        "cause_event_id": "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+        "effect_event_id": "f859ed64-c8f3-4d62-918a-989ec74e21ef",
+        "cause_evidence_ids": [
+          "71e6ede0-b15c-4876-8bb6-28c1901a6a39"
+        ],
+        "effect_evidence_ids": [
+          "f859ed64-c8f3-4d62-918a-989ec74e21ef"
+        ],
+        "cause_event_time": "2026-01-01T01:19:01Z",
+        "effect_event_time": "2026-01-01T01:19:11Z",
+        "cause_collected_at": "2026-12-24T14:55:30.464736Z",
+        "effect_collected_at": "2026-12-24T14:55:30.714421Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      },
+      {
+        "claim_id": "833b0cf3ac480af166eb038ff426db0b",
+        "cause": "HTTP throttling or server errors",
+        "effect": "API availability degradation",
+        "cause_event_id": "af658294-15fb-4283-ae16-fa5a020deb61",
+        "effect_event_id": "d42e59c5-3fe4-4771-a719-fbce4554f695",
+        "cause_evidence_ids": [
+          "af658294-15fb-4283-ae16-fa5a020deb61"
+        ],
+        "effect_evidence_ids": [
+          "d42e59c5-3fe4-4771-a719-fbce4554f695"
+        ],
+        "cause_event_time": "2026-01-01T01:12:36Z",
+        "effect_event_time": "2026-01-01T01:12:46Z",
+        "cause_collected_at": "2026-12-24T14:55:30.367860Z",
+        "effect_collected_at": "2026-12-24T14:55:30.596816Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      }
+    ],
+    "confidence": 0.85,
+    "missing_evidence": [
+      "Verified upstream and downstream dependency map",
+      "Business impact and SLA evidence for severity assessment"
+    ],
+    "limitations": [
+      "Time order alone does not establish causation"
+    ]
+  },
+  "usage": {
+    "exact_mode": "replay",
+    "model_version": "not_called",
+    "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": "replay",
+    "seed": 42,
+    "temperature": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cached_tokens": 0,
+    "tool_calls": 4,
+    "external_model_calls": 0,
+    "attempted_model_requests": 0,
+    "successful_model_requests": 0,
+    "failed_model_requests": 0,
+    "rejected_model_outputs": 0,
+    "attempted_provider_requests": 0,
+    "successful_provider_responses": 0,
+    "failed_provider_requests": 0,
+    "retry_count": 0,
+    "latency_ms": 0,
+    "triage_latency_ms": 0,
+    "routing_latency_ms": 0,
+    "specialist_fanout_latency_ms": 525,
+    "max_concurrent_specialists": 2,
+    "evidence_retrieval_latency_ms": 925,
+    "coordinator_latency_ms": 539,
+    "verification_latency_ms": 0,
+    "sequential_estimate_latency_ms": 925,
+    "tokens_saved_by_triage": 3100,
+    "estimated_cost_usd": 0.0,
+    "usage_basis": "replay",
+    "pricing_source": null,
+    "cost_basis": "none",
+    "external_services": []
+  },
+  "security_audit": [
+    {
+      "evidence_id": "af658294-15fb-4283-ae16-fa5a020deb61",
+      "source_ref": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-cause:2",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "71e6ede0-b15c-4876-8bb6-28c1901a6a39",
+      "source_ref": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-cause:1",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "d42e59c5-3fe4-4771-a719-fbce4554f695",
+      "source_ref": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-http_429-api_availability-effect:3",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "f859ed64-c8f3-4d62-918a-989ec74e21ef",
+      "source_ref": "c418b0f9-3bb6-4d02-b40b-4b46221e2cd3:event-40e0bcb6-iam_auth-iam_access-effect:4",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    }
+  ]
+}

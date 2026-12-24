@@ -1,0 +1,10 @@
+{
+  "scenario": "dual_fault",
+  "service": "payments-api",
+  "metric": "availability",
+  "symptom": "Expired IAM token and HTTP 429 rate limit",
+  "symptoms": [
+    "expired IAM token",
+    "HTTP 429 rate limit"
+  ]
+}

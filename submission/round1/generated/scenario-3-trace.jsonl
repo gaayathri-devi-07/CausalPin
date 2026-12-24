@@ -1,0 +1,25 @@
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:28.622947+00:00", "node": "normalize_signal"}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:28.625278+00:00", "node": "deterministic_triage"}
+{"event": "triage_result", "timestamp_utc": "2026-12-24T14:55:28.628977+00:00", "is_false_alarm": false, "domains": ["database", "infrastructure"], "failure_classes": ["semantic_drift"], "false_alarm_basis": null}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:28.632112+00:00", "node": "hypothesis_planner"}
+{"event": "specialist_plan", "timestamp_utc": "2026-12-24T14:55:28.632279+00:00", "specialist_ids": ["sql_query", "schema_contract", "semantic_drift", "data_quality"]}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:28.634003+00:00", "node": "specialist_fanout"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:28.634087+00:00", "specialist_id": "sql_query"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:28.634199+00:00", "specialist_id": "schema_contract"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:28.641408+00:00", "specialist_id": "semantic_drift"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-24T14:55:28.645650+00:00", "specialist_id": "data_quality"}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:29.286280+00:00", "specialist_id": "data_quality", "status": "findings", "evidence_ids": ["7fb6b702-e974-4f12-8a72-a3c699ab6dc1", "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:29.286303+00:00", "specialist_id": "data_quality", "approved_tools": ["inventory_pipeline"], "evidence_ids": ["7fb6b702-e974-4f12-8a72-a3c699ab6dc1", "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:29.383623+00:00", "specialist_id": "semantic_drift", "status": "no_findings", "evidence_ids": ["9fa492d1-3397-488f-adaa-b2f9a1180e07", "a6885d4e-e72a-48e6-8471-0c5b883b06e2"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:29.383648+00:00", "specialist_id": "semantic_drift", "approved_tools": ["sql_semantics"], "evidence_ids": ["9fa492d1-3397-488f-adaa-b2f9a1180e07", "a6885d4e-e72a-48e6-8471-0c5b883b06e2"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:29.504365+00:00", "specialist_id": "sql_query", "status": "findings", "evidence_ids": ["46117bea-af29-4bc8-b262-d84763b7ba2d", "dd114f72-e54a-48b2-b62f-66bc98dd3167"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:29.504381+00:00", "specialist_id": "sql_query", "approved_tools": ["sql_semantics"], "evidence_ids": ["46117bea-af29-4bc8-b262-d84763b7ba2d", "dd114f72-e54a-48b2-b62f-66bc98dd3167"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-24T14:55:29.592683+00:00", "specialist_id": "schema_contract", "status": "findings", "evidence_ids": ["13174339-a67b-4936-94c3-8fbaef45214a", "3106ee93-7e7a-4e9f-8674-35eaf1e595a5"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-24T14:55:29.592700+00:00", "specialist_id": "schema_contract", "approved_tools": ["schema_contract"], "evidence_ids": ["13174339-a67b-4936-94c3-8fbaef45214a", "3106ee93-7e7a-4e9f-8674-35eaf1e595a5"], "missing_evidence": []}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:29.593800+00:00", "node": "multi_fault_check"}
+{"event": "secondary_fault_scan", "timestamp_utc": "2026-12-24T14:55:29.595024+00:00", "secondary_fault_detected": false}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:29.595925+00:00", "node": "local_dag_sanity_check"}
+{"event": "dag_validation", "timestamp_utc": "2026-12-24T14:55:29.596020+00:00", "accepted": true, "claim_count": 3}
+{"event": "node_started", "timestamp_utc": "2026-12-24T14:55:29.596657+00:00", "node": "submit_to_trustguard"}
+{"event": "submitted_to_trustguard", "timestamp_utc": "2026-12-24T14:55:29.639096+00:00", "is_false_alarm": false}
+{"event": "verdict_received", "timestamp_utc": "2026-12-24T14:55:29.639129+00:00", "status": "DIAGNOSED", "confidence": 0.85}

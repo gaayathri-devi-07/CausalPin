@@ -1,0 +1,13 @@
+{
+  "mode": "replay",
+  "signal": {
+    "service": "orders-api",
+    "metric": "availability",
+    "symptom": "HTTP 429 rate limit affecting order requests",
+    "impact": "Order requests were throttled in the reported window",
+    "evidence": [
+      {"tool": "http_429", "event_time": "2026-12-23T10:00:00Z", "source_ref": "gateway:request-log", "content": "Rate limit threshold exceeded for orders-api", "evidence_id": "gateway-001"},
+      {"tool": "http_429", "event_time": "2026-12-23T10:00:10Z", "source_ref": "api:response-log", "content": "HTTP 429 responses increased for orders-api", "evidence_id": "api-002"}
+    ]
+  }
+}

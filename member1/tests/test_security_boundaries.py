@@ -1,5 +1,6 @@
 import ast
 import json
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -106,7 +107,7 @@ def test_synthetic_credentials_are_masked_before_model_prompt_and_report():
     )
 
     assert synthetic_secret not in prompt
-    assert "[SECRET_REDACTED]" in prompt
+    assert re.search(r"api_key=\[SECRET_(?:\d+|[0-9a-f]{20})\]", prompt)
     assert 'injection_flagged="true"' in prompt
 
     result = run_investigation(

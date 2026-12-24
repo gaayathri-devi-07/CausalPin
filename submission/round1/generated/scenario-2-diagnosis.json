@@ -1,0 +1,625 @@
+{
+  "schema_version": "round1.v1",
+  "run_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+  "status": "DIAGNOSED",
+  "summary": "Currency semantic drift with healthy row counts",
+  "initial_signal": {
+    "scenario": "semantic_drift",
+    "service": "payments",
+    "metric": "gross_value",
+    "symptom": "Currency semantic drift with healthy row counts",
+    "sql_before": "SELECT amount * 1 AS amount FROM payments WHERE currency = 'USD'",
+    "sql_after": "SELECT amount * 83 AS amount FROM payments WHERE currency = 'INR'"
+  },
+  "classification": {
+    "domains": [
+      "database",
+      "infrastructure"
+    ],
+    "failure_classes": [
+      "data_pipeline_failure",
+      "semantic_drift",
+      "sql_transformation_error"
+    ],
+    "severity": "undetermined",
+    "severity_basis": "No supported impact or SLA data to grade severity",
+    "first_affected_component": "payments",
+    "first_affected_component_basis": "reported by initial signal; earliest affected component not independently established"
+  },
+  "impact": {
+    "reported": null,
+    "sla_breach": null,
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "dependency_basis": "not available"
+  },
+  "investigation_activities": [
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:27.322489+00:00",
+      "node": "normalize_signal"
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:27.325170+00:00",
+      "node": "deterministic_triage"
+    },
+    {
+      "event": "triage_result",
+      "timestamp_utc": "2026-12-24T14:55:27.330990+00:00",
+      "is_false_alarm": false,
+      "domains": [
+        "database"
+      ],
+      "failure_classes": [
+        "semantic_drift"
+      ],
+      "false_alarm_basis": null
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:27.334566+00:00",
+      "node": "hypothesis_planner"
+    },
+    {
+      "event": "specialist_plan",
+      "timestamp_utc": "2026-12-24T14:55:27.334841+00:00",
+      "specialist_ids": [
+        "sql_query",
+        "semantic_drift",
+        "data_quality"
+      ]
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:27.346512+00:00",
+      "node": "specialist_fanout"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:27.346917+00:00",
+      "specialist_id": "sql_query"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:27.350646+00:00",
+      "specialist_id": "semantic_drift"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:27.350822+00:00",
+      "specialist_id": "data_quality"
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:27.978935+00:00",
+      "specialist_id": "sql_query",
+      "status": "findings",
+      "evidence_ids": [
+        "c2a98278-d019-4a38-bb61-c18e64695ddc",
+        "fdd13b99-8361-4a3e-87a6-a5864b4ecc36"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:27.978985+00:00",
+      "specialist_id": "sql_query",
+      "approved_tools": [
+        "sql_semantics"
+      ],
+      "evidence_ids": [
+        "c2a98278-d019-4a38-bb61-c18e64695ddc",
+        "fdd13b99-8361-4a3e-87a6-a5864b4ecc36"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:28.096334+00:00",
+      "specialist_id": "data_quality",
+      "status": "findings",
+      "evidence_ids": [
+        "b699fa57-4c11-4766-803a-8fbca71ed75e",
+        "26d4112f-024c-49d0-8a6a-7c6e99dea95c"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:28.096356+00:00",
+      "specialist_id": "data_quality",
+      "approved_tools": [
+        "inventory_pipeline"
+      ],
+      "evidence_ids": [
+        "b699fa57-4c11-4766-803a-8fbca71ed75e",
+        "26d4112f-024c-49d0-8a6a-7c6e99dea95c"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:28.222460+00:00",
+      "specialist_id": "semantic_drift",
+      "status": "findings",
+      "evidence_ids": [
+        "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+        "c134b625-468a-4d93-9398-c83c7a28b60c"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:28.222487+00:00",
+      "specialist_id": "semantic_drift",
+      "approved_tools": [
+        "sql_semantics"
+      ],
+      "evidence_ids": [
+        "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+        "c134b625-468a-4d93-9398-c83c7a28b60c"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:28.224508+00:00",
+      "node": "multi_fault_check"
+    },
+    {
+      "event": "secondary_fault_scan",
+      "timestamp_utc": "2026-12-24T14:55:28.225876+00:00",
+      "secondary_fault_detected": false
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:28.227185+00:00",
+      "node": "local_dag_sanity_check"
+    },
+    {
+      "event": "dag_validation",
+      "timestamp_utc": "2026-12-24T14:55:28.227344+00:00",
+      "accepted": true,
+      "claim_count": 3
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:28.228020+00:00",
+      "node": "submit_to_trustguard"
+    },
+    {
+      "event": "submitted_to_trustguard",
+      "timestamp_utc": "2026-12-24T14:55:28.290874+00:00",
+      "is_false_alarm": false
+    },
+    {
+      "event": "verdict_received",
+      "timestamp_utc": "2026-12-24T14:55:28.290911+00:00",
+      "status": "DIAGNOSED",
+      "confidence": 0.85
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "c2a98278-d019-4a38-bb61-c18e64695ddc",
+      "incident_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+      "source_type": "investigation_tool",
+      "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-cause:1",
+      "event_time": "2026-01-01T01:02:16Z",
+      "collected_at": "2026-12-24T14:55:27.422602Z",
+      "content": "SQL transformation changed amount * 1 USD to amount * 83 INR; row counts remained healthy.",
+      "trust_status": "untrusted",
+      "content_hash": "bd458142e967409cee0b1e7beeb280957f9914b96521bea3373049a668e940bf",
+      "provenance": {
+        "evidence_id": "c2a98278-d019-4a38-bb61-c18e64695ddc",
+        "source_type": "investigation_tool",
+        "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-cause:1",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:27.422602Z",
+        "source_timestamp": "2026-01-01T01:02:16Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-a16eb7db-sql_semantics-sql_query-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "b699fa57-4c11-4766-803a-8fbca71ed75e",
+      "incident_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+      "source_type": "investigation_tool",
+      "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-cause:3",
+      "event_time": "2026-01-01T00:14:23Z",
+      "collected_at": "2026-12-24T14:55:27.587744Z",
+      "content": "SQL transformation changed amount * 1 USD to amount * 83 INR; row counts remained healthy.",
+      "trust_status": "untrusted",
+      "content_hash": "bd458142e967409cee0b1e7beeb280957f9914b96521bea3373049a668e940bf",
+      "provenance": {
+        "evidence_id": "b699fa57-4c11-4766-803a-8fbca71ed75e",
+        "source_type": "investigation_tool",
+        "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-cause:3",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:27.587744Z",
+        "source_timestamp": "2026-01-01T00:14:23Z",
+        "source_metadata": {
+          "tool_name": "inventory_pipeline",
+          "source_event_id": "event-a16eb7db-inventory_pipeline-data_quality-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+      "incident_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+      "source_type": "investigation_tool",
+      "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-cause:2",
+      "event_time": "2026-01-01T00:56:29Z",
+      "collected_at": "2026-12-24T14:55:27.733543Z",
+      "content": "SQL transformation changed amount * 1 USD to amount * 83 INR; row counts remained healthy.",
+      "trust_status": "untrusted",
+      "content_hash": "bd458142e967409cee0b1e7beeb280957f9914b96521bea3373049a668e940bf",
+      "provenance": {
+        "evidence_id": "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+        "source_type": "investigation_tool",
+        "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-cause:2",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:27.733543Z",
+        "source_timestamp": "2026-01-01T00:56:29Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-a16eb7db-sql_semantics-semantic_drift-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "fdd13b99-8361-4a3e-87a6-a5864b4ecc36",
+      "incident_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+      "source_type": "investigation_tool",
+      "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-effect:4",
+      "event_time": "2026-01-01T01:02:26Z",
+      "collected_at": "2026-12-24T14:55:27.866641Z",
+      "content": "SQL transformation changed amount * 1 USD to amount * 83 INR; row counts remained healthy.",
+      "trust_status": "untrusted",
+      "content_hash": "bd458142e967409cee0b1e7beeb280957f9914b96521bea3373049a668e940bf",
+      "provenance": {
+        "evidence_id": "fdd13b99-8361-4a3e-87a6-a5864b4ecc36",
+        "source_type": "investigation_tool",
+        "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-effect:4",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:27.866641Z",
+        "source_timestamp": "2026-01-01T01:02:26Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-a16eb7db-sql_semantics-sql_query-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "26d4112f-024c-49d0-8a6a-7c6e99dea95c",
+      "incident_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+      "source_type": "investigation_tool",
+      "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-effect:5",
+      "event_time": "2026-01-01T00:14:33Z",
+      "collected_at": "2026-12-24T14:55:27.998404Z",
+      "content": "SQL transformation changed amount * 1 USD to amount * 83 INR; row counts remained healthy.",
+      "trust_status": "untrusted",
+      "content_hash": "bd458142e967409cee0b1e7beeb280957f9914b96521bea3373049a668e940bf",
+      "provenance": {
+        "evidence_id": "26d4112f-024c-49d0-8a6a-7c6e99dea95c",
+        "source_type": "investigation_tool",
+        "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-effect:5",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:27.998404Z",
+        "source_timestamp": "2026-01-01T00:14:33Z",
+        "source_metadata": {
+          "tool_name": "inventory_pipeline",
+          "source_event_id": "event-a16eb7db-inventory_pipeline-data_quality-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "c134b625-468a-4d93-9398-c83c7a28b60c",
+      "incident_id": "0e077e60-79d7-473d-9a6a-a10f68cbc791",
+      "source_type": "investigation_tool",
+      "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-effect:6",
+      "event_time": "2026-01-01T00:56:39Z",
+      "collected_at": "2026-12-24T14:55:28.113983Z",
+      "content": "SQL transformation changed amount * 1 USD to amount * 83 INR; row counts remained healthy.",
+      "trust_status": "untrusted",
+      "content_hash": "bd458142e967409cee0b1e7beeb280957f9914b96521bea3373049a668e940bf",
+      "provenance": {
+        "evidence_id": "c134b625-468a-4d93-9398-c83c7a28b60c",
+        "source_type": "investigation_tool",
+        "source_reference": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-effect:6",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:28.113983Z",
+        "source_timestamp": "2026-01-01T00:56:39Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-a16eb7db-sql_semantics-semantic_drift-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "time_utc": "2026-01-01T00:14:23Z",
+      "evidence_id": "b699fa57-4c11-4766-803a-8fbca71ed75e",
+      "source": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-cause:3"
+    },
+    {
+      "time_utc": "2026-01-01T00:14:33Z",
+      "evidence_id": "26d4112f-024c-49d0-8a6a-7c6e99dea95c",
+      "source": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-effect:5"
+    },
+    {
+      "time_utc": "2026-01-01T00:56:29Z",
+      "evidence_id": "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+      "source": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-cause:2"
+    },
+    {
+      "time_utc": "2026-01-01T00:56:39Z",
+      "evidence_id": "c134b625-468a-4d93-9398-c83c7a28b60c",
+      "source": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-effect:6"
+    },
+    {
+      "time_utc": "2026-01-01T01:02:16Z",
+      "evidence_id": "c2a98278-d019-4a38-bb61-c18e64695ddc",
+      "source": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-cause:1"
+    },
+    {
+      "time_utc": "2026-01-01T01:02:26Z",
+      "evidence_id": "fdd13b99-8361-4a3e-87a6-a5864b4ecc36",
+      "source": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-effect:4"
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis": "SQL query transformation changed the incident-facing result",
+      "status": "verified",
+      "evidence_ids": [
+        "c2a98278-d019-4a38-bb61-c18e64695ddc",
+        "fdd13b99-8361-4a3e-87a6-a5864b4ecc36"
+      ]
+    },
+    {
+      "hypothesis": "Currency transformation from USD to INR changed payment semantics",
+      "status": "verified",
+      "evidence_ids": [
+        "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+        "c134b625-468a-4d93-9398-c83c7a28b60c"
+      ]
+    },
+    {
+      "hypothesis": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+      "status": "verified",
+      "evidence_ids": [
+        "b699fa57-4c11-4766-803a-8fbca71ed75e",
+        "26d4112f-024c-49d0-8a6a-7c6e99dea95c"
+      ]
+    }
+  ],
+  "diagnosis": {
+    "symptom": "Currency semantic drift with healthy row counts",
+    "root_causes": [
+      {
+        "hypothesis": "SQL query transformation changed the incident-facing result",
+        "domain": "database",
+        "failure_class": "sql_transformation_error",
+        "cause": "SQL query transformation changed the incident-facing result",
+        "effect": "service degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "c2a98278-d019-4a38-bb61-c18e64695ddc",
+          "fdd13b99-8361-4a3e-87a6-a5864b4ecc36"
+        ]
+      },
+      {
+        "hypothesis": "Currency transformation from USD to INR changed payment semantics",
+        "domain": "database",
+        "failure_class": "semantic_drift",
+        "cause": "Currency transformation from USD to INR changed payment semantics",
+        "effect": "service degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+          "c134b625-468a-4d93-9398-c83c7a28b60c"
+        ]
+      },
+      {
+        "hypothesis": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+        "domain": "infrastructure",
+        "failure_class": "data_pipeline_failure",
+        "cause": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+        "effect": "service degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "b699fa57-4c11-4766-803a-8fbca71ed75e",
+          "26d4112f-024c-49d0-8a6a-7c6e99dea95c"
+        ]
+      }
+    ],
+    "causal_relationships": [
+      {
+        "claim_id": "64069771e2fc02b828e3599516e37870",
+        "cause": "SQL query transformation changed the incident-facing result",
+        "effect": "service degradation",
+        "cause_event_id": "c2a98278-d019-4a38-bb61-c18e64695ddc",
+        "effect_event_id": "fdd13b99-8361-4a3e-87a6-a5864b4ecc36",
+        "cause_evidence_ids": [
+          "c2a98278-d019-4a38-bb61-c18e64695ddc"
+        ],
+        "effect_evidence_ids": [
+          "fdd13b99-8361-4a3e-87a6-a5864b4ecc36"
+        ],
+        "cause_event_time": "2026-01-01T01:02:16Z",
+        "effect_event_time": "2026-01-01T01:02:26Z",
+        "cause_collected_at": "2026-12-24T14:55:27.422602Z",
+        "effect_collected_at": "2026-12-24T14:55:27.866641Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      },
+      {
+        "claim_id": "09ef26049753fac91528203cfb1ae0f0",
+        "cause": "Currency transformation from USD to INR changed payment semantics",
+        "effect": "service degradation",
+        "cause_event_id": "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+        "effect_event_id": "c134b625-468a-4d93-9398-c83c7a28b60c",
+        "cause_evidence_ids": [
+          "85a18ab4-dbb1-40e0-bd95-b313b7035a84"
+        ],
+        "effect_evidence_ids": [
+          "c134b625-468a-4d93-9398-c83c7a28b60c"
+        ],
+        "cause_event_time": "2026-01-01T00:56:29Z",
+        "effect_event_time": "2026-01-01T00:56:39Z",
+        "cause_collected_at": "2026-12-24T14:55:27.733543Z",
+        "effect_collected_at": "2026-12-24T14:55:28.113983Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      },
+      {
+        "claim_id": "537b2617ebf4d33f254bbe30b0463adb",
+        "cause": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+        "effect": "service degradation",
+        "cause_event_id": "b699fa57-4c11-4766-803a-8fbca71ed75e",
+        "effect_event_id": "26d4112f-024c-49d0-8a6a-7c6e99dea95c",
+        "cause_evidence_ids": [
+          "b699fa57-4c11-4766-803a-8fbca71ed75e"
+        ],
+        "effect_evidence_ids": [
+          "26d4112f-024c-49d0-8a6a-7c6e99dea95c"
+        ],
+        "cause_event_time": "2026-01-01T00:14:23Z",
+        "effect_event_time": "2026-01-01T00:14:33Z",
+        "cause_collected_at": "2026-12-24T14:55:27.587744Z",
+        "effect_collected_at": "2026-12-24T14:55:27.998404Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      }
+    ],
+    "confidence": 0.85,
+    "missing_evidence": [
+      "Verified upstream and downstream dependency map",
+      "Business impact and SLA evidence for severity assessment"
+    ],
+    "limitations": [
+      "Time order alone does not establish causation"
+    ]
+  },
+  "usage": {
+    "exact_mode": "replay",
+    "model_version": "not_called",
+    "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": "replay",
+    "seed": 42,
+    "temperature": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cached_tokens": 0,
+    "tool_calls": 6,
+    "external_model_calls": 0,
+    "attempted_model_requests": 0,
+    "successful_model_requests": 0,
+    "failed_model_requests": 0,
+    "rejected_model_outputs": 0,
+    "attempted_provider_requests": 0,
+    "successful_provider_responses": 0,
+    "failed_provider_requests": 0,
+    "retry_count": 0,
+    "latency_ms": 0,
+    "triage_latency_ms": 6,
+    "routing_latency_ms": 0,
+    "specialist_fanout_latency_ms": 876,
+    "max_concurrent_specialists": 3,
+    "evidence_retrieval_latency_ms": 2249,
+    "coordinator_latency_ms": 910,
+    "verification_latency_ms": 0,
+    "sequential_estimate_latency_ms": 2249,
+    "tokens_saved_by_triage": 3100,
+    "estimated_cost_usd": 0.0,
+    "usage_basis": "replay",
+    "pricing_source": null,
+    "cost_basis": "none",
+    "external_services": []
+  },
+  "security_audit": [
+    {
+      "evidence_id": "c2a98278-d019-4a38-bb61-c18e64695ddc",
+      "source_ref": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-cause:1",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "b699fa57-4c11-4766-803a-8fbca71ed75e",
+      "source_ref": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-cause:3",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "85a18ab4-dbb1-40e0-bd95-b313b7035a84",
+      "source_ref": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-cause:2",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "fdd13b99-8361-4a3e-87a6-a5864b4ecc36",
+      "source_ref": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-sql_query-effect:4",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "26d4112f-024c-49d0-8a6a-7c6e99dea95c",
+      "source_ref": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-inventory_pipeline-data_quality-effect:5",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "c134b625-468a-4d93-9398-c83c7a28b60c",
+      "source_ref": "0e077e60-79d7-473d-9a6a-a10f68cbc791:event-a16eb7db-sql_semantics-semantic_drift-effect:6",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    }
+  ]
+}

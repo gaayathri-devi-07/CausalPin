@@ -1,0 +1,8 @@
+{
+  "scenario": "classic_db_crash",
+  "service": "checkout-db",
+  "metric": "db_connections",
+  "symptom": "Database connection crash and failover",
+  "sql_before": "SELECT * FROM orders",
+  "sql_after": "SELECT * FROM orders"
+}

@@ -1,0 +1,336 @@
+{
+  "schema_version": "round1.v1",
+  "run_id": "fe2e182e-b326-4b92-b38d-88bb59ddd506",
+  "status": "DIAGNOSED",
+  "summary": "MED-204 vaccine excursion: reefer, power, door, delay, and sensor drift competing",
+  "initial_signal": {
+    "scenario": "coldchain",
+    "service": "cold-chain",
+    "metric": "temperature",
+    "symptom": "MED-204 vaccine excursion: reefer, power, door, delay, and sensor drift competing",
+    "stale": false
+  },
+  "classification": {
+    "domains": [
+      "infrastructure"
+    ],
+    "failure_classes": [
+      "infrastructure_config_change"
+    ],
+    "severity": "undetermined",
+    "severity_basis": "No supported impact or SLA data to grade severity",
+    "first_affected_component": "cold-chain",
+    "first_affected_component_basis": "reported by initial signal; earliest affected component not independently established"
+  },
+  "impact": {
+    "reported": null,
+    "sla_breach": null,
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "dependency_basis": "not available"
+  },
+  "investigation_activities": [
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:29.827206+00:00",
+      "node": "normalize_signal"
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:29.828138+00:00",
+      "node": "deterministic_triage"
+    },
+    {
+      "event": "triage_result",
+      "timestamp_utc": "2026-12-24T14:55:29.828279+00:00",
+      "is_false_alarm": false,
+      "domains": [
+        "infrastructure",
+        "database"
+      ],
+      "failure_classes": [],
+      "false_alarm_basis": null
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:29.830436+00:00",
+      "node": "hypothesis_planner"
+    },
+    {
+      "event": "specialist_plan",
+      "timestamp_utc": "2026-12-24T14:55:29.830596+00:00",
+      "specialist_ids": [
+        "infrastructure"
+      ]
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:29.832219+00:00",
+      "node": "specialist_fanout"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:29.832299+00:00",
+      "specialist_id": "infrastructure"
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:30.055714+00:00",
+      "specialist_id": "infrastructure",
+      "status": "findings",
+      "evidence_ids": [
+        "bcb9d3e1-fbce-405d-b300-0108154bd652",
+        "8f70a40b-9313-46bc-aa21-604578d4b64f"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:30.055732+00:00",
+      "specialist_id": "infrastructure",
+      "approved_tools": [
+        "database_connection"
+      ],
+      "evidence_ids": [
+        "bcb9d3e1-fbce-405d-b300-0108154bd652",
+        "8f70a40b-9313-46bc-aa21-604578d4b64f"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.056806+00:00",
+      "node": "multi_fault_check"
+    },
+    {
+      "event": "secondary_fault_scan",
+      "timestamp_utc": "2026-12-24T14:55:30.057746+00:00",
+      "secondary_fault_detected": false
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.058879+00:00",
+      "node": "local_dag_sanity_check"
+    },
+    {
+      "event": "dag_validation",
+      "timestamp_utc": "2026-12-24T14:55:30.058979+00:00",
+      "accepted": true,
+      "claim_count": 1
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:30.059710+00:00",
+      "node": "submit_to_trustguard"
+    },
+    {
+      "event": "submitted_to_trustguard",
+      "timestamp_utc": "2026-12-24T14:55:30.098359+00:00",
+      "is_false_alarm": false
+    },
+    {
+      "event": "verdict_received",
+      "timestamp_utc": "2026-12-24T14:55:30.098391+00:00",
+      "status": "DIAGNOSED",
+      "confidence": 0.85
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "bcb9d3e1-fbce-405d-b300-0108154bd652",
+      "incident_id": "fe2e182e-b326-4b92-b38d-88bb59ddd506",
+      "source_type": "investigation_tool",
+      "source_reference": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-cause:1",
+      "event_time": "2026-01-01T00:43:08Z",
+      "collected_at": "2026-12-24T14:55:29.879922Z",
+      "content": "MED-204 reefer telemetry records a temperature excursion after power loss; door sensor remained closed.",
+      "trust_status": "untrusted",
+      "content_hash": "1e6300732e90b965f750f8fba37554de16d57f88a282e9c55e7a6c70999ee3be",
+      "provenance": {
+        "evidence_id": "bcb9d3e1-fbce-405d-b300-0108154bd652",
+        "source_type": "investigation_tool",
+        "source_reference": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-cause:1",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:29.879922Z",
+        "source_timestamp": "2026-01-01T00:43:08Z",
+        "source_metadata": {
+          "tool_name": "database_connection",
+          "source_event_id": "event-1fc46ada-database_connection-infrastructure-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "8f70a40b-9313-46bc-aa21-604578d4b64f",
+      "incident_id": "fe2e182e-b326-4b92-b38d-88bb59ddd506",
+      "source_type": "investigation_tool",
+      "source_reference": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-effect:2",
+      "event_time": "2026-01-01T00:43:18Z",
+      "collected_at": "2026-12-24T14:55:29.985193Z",
+      "content": "MED-204 reefer telemetry records a temperature excursion after power loss; door sensor remained closed.",
+      "trust_status": "untrusted",
+      "content_hash": "1e6300732e90b965f750f8fba37554de16d57f88a282e9c55e7a6c70999ee3be",
+      "provenance": {
+        "evidence_id": "8f70a40b-9313-46bc-aa21-604578d4b64f",
+        "source_type": "investigation_tool",
+        "source_reference": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-effect:2",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:29.985193Z",
+        "source_timestamp": "2026-01-01T00:43:18Z",
+        "source_metadata": {
+          "tool_name": "database_connection",
+          "source_event_id": "event-1fc46ada-database_connection-infrastructure-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "time_utc": "2026-01-01T00:43:08Z",
+      "evidence_id": "bcb9d3e1-fbce-405d-b300-0108154bd652",
+      "source": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-cause:1"
+    },
+    {
+      "time_utc": "2026-01-01T00:43:18Z",
+      "evidence_id": "8f70a40b-9313-46bc-aa21-604578d4b64f",
+      "source": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-effect:2"
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis": "Power loss preceded the observed infrastructure degradation",
+      "status": "verified",
+      "evidence_ids": [
+        "bcb9d3e1-fbce-405d-b300-0108154bd652",
+        "8f70a40b-9313-46bc-aa21-604578d4b64f"
+      ]
+    },
+    {
+      "hypothesis": "sensor_drift",
+      "status": "ruled_out",
+      "evidence_ids": [
+        "bcb9d3e1-fbce-405d-b300-0108154bd652",
+        "8f70a40b-9313-46bc-aa21-604578d4b64f"
+      ],
+      "reason": "Collected source evidence contradicts this alternative hypothesis."
+    },
+    {
+      "hypothesis": "door_open",
+      "status": "ruled_out",
+      "evidence_ids": [
+        "bcb9d3e1-fbce-405d-b300-0108154bd652",
+        "8f70a40b-9313-46bc-aa21-604578d4b64f"
+      ],
+      "reason": "Collected source evidence contradicts this alternative hypothesis."
+    }
+  ],
+  "diagnosis": {
+    "symptom": "MED-204 vaccine excursion: reefer, power, door, delay, and sensor drift competing",
+    "root_causes": [
+      {
+        "hypothesis": "Power loss preceded the observed infrastructure degradation",
+        "domain": "infrastructure",
+        "failure_class": "infrastructure_config_change",
+        "cause": "Power loss preceded the observed infrastructure degradation",
+        "effect": "service degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "bcb9d3e1-fbce-405d-b300-0108154bd652",
+          "8f70a40b-9313-46bc-aa21-604578d4b64f"
+        ]
+      }
+    ],
+    "causal_relationships": [
+      {
+        "claim_id": "266d44b0a2350d4c6d353ebd74410f2c",
+        "cause": "Power loss preceded the observed infrastructure degradation",
+        "effect": "service degradation",
+        "cause_event_id": "bcb9d3e1-fbce-405d-b300-0108154bd652",
+        "effect_event_id": "8f70a40b-9313-46bc-aa21-604578d4b64f",
+        "cause_evidence_ids": [
+          "bcb9d3e1-fbce-405d-b300-0108154bd652"
+        ],
+        "effect_evidence_ids": [
+          "8f70a40b-9313-46bc-aa21-604578d4b64f"
+        ],
+        "cause_event_time": "2026-01-01T00:43:08Z",
+        "effect_event_time": "2026-01-01T00:43:18Z",
+        "cause_collected_at": "2026-12-24T14:55:29.879922Z",
+        "effect_collected_at": "2026-12-24T14:55:29.985193Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      }
+    ],
+    "confidence": 0.85,
+    "missing_evidence": [
+      "Verified upstream and downstream dependency map",
+      "Business impact and SLA evidence for severity assessment"
+    ],
+    "limitations": [
+      "Time order alone does not establish causation"
+    ]
+  },
+  "usage": {
+    "exact_mode": "replay",
+    "model_version": "not_called",
+    "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": "replay",
+    "seed": 42,
+    "temperature": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cached_tokens": 0,
+    "tool_calls": 2,
+    "external_model_calls": 0,
+    "attempted_model_requests": 0,
+    "successful_model_requests": 0,
+    "failed_model_requests": 0,
+    "rejected_model_outputs": 0,
+    "attempted_provider_requests": 0,
+    "successful_provider_responses": 0,
+    "failed_provider_requests": 0,
+    "retry_count": 0,
+    "latency_ms": 0,
+    "triage_latency_ms": 0,
+    "routing_latency_ms": 0,
+    "specialist_fanout_latency_ms": 224,
+    "max_concurrent_specialists": 1,
+    "evidence_retrieval_latency_ms": 223,
+    "coordinator_latency_ms": 234,
+    "verification_latency_ms": 0,
+    "sequential_estimate_latency_ms": 223,
+    "tokens_saved_by_triage": 3100,
+    "estimated_cost_usd": 0.0,
+    "usage_basis": "replay",
+    "pricing_source": null,
+    "cost_basis": "none",
+    "external_services": []
+  },
+  "security_audit": [
+    {
+      "evidence_id": "bcb9d3e1-fbce-405d-b300-0108154bd652",
+      "source_ref": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-cause:1",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "8f70a40b-9313-46bc-aa21-604578d4b64f",
+      "source_ref": "fe2e182e-b326-4b92-b38d-88bb59ddd506:event-1fc46ada-database_connection-infrastructure-effect:2",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    }
+  ]
+}

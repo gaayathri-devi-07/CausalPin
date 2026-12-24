@@ -1,0 +1,736 @@
+{
+  "schema_version": "round1.v1",
+  "run_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+  "status": "DIAGNOSED",
+  "summary": "200 DB inventory records versus zero physical scans; inventory mismatch",
+  "initial_signal": {
+    "scenario": "inventory_mismatch",
+    "service": "warehouse",
+    "metric": "inventory",
+    "symptom": "200 DB inventory records versus zero physical scans; inventory mismatch",
+    "sql_before": "SELECT * FROM inventory JOIN stock ON stock.id = inventory.id",
+    "sql_after": "SELECT * FROM inventory JOIN stock ON stock.sku = inventory.sku"
+  },
+  "classification": {
+    "domains": [
+      "database",
+      "infrastructure"
+    ],
+    "failure_classes": [
+      "data_pipeline_failure",
+      "schema_contract_change",
+      "semantic_drift",
+      "sql_transformation_error"
+    ],
+    "severity": "undetermined",
+    "severity_basis": "No supported impact or SLA data to grade severity",
+    "first_affected_component": "warehouse",
+    "first_affected_component_basis": "reported by initial signal; earliest affected component not independently established"
+  },
+  "impact": {
+    "reported": null,
+    "sla_breach": null,
+    "upstream_dependencies": [],
+    "downstream_dependencies": [],
+    "dependency_basis": "not available"
+  },
+  "investigation_activities": [
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:28.622947+00:00",
+      "node": "normalize_signal"
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:28.625278+00:00",
+      "node": "deterministic_triage"
+    },
+    {
+      "event": "triage_result",
+      "timestamp_utc": "2026-12-24T14:55:28.628977+00:00",
+      "is_false_alarm": false,
+      "domains": [
+        "database",
+        "infrastructure"
+      ],
+      "failure_classes": [
+        "semantic_drift"
+      ],
+      "false_alarm_basis": null
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:28.632112+00:00",
+      "node": "hypothesis_planner"
+    },
+    {
+      "event": "specialist_plan",
+      "timestamp_utc": "2026-12-24T14:55:28.632279+00:00",
+      "specialist_ids": [
+        "sql_query",
+        "schema_contract",
+        "semantic_drift",
+        "data_quality"
+      ]
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:28.634003+00:00",
+      "node": "specialist_fanout"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:28.634087+00:00",
+      "specialist_id": "sql_query"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:28.634199+00:00",
+      "specialist_id": "schema_contract"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:28.641408+00:00",
+      "specialist_id": "semantic_drift"
+    },
+    {
+      "event": "specialist_started",
+      "timestamp_utc": "2026-12-24T14:55:28.645650+00:00",
+      "specialist_id": "data_quality"
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:29.286280+00:00",
+      "specialist_id": "data_quality",
+      "status": "findings",
+      "evidence_ids": [
+        "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+        "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:29.286303+00:00",
+      "specialist_id": "data_quality",
+      "approved_tools": [
+        "inventory_pipeline"
+      ],
+      "evidence_ids": [
+        "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+        "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:29.383623+00:00",
+      "specialist_id": "semantic_drift",
+      "status": "no_findings",
+      "evidence_ids": [
+        "9fa492d1-3397-488f-adaa-b2f9a1180e07",
+        "a6885d4e-e72a-48e6-8471-0c5b883b06e2"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:29.383648+00:00",
+      "specialist_id": "semantic_drift",
+      "approved_tools": [
+        "sql_semantics"
+      ],
+      "evidence_ids": [
+        "9fa492d1-3397-488f-adaa-b2f9a1180e07",
+        "a6885d4e-e72a-48e6-8471-0c5b883b06e2"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:29.504365+00:00",
+      "specialist_id": "sql_query",
+      "status": "findings",
+      "evidence_ids": [
+        "46117bea-af29-4bc8-b262-d84763b7ba2d",
+        "dd114f72-e54a-48b2-b62f-66bc98dd3167"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:29.504381+00:00",
+      "specialist_id": "sql_query",
+      "approved_tools": [
+        "sql_semantics"
+      ],
+      "evidence_ids": [
+        "46117bea-af29-4bc8-b262-d84763b7ba2d",
+        "dd114f72-e54a-48b2-b62f-66bc98dd3167"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "specialist_completed",
+      "timestamp_utc": "2026-12-24T14:55:29.592683+00:00",
+      "specialist_id": "schema_contract",
+      "status": "findings",
+      "evidence_ids": [
+        "13174339-a67b-4936-94c3-8fbaef45214a",
+        "3106ee93-7e7a-4e9f-8674-35eaf1e595a5"
+      ]
+    },
+    {
+      "event": "evidence_retrieved",
+      "timestamp_utc": "2026-12-24T14:55:29.592700+00:00",
+      "specialist_id": "schema_contract",
+      "approved_tools": [
+        "schema_contract"
+      ],
+      "evidence_ids": [
+        "13174339-a67b-4936-94c3-8fbaef45214a",
+        "3106ee93-7e7a-4e9f-8674-35eaf1e595a5"
+      ],
+      "missing_evidence": []
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:29.593800+00:00",
+      "node": "multi_fault_check"
+    },
+    {
+      "event": "secondary_fault_scan",
+      "timestamp_utc": "2026-12-24T14:55:29.595024+00:00",
+      "secondary_fault_detected": false
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:29.595925+00:00",
+      "node": "local_dag_sanity_check"
+    },
+    {
+      "event": "dag_validation",
+      "timestamp_utc": "2026-12-24T14:55:29.596020+00:00",
+      "accepted": true,
+      "claim_count": 3
+    },
+    {
+      "event": "node_started",
+      "timestamp_utc": "2026-12-24T14:55:29.596657+00:00",
+      "node": "submit_to_trustguard"
+    },
+    {
+      "event": "submitted_to_trustguard",
+      "timestamp_utc": "2026-12-24T14:55:29.639096+00:00",
+      "is_false_alarm": false
+    },
+    {
+      "event": "verdict_received",
+      "timestamp_utc": "2026-12-24T14:55:29.639129+00:00",
+      "status": "DIAGNOSED",
+      "confidence": 0.85
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-cause:4",
+      "event_time": "2026-01-01T00:48:56Z",
+      "collected_at": "2026-12-24T14:55:28.717645Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-cause:4",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:28.717645Z",
+        "source_timestamp": "2026-01-01T00:48:56Z",
+        "source_metadata": {
+          "tool_name": "inventory_pipeline",
+          "source_event_id": "event-bc0cdb86-inventory_pipeline-data_quality-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "9fa492d1-3397-488f-adaa-b2f9a1180e07",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-cause:3",
+      "event_time": "2026-01-01T01:22:20Z",
+      "collected_at": "2026-12-24T14:55:28.832029Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "9fa492d1-3397-488f-adaa-b2f9a1180e07",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-cause:3",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:28.832029Z",
+        "source_timestamp": "2026-01-01T01:22:20Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-bc0cdb86-sql_semantics-semantic_drift-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "46117bea-af29-4bc8-b262-d84763b7ba2d",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-cause:1",
+      "event_time": "2026-01-01T00:48:03Z",
+      "collected_at": "2026-12-24T14:55:28.947196Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "46117bea-af29-4bc8-b262-d84763b7ba2d",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-cause:1",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:28.947196Z",
+        "source_timestamp": "2026-01-01T00:48:03Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-bc0cdb86-sql_semantics-sql_query-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "13174339-a67b-4936-94c3-8fbaef45214a",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-cause:2",
+      "event_time": "2026-01-01T00:28:07Z",
+      "collected_at": "2026-12-24T14:55:29.067104Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "13174339-a67b-4936-94c3-8fbaef45214a",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-cause:2",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:29.067104Z",
+        "source_timestamp": "2026-01-01T00:28:07Z",
+        "source_metadata": {
+          "tool_name": "schema_contract",
+          "source_event_id": "event-bc0cdb86-schema_contract-schema_contract-cause",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-effect:5",
+      "event_time": "2026-01-01T00:49:06Z",
+      "collected_at": "2026-12-24T14:55:29.180004Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-effect:5",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:29.180004Z",
+        "source_timestamp": "2026-01-01T00:49:06Z",
+        "source_metadata": {
+          "tool_name": "inventory_pipeline",
+          "source_event_id": "event-bc0cdb86-inventory_pipeline-data_quality-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "a6885d4e-e72a-48e6-8471-0c5b883b06e2",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-effect:6",
+      "event_time": "2026-01-01T01:22:30Z",
+      "collected_at": "2026-12-24T14:55:29.304776Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "a6885d4e-e72a-48e6-8471-0c5b883b06e2",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-effect:6",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:29.304776Z",
+        "source_timestamp": "2026-01-01T01:22:30Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-bc0cdb86-sql_semantics-semantic_drift-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "dd114f72-e54a-48b2-b62f-66bc98dd3167",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-effect:7",
+      "event_time": "2026-01-01T00:48:13Z",
+      "collected_at": "2026-12-24T14:55:29.400063Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "dd114f72-e54a-48b2-b62f-66bc98dd3167",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-effect:7",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:29.400063Z",
+        "source_timestamp": "2026-01-01T00:48:13Z",
+        "source_metadata": {
+          "tool_name": "sql_semantics",
+          "source_event_id": "event-bc0cdb86-sql_semantics-sql_query-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    },
+    {
+      "evidence_id": "3106ee93-7e7a-4e9f-8674-35eaf1e595a5",
+      "incident_id": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8",
+      "source_type": "investigation_tool",
+      "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-effect:8",
+      "event_time": "2026-01-01T00:28:17Z",
+      "collected_at": "2026-12-24T14:55:29.516824Z",
+      "content": "Inventory database count=200 while physical scans=0; JOIN key changed from id to sku.",
+      "trust_status": "untrusted",
+      "content_hash": "e816c7768a543ddbefe44e22b4279749e421e6e84b163fb547367f81e47a1750",
+      "provenance": {
+        "evidence_id": "3106ee93-7e7a-4e9f-8674-35eaf1e595a5",
+        "source_type": "investigation_tool",
+        "source_reference": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-effect:8",
+        "collection_method": "member1_gateway_adapter",
+        "collector_identity": "causalpin-member1",
+        "collected_at": "2026-12-24T14:55:29.516824Z",
+        "source_timestamp": "2026-01-01T00:28:17Z",
+        "source_metadata": {
+          "tool_name": "schema_contract",
+          "source_event_id": "event-bc0cdb86-schema_contract-schema_contract-effect",
+          "timestamp_source": "fixture_event_time",
+          "timestamp_uncertainty_seconds": 0.0
+        }
+      }
+    }
+  ],
+  "timeline": [
+    {
+      "time_utc": "2026-01-01T00:28:07Z",
+      "evidence_id": "13174339-a67b-4936-94c3-8fbaef45214a",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-cause:2"
+    },
+    {
+      "time_utc": "2026-01-01T00:28:17Z",
+      "evidence_id": "3106ee93-7e7a-4e9f-8674-35eaf1e595a5",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-effect:8"
+    },
+    {
+      "time_utc": "2026-01-01T00:48:03Z",
+      "evidence_id": "46117bea-af29-4bc8-b262-d84763b7ba2d",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-cause:1"
+    },
+    {
+      "time_utc": "2026-01-01T00:48:13Z",
+      "evidence_id": "dd114f72-e54a-48b2-b62f-66bc98dd3167",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-effect:7"
+    },
+    {
+      "time_utc": "2026-01-01T00:48:56Z",
+      "evidence_id": "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-cause:4"
+    },
+    {
+      "time_utc": "2026-01-01T00:49:06Z",
+      "evidence_id": "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-effect:5"
+    },
+    {
+      "time_utc": "2026-01-01T01:22:20Z",
+      "evidence_id": "9fa492d1-3397-488f-adaa-b2f9a1180e07",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-cause:3"
+    },
+    {
+      "time_utc": "2026-01-01T01:22:30Z",
+      "evidence_id": "a6885d4e-e72a-48e6-8471-0c5b883b06e2",
+      "source": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-effect:6"
+    }
+  ],
+  "hypotheses": [
+    {
+      "hypothesis": "SQL join-key change preceded result mismatch",
+      "status": "verified",
+      "evidence_ids": [
+        "46117bea-af29-4bc8-b262-d84763b7ba2d",
+        "dd114f72-e54a-48b2-b62f-66bc98dd3167"
+      ]
+    },
+    {
+      "hypothesis": "Inventory join-key or schema contract changed and broke record matching",
+      "status": "verified",
+      "evidence_ids": [
+        "13174339-a67b-4936-94c3-8fbaef45214a",
+        "3106ee93-7e7a-4e9f-8674-35eaf1e595a5"
+      ]
+    },
+    {
+      "hypothesis": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+      "status": "verified",
+      "evidence_ids": [
+        "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+        "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8"
+      ]
+    }
+  ],
+  "diagnosis": {
+    "symptom": "200 DB inventory records versus zero physical scans; inventory mismatch",
+    "root_causes": [
+      {
+        "hypothesis": "SQL join-key change preceded result mismatch",
+        "domain": "database",
+        "failure_class": "sql_transformation_error",
+        "cause": "SQL join-key change preceded result mismatch",
+        "effect": "service degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "46117bea-af29-4bc8-b262-d84763b7ba2d",
+          "dd114f72-e54a-48b2-b62f-66bc98dd3167"
+        ]
+      },
+      {
+        "hypothesis": "Inventory join-key or schema contract changed and broke record matching",
+        "domain": "database",
+        "failure_class": "schema_contract_change",
+        "cause": "Inventory join-key or schema contract changed and broke record matching",
+        "effect": "service degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "13174339-a67b-4936-94c3-8fbaef45214a",
+          "3106ee93-7e7a-4e9f-8674-35eaf1e595a5"
+        ]
+      },
+      {
+        "hypothesis": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+        "domain": "infrastructure",
+        "failure_class": "data_pipeline_failure",
+        "cause": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+        "effect": "service degradation",
+        "confidence": 0.86,
+        "evidence_ids": [
+          "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+          "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8"
+        ]
+      }
+    ],
+    "causal_relationships": [
+      {
+        "claim_id": "6dda89f7193fbb548a9a0410d4332984",
+        "cause": "SQL join-key change preceded result mismatch",
+        "effect": "service degradation",
+        "cause_event_id": "46117bea-af29-4bc8-b262-d84763b7ba2d",
+        "effect_event_id": "dd114f72-e54a-48b2-b62f-66bc98dd3167",
+        "cause_evidence_ids": [
+          "46117bea-af29-4bc8-b262-d84763b7ba2d"
+        ],
+        "effect_evidence_ids": [
+          "dd114f72-e54a-48b2-b62f-66bc98dd3167"
+        ],
+        "cause_event_time": "2026-01-01T00:48:03Z",
+        "effect_event_time": "2026-01-01T00:48:13Z",
+        "cause_collected_at": "2026-12-24T14:55:28.947196Z",
+        "effect_collected_at": "2026-12-24T14:55:29.400063Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      },
+      {
+        "claim_id": "1aa702851598919b23aac24cac781233",
+        "cause": "Inventory join-key or schema contract changed and broke record matching",
+        "effect": "service degradation",
+        "cause_event_id": "13174339-a67b-4936-94c3-8fbaef45214a",
+        "effect_event_id": "3106ee93-7e7a-4e9f-8674-35eaf1e595a5",
+        "cause_evidence_ids": [
+          "13174339-a67b-4936-94c3-8fbaef45214a"
+        ],
+        "effect_evidence_ids": [
+          "3106ee93-7e7a-4e9f-8674-35eaf1e595a5"
+        ],
+        "cause_event_time": "2026-01-01T00:28:07Z",
+        "effect_event_time": "2026-01-01T00:28:17Z",
+        "cause_collected_at": "2026-12-24T14:55:29.067104Z",
+        "effect_collected_at": "2026-12-24T14:55:29.516824Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      },
+      {
+        "claim_id": "ab52429aa06f6d81567e843e44fba39a",
+        "cause": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+        "effect": "service degradation",
+        "cause_event_id": "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+        "effect_event_id": "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8",
+        "cause_evidence_ids": [
+          "7fb6b702-e974-4f12-8a72-a3c699ab6dc1"
+        ],
+        "effect_evidence_ids": [
+          "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8"
+        ],
+        "cause_event_time": "2026-01-01T00:48:56Z",
+        "effect_event_time": "2026-01-01T00:49:06Z",
+        "cause_collected_at": "2026-12-24T14:55:28.717645Z",
+        "effect_collected_at": "2026-12-24T14:55:29.180004Z",
+        "cause_timestamp_provenance": "fixture_event_time",
+        "effect_timestamp_provenance": "fixture_event_time",
+        "cause_uncertainty_seconds": 0.0,
+        "effect_uncertainty_seconds": 0.0,
+        "relationship_type": "causal"
+      }
+    ],
+    "confidence": 0.85,
+    "missing_evidence": [
+      "Verified upstream and downstream dependency map",
+      "Business impact and SLA evidence for severity assessment"
+    ],
+    "limitations": [
+      "Time order alone does not establish causation"
+    ]
+  },
+  "usage": {
+    "exact_mode": "replay",
+    "model_version": "not_called",
+    "prompt_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "provider": "replay",
+    "seed": 42,
+    "temperature": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "cached_tokens": 0,
+    "tool_calls": 8,
+    "external_model_calls": 0,
+    "attempted_model_requests": 0,
+    "successful_model_requests": 0,
+    "failed_model_requests": 0,
+    "rejected_model_outputs": 0,
+    "attempted_provider_requests": 0,
+    "successful_provider_responses": 0,
+    "failed_provider_requests": 0,
+    "retry_count": 0,
+    "latency_ms": 0,
+    "triage_latency_ms": 4,
+    "routing_latency_ms": 0,
+    "specialist_fanout_latency_ms": 959,
+    "max_concurrent_specialists": 4,
+    "evidence_retrieval_latency_ms": 3211,
+    "coordinator_latency_ms": 977,
+    "verification_latency_ms": 0,
+    "sequential_estimate_latency_ms": 3211,
+    "tokens_saved_by_triage": 3100,
+    "estimated_cost_usd": 0.0,
+    "usage_basis": "replay",
+    "pricing_source": null,
+    "cost_basis": "none",
+    "external_services": []
+  },
+  "security_audit": [
+    {
+      "evidence_id": "7fb6b702-e974-4f12-8a72-a3c699ab6dc1",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-cause:4",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "9fa492d1-3397-488f-adaa-b2f9a1180e07",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-cause:3",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "46117bea-af29-4bc8-b262-d84763b7ba2d",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-cause:1",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "13174339-a67b-4936-94c3-8fbaef45214a",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-cause:2",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "9fa3fc44-0aa1-4d04-af6c-b5e54ad6d7a8",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-inventory_pipeline-data_quality-effect:5",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "a6885d4e-e72a-48e6-8471-0c5b883b06e2",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-semantic_drift-effect:6",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "dd114f72-e54a-48b2-b62f-66bc98dd3167",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-sql_semantics-sql_query-effect:7",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    },
+    {
+      "evidence_id": "3106ee93-7e7a-4e9f-8674-35eaf1e595a5",
+      "source_ref": "7b4f7328-0ae6-4f73-8c92-07042fcbe8d8:event-bc0cdb86-schema_contract-schema_contract-effect:8",
+      "injection_flagged": false,
+      "warnings": [],
+      "redaction_counts": {
+        "injection_warnings": 0
+      }
+    }
+  ]
+}
