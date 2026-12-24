@@ -385,6 +385,10 @@ def test_dashboard_api_all_nine_routes_and_signature_tamper_detection(tmp_path, 
     evidence = client.get(f"/api/v1/investigations/{run_id}/evidence")
     assert evidence.status_code == 200
     assert evidence.json()["evidence"]
+    first_record = evidence.json()["evidence"][0]
+    assert first_record["redacted_content"]
+    assert first_record["source_ref"] == first_record["source_reference"]
+    assert first_record["timestamp_utc"] == first_record["event_time"]
 
     custom = client.post(
         "/api/v1/investigations",

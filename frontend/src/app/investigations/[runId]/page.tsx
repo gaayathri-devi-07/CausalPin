@@ -564,7 +564,9 @@ function InvestigationContent() {
                 <CardContent className="space-y-3">
                   {filteredEvidence.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      No evidence records match this node.
+                      {selectedNodeLabel
+                        ? "No evidence records match this node."
+                        : "No evidence records are available for this investigation."}
                     </p>
                   ) : (
                     filteredEvidence.map((item) => (

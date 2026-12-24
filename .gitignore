@@ -4,6 +4,7 @@
 !.env.example
 .local_keys/
 .runtime_data/
+brag-output/work/
 
 # Python environment and cache
 .venv/

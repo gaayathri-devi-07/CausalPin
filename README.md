@@ -4,6 +4,8 @@ CausalPin is an AI-assisted incident investigation system that builds evidence-b
 
 ## Hackathon Round 1
 
+The [4:30 captioned application walkthrough](brag-output/brag.mp4) shows the live frontend and API, scenario replay, evidence, causal graphs, uncertainty, security audit, and usage. The [voiceover script](brag-output/voiceover-script.md) is timed to the video. The current MP4 is silent while the generated Sound narration awaits a supported local file transfer for mixing.
+
 The [Round 1 submission pack](submission/round1/README.md) contains the technical design, a recorded-demo guide, a sample unseen incident bundle, and generated practice diagnoses. Round 1 runs Observe → Detect → Investigate → Diagnose. It reports missing evidence and caps diagnostic confidence even when ledger checks pass. Replay practice fixtures are synthetic sources; custom replay inputs use only the evidence records supplied in the bundle.
 
 Generate all eight practice outputs with one command after installing dependencies:

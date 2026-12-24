@@ -268,9 +268,30 @@ def get_investigation_evidence(run_id: str) -> dict[str, Any]:
     detail = store.get(run_id)
     if detail is None:
         raise HTTPException(status_code=404, detail="Investigation not found")
+    audit_by_id = {
+        event["evidence_id"]: event
+        for event in detail.get("security_audit", [])
+        if event.get("evidence_id")
+    }
+    evidence = []
+    for record in detail.get("evidence", []):
+        audit = audit_by_id.get(record.get("evidence_id"), {})
+        evidence.append({
+            **record,
+            "source_ref": record.get("source_reference", ""),
+            "timestamp_utc": record.get("event_time", ""),
+            "redacted_content": record.get("content", ""),
+            "injection_flagged": bool(audit.get("injection_flagged", False)),
+            "redaction_counts": {
+                kind: count
+                for kind, count in audit.get("redaction_counts", {}).items()
+                if count > 0
+            },
+            "status": "OK" if record.get("content") else "MISSING",
+        })
     return {
         "run_id": run_id,
-        "evidence": detail.get("evidence", []),
+        "evidence": evidence,
         "reasoning_trace": detail.get("reasoning_trace", []),
     }
 

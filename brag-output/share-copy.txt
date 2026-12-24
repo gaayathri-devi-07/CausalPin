@@ -1,0 +1,1 @@
+CausalPin turns data-platform alerts into evidence-linked diagnoses. This Shaastra 2027 Round 1 demo shows real replay runs, verified claims, and honest inconclusive outcomes when evidence is missing or suspicious.
