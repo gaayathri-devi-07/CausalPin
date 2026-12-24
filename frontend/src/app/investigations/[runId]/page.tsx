@@ -26,7 +26,13 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { OfflinePanel, useAPIStatus } from "@/components/api-status";
-import { api, EvidenceRecord, InvestigationDetail } from "@/lib/api";
+import {
+  api,
+  CausalClaim,
+  EvidenceRecord,
+  formatInvestigationMode,
+  InvestigationDetail,
+} from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +49,191 @@ function formatValue(value: unknown) {
   return JSON.stringify(value, null, 2);
 }
 
+const SPECIALISTS = [
+  { domain: "frontend", name: "Frontend Specialist" },
+  { domain: "backend", name: "Backend Specialist" },
+  { domain: "database", name: "Database Specialist" },
+  { domain: "infrastructure", name: "Infrastructure Specialist" },
+  { domain: "security", name: "Security Specialist" },
+];
+
+const UNIMPLEMENTED_SPECIALIST_SLOTS = [
+  "Additional specialist slot 6",
+  "Additional specialist slot 7",
+  "Additional specialist slot 8",
+  "Additional specialist slot 9",
+];
+
+type SpecialistActivity = {
+  domain: string;
+  name: string;
+  status: "activated" | "skipped" | "unavailable";
+  reason: string;
+  findings: CausalClaim[];
+};
+
+type TimelineItem = {
+  id: string;
+  timestamp: string;
+  title: string;
+  source: string;
+  evidenceIds: string[];
+  relationship?: string;
+  status:
+    | "source"
+    | "unavailable"
+    | "verified"
+    | "inferred"
+    | "rejected"
+    | "trace";
+  details?: string;
+};
+
+function formatTimestamp(value: string) {
+  if (!value) return "Timestamp unavailable";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Timestamp unavailable"
+    : date.toLocaleString();
+}
+
+function formatUsageNumber(value?: number) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? value.toLocaleString()
+    : "Unavailable";
+}
+
+function formatUsageCost(value?: number) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? `$${value.toFixed(6)}`
+    : "Unavailable";
+}
+
+function getTimelineItems(
+  detail: InvestigationDetail,
+  evidence: EvidenceRecord[],
+): TimelineItem[] {
+  const verified = new Set(
+    detail.verified_edges.map((edge) => edge.join("\u0000")),
+  );
+  const rejected = new Set(
+    detail.rejected_edges.map((edge) => edge.join("\u0000")),
+  );
+  const items: TimelineItem[] = evidence.map((item) => ({
+    id: `evidence-${item.evidence_id}`,
+    timestamp: item.timestamp_utc,
+    title: item.evidence_id || "Evidence record",
+    source: item.source_ref || "Source unavailable",
+    evidenceIds: item.evidence_id ? [item.evidence_id] : [],
+    status: item.status.toUpperCase() === "OK" ? "source" : "unavailable",
+    details: item.redacted_content || item.missing_reason || undefined,
+  }));
+
+  detail.reasoning_trace.forEach((event, index) => {
+    const eventName = typeof event.event === "string" ? event.event : "";
+    const timestamp =
+      typeof event.timestamp_utc === "string" ? event.timestamp_utc : "";
+    items.push({
+      id: `trace-${index}-${eventName}`,
+      timestamp,
+      title: eventName.replaceAll("_", " ") || "Reasoning trace event",
+      source: "Reasoning trace",
+      evidenceIds: Array.isArray(event.evidence_ids)
+        ? event.evidence_ids.filter(
+            (id): id is string => typeof id === "string",
+          )
+        : [],
+      status: "trace",
+      details:
+        typeof event.node === "string"
+          ? `Node: ${event.node}`
+          : typeof event.domain === "string"
+            ? `Domain: ${event.domain}`
+            : undefined,
+    });
+  });
+
+  detail.claims.forEach((claim, index) => {
+    const key = [claim.from_node, claim.to_node].join("\u0000");
+    const status = verified.has(key)
+      ? "verified"
+      : rejected.has(key)
+        ? "rejected"
+        : "inferred";
+    items.push({
+      id: `relationship-${index}-${key}`,
+      timestamp: claim.effect_ts,
+      title: claim.hypothesis || "Causal relationship",
+      source:
+        claim.evidence_ids.length > 0
+          ? `Evidence ${claim.evidence_ids.join(", ")}`
+          : "Evidence reference unavailable",
+      evidenceIds: claim.evidence_ids,
+      relationship: `${claim.from_node || "Cause unavailable"} → ${claim.to_node || "Effect unavailable"}`,
+      status,
+      details: claim.cause_ts
+        ? `Cause timestamp: ${formatTimestamp(claim.cause_ts)}`
+        : undefined,
+    });
+  });
+
+  return items.sort((left, right) => {
+    const leftTime = Date.parse(left.timestamp);
+    const rightTime = Date.parse(right.timestamp);
+    if (Number.isNaN(leftTime) && Number.isNaN(rightTime)) return 0;
+    if (Number.isNaN(leftTime)) return 1;
+    if (Number.isNaN(rightTime)) return -1;
+    return leftTime - rightTime;
+  });
+}
+
+function getTriageDomains(trace: Array<Record<string, unknown>>) {
+  const triageEvent = [...trace]
+    .reverse()
+    .find((event) => event.event === "triage_result");
+  const domains = Array.isArray(triageEvent?.domains)
+    ? triageEvent.domains.filter(
+        (domain): domain is string => typeof domain === "string",
+      )
+    : [];
+  return { triageEvent, domains };
+}
+
+function getSpecialistActivity(
+  detail: InvestigationDetail,
+): SpecialistActivity[] {
+  const { triageEvent, domains } = getTriageDomains(detail.reasoning_trace);
+  const triageDomains = new Set(domains);
+
+  return SPECIALISTS.map((specialist) => {
+    const activated = triageDomains.has(specialist.domain);
+    let status: SpecialistActivity["status"] = "unavailable";
+    let reason = "Activation status was not reported by the reasoning trace.";
+
+    if (triageEvent) {
+      if (detail.is_false_alarm) {
+        status = "skipped";
+        reason =
+          "The false-alarm gate prevented specialist activation.";
+      } else if (activated) {
+        status = "activated";
+        reason = "The triage result flagged this domain.";
+      } else {
+        status = "skipped";
+        reason = "The triage result did not flag this domain.";
+      }
+    }
+
+    return {
+      ...specialist,
+      status,
+      reason,
+      findings: detail.claims.filter(
+        (claim) => claim.domain.toLowerCase() === specialist.domain,
+      ),
+    };
+  });
+}
 function statusColor(status: string) {
   if (status === "verified") return "border-emerald-300 bg-emerald-50";
   if (status === "rejected") return "border-red-300 bg-red-50";
@@ -69,6 +260,9 @@ function InvestigationContent() {
   const [markdown, setMarkdown] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [evidenceError, setEvidenceError] = useState("");
+  const [reportError, setReportError] = useState("");
+  const [reloadToken, setReloadToken] = useState(0);
   const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([]);
   const [selectedNodeLabel, setSelectedNodeLabel] = useState("");
   const [tamperJson, setTamperJson] = useState(
@@ -88,15 +282,39 @@ function InvestigationContent() {
       setLoading(true);
       setError("");
       try {
-        const [detailResult, evidenceResult, markdownResult] = await Promise.all([
-          api.investigation(runId),
-          api.evidence(runId),
-          api.reportMarkdown(runId),
-        ]);
+        const detailResult = await api.investigation(runId);
         if (!active) return;
         setDetail(detailResult);
-        setEvidence(evidenceResult.evidence);
-        setMarkdown(markdownResult);
+        setEvidenceError("");
+        setReportError("");
+
+        try {
+          const evidenceResult = await api.evidence(runId);
+          if (!active) return;
+          setEvidence(evidenceResult.evidence);
+        } catch (caught) {
+          if (!active) return;
+          setEvidence(detailResult.evidence);
+          setEvidenceError(
+            caught instanceof Error
+              ? caught.message
+              : "Evidence endpoint unavailable.",
+          );
+        }
+
+        try {
+          const markdownResult = await api.reportMarkdown(runId);
+          if (!active) return;
+          setMarkdown(markdownResult);
+        } catch (caught) {
+          if (!active) return;
+          setMarkdown("");
+          setReportError(
+            caught instanceof Error
+              ? caught.message
+              : "Report unavailable.",
+          );
+        }
       } catch (caught) {
         if (active) {
           setError(
@@ -112,7 +330,7 @@ function InvestigationContent() {
     return () => {
       active = false;
     };
-  }, [checking, connected, runId]);
+  }, [checking, connected, reloadToken, runId]);
 
   const graphNodes = useMemo<Node[]>(() => {
     if (!detail) return [];
@@ -223,6 +441,9 @@ function InvestigationContent() {
             <Button variant="outline" onClick={() => router.push("/dashboard")}>
               <ArrowLeft /> Back to dashboard
             </Button>
+            <Button onClick={() => setReloadToken((value) => value + 1)}>
+              Retry
+            </Button>
           </CardContent>
         </Card>
       </main>
@@ -239,6 +460,16 @@ function InvestigationContent() {
   const injectionWarning = detail.reasoning_trace.some(
     (item) => item.event === "injection_warning_seen" && item.blocked === true,
   );
+  const specialistActivity = getSpecialistActivity(detail);
+  const timelineItems = getTimelineItems(detail, evidence);
+  const usageMode = formatInvestigationMode(detail.usage.exact_mode);
+  const usageBasis =
+    detail.usage.exact_mode?.toLowerCase() === "replay"
+      ? "Estimated replay usage"
+      : detail.usage.exact_mode?.toLowerCase() === "live" ||
+          detail.usage.exact_mode?.toLowerCase() === "ollama"
+        ? "Reported live usage"
+        : "Usage basis unavailable";
   const filteredEvidence =
     selectedEvidenceIds.length === 0
       ? evidence
@@ -304,6 +535,7 @@ function InvestigationContent() {
               <div className="detail-metadata-row">
                 <span><strong>Run ID</strong><code>{detail.run_id}</code></span>
                 {detail.created_at && <span><strong>Created</strong>{new Date(detail.created_at).toLocaleString()}</span>}
+                <span><strong>Investigation mode</strong>{usageMode}</span>
                 <span><strong>Report SHA-256</strong><code>{detail.report_sha256 || "Not generated"}</code></span>
               </div>
               <CardTitle className="mt-3 text-2xl">{detail.summary}</CardTitle>
@@ -395,19 +627,39 @@ function InvestigationContent() {
 
         <Card className="mt-5">
           <CardHeader>
-            <CardTitle>Estimated replay metrics</CardTitle>
+            <CardTitle>Usage & estimates</CardTitle>
             <CardDescription>
-              Replay measurements are estimates, not production telemetry.
+              {usageBasis}. Values are shown only when the API reports them.
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-3">
+          <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                LLM tokens
+                Input tokens
               </p>
               <p className="mt-1 text-xl font-semibold">
-                {(detail.usage.tokens_in ?? 0) +
-                  (detail.usage.tokens_out ?? 0)}
+                {formatUsageNumber(detail.usage.tokens_in)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                Output tokens
+              </p>
+              <p className="mt-1 text-xl font-semibold">
+                {formatUsageNumber(detail.usage.tokens_out)}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                Total tokens
+              </p>
+              <p className="mt-1 text-xl font-semibold">
+                {typeof detail.usage.tokens_in === "number" &&
+                typeof detail.usage.tokens_out === "number"
+                  ? formatUsageNumber(
+                      detail.usage.tokens_in + detail.usage.tokens_out,
+                    )
+                  : "Unavailable"}
               </p>
             </div>
             <div>
@@ -415,7 +667,7 @@ function InvestigationContent() {
                 Tool calls
               </p>
               <p className="mt-1 text-xl font-semibold">
-                {detail.usage.tool_calls ?? 0}
+                {formatUsageNumber(detail.usage.tool_calls)}
               </p>
             </div>
             <div>
@@ -423,11 +675,249 @@ function InvestigationContent() {
                 Latency
               </p>
               <p className="mt-1 text-xl font-semibold">
-                {detail.usage.latency_ms ?? 0} ms
+                {typeof detail.usage.latency_ms === "number"
+                  ? `${formatUsageNumber(detail.usage.latency_ms)} ms`
+                  : "Unavailable"}
+              </p>
+            </div>
+            <div>
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                {detail.usage.exact_mode?.toLowerCase() === "replay"
+                  ? "Estimated cost"
+                  : "Reported cost"}
+              </p>
+              <p className="mt-1 text-xl font-semibold">
+                {formatUsageCost(detail.usage.estimated_cost_usd)}
               </p>
             </div>
           </CardContent>
         </Card>
+
+        <section className="mt-8">
+          <div className="mb-4">
+            <h2 className="text-xl font-semibold">Specialist activity</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Five implemented specialists are shown with trace-derived activation
+              state. Four additional slots are not defined in the current
+              codebase or documentation.
+            </p>
+          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Coordinator execution</CardTitle>
+              <CardDescription>
+                Actual coordinator behavior from the current backend
+                implementation.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid gap-3 sm:grid-cols-3">
+              <div className="rounded-lg border p-3">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Execution mode
+                </p>
+                <p className="mt-1 font-medium">Sequential</p>
+              </div>
+              <div className="rounded-lg border p-3">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Parallel execution
+                </p>
+                <p className="mt-1 font-medium">Not used</p>
+              </div>
+              <div className="rounded-lg border p-3">
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                  Investigation status
+                </p>
+                <p className="mt-1 font-medium">{detail.status}</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {specialistActivity.map((specialist) => (
+              <Card key={specialist.domain}>
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <CardTitle className="text-base">{specialist.name}</CardTitle>
+                      <CardDescription className="mt-1 capitalize">
+                        {specialist.domain} domain
+                      </CardDescription>
+                    </div>
+                    <Badge
+                      variant={
+                        specialist.status === "activated"
+                          ? "default"
+                          : specialist.status === "skipped"
+                            ? "outline"
+                            : "secondary"
+                      }
+                    >
+                      {specialist.status === "activated"
+                        ? "Activated"
+                        : specialist.status === "skipped"
+                          ? "Skipped"
+                          : "Status unavailable"}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                      Activation reason
+                    </p>
+                    <p className="mt-1 text-sm">{specialist.reason}</p>
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                      Investigation findings
+                    </p>
+                    {specialist.findings.length === 0 ? (
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {specialist.status === "activated"
+                          ? "No specialist finding was reported."
+                          : "No finding is available for this specialist."}
+                      </p>
+                    ) : (
+                      <div className="mt-2 space-y-2">
+                        {specialist.findings.map((finding, index) => (
+                          <div
+                            key={`${finding.hypothesis}-${index}`}
+                            className="rounded-lg border p-3"
+                          >
+                            <p className="text-sm font-medium">
+                              {finding.hypothesis}
+                            </p>
+                            <p className="mt-1 text-xs text-muted-foreground">
+                              {finding.failure_class}
+                              {finding.evidence_ids.length > 0 &&
+                                ` · Evidence ${finding.evidence_ids.join(", ")}`}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+
+            {UNIMPLEMENTED_SPECIALIST_SLOTS.map((name) => (
+              <Card key={name} className="border-dashed">
+                <CardHeader className="pb-3">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <CardTitle className="text-base">{name}</CardTitle>
+                      <CardDescription className="mt-1">
+                        Domain not reported
+                      </CardDescription>
+                    </div>
+                    <Badge variant="secondary">Not implemented</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                      Activation status
+                    </p>
+                    <p className="mt-1 text-sm">
+                      No specialist definition or API status is available.
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                      Investigation findings
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      No finding is available.
+                    </p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-8">
+          <div className="mb-4">
+            <h2 className="text-xl font-semibold">Source-backed timeline</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Chronological events from evidence, reasoning trace, and causal
+              claims. Relationships are labeled by their API verification status.
+            </p>
+          </div>
+          {evidenceError && (
+            <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
+              Evidence endpoint unavailable. Showing evidence included in the
+              investigation detail when available.
+            </div>
+          )}
+          <Card>
+            <CardContent className="pt-6">
+              {timelineItems.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No timeline events were reported by the investigation API.
+                </p>
+              ) : (
+                <div className="space-y-4">
+                  {timelineItems.map((item) => (
+                    <div
+                      key={item.id}
+                      className="grid gap-3 rounded-lg border p-4 sm:grid-cols-[170px_1fr]"
+                    >
+                      <div>
+                        <p className="text-xs uppercase tracking-wider text-muted-foreground">
+                          {formatTimestamp(item.timestamp)}
+                        </p>
+                        <Badge
+                          variant={
+                            item.status === "verified"
+                              ? "default"
+                              : item.status === "rejected"
+                                ? "destructive"
+                                : "outline"
+                          }
+                          className="mt-2"
+                        >
+                          {item.status === "source"
+                            ? "Source-backed evidence"
+                            : item.status === "unavailable"
+                              ? "Evidence unavailable"
+                            : item.status === "verified"
+                              ? "Verified relationship"
+                              : item.status === "rejected"
+                                ? "Rejected relationship"
+                                : item.status === "inferred"
+                                  ? "Inferred relationship"
+                                  : "Reasoning trace"}
+                        </Badge>
+                      </div>
+                      <div>
+                        <p className="font-medium">{item.title}</p>
+                        {item.relationship && (
+                          <p className="mt-1 text-sm">{item.relationship}</p>
+                        )}
+                        <p className="mt-2 text-xs text-muted-foreground">
+                          Source: {item.source}
+                        </p>
+                        {item.evidenceIds.length > 0 && (
+                          <p className="mt-1 text-xs text-muted-foreground">
+                            Evidence references: {item.evidenceIds.join(", ")}
+                          </p>
+                        )}
+                        {item.details && (
+                          <p className="mt-2 text-sm text-muted-foreground">
+                            {item.details}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </section>
 
         <section className="mt-8">
           <h2 className="mb-4 text-xl font-semibold">Causal domino graph</h2>
@@ -561,9 +1051,23 @@ function InvestigationContent() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  {filteredEvidence.length === 0 ? (
+                  {evidenceError && filteredEvidence.length === 0 ? (
+                    <div className="space-y-3">
+                      <p className="text-sm text-muted-foreground">
+                        Evidence is unavailable because the evidence endpoint failed.
+                      </p>
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          setReloadToken((value) => value + 1)
+                        }
+                      >
+                        Retry evidence
+                      </Button>
+                    </div>
+                  ) : filteredEvidence.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
-                      No evidence records match this node.
+                      No evidence records were returned for this investigation.
                     </p>
                   ) : (
                     filteredEvidence.map((item) => (
@@ -624,11 +1128,27 @@ function InvestigationContent() {
                   <CardTitle>Generated report</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <article className="prose prose-sm max-w-none prose-headings:tracking-tight">
-                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {markdown}
-                    </ReactMarkdown>
-                  </article>
+                  {reportError ? (
+                    <div className="space-y-3">
+                      <p className="text-sm text-muted-foreground">
+                        Markdown report unavailable: {reportError}
+                      </p>
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          setReloadToken((value) => value + 1)
+                        }
+                      >
+                        Retry report
+                      </Button>
+                    </div>
+                  ) : (
+                    <article className="prose prose-sm max-w-none prose-headings:tracking-tight">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                        {markdown}
+                      </ReactMarkdown>
+                    </article>
+                  )}
                 </CardContent>
               </Card>
             </TabsContent>

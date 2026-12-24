@@ -6,7 +6,11 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { ArrowRight, BadgeCheck, CircleAlert, LoaderCircle, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 
 import { OfflinePanel, useAPIStatus } from "@/components/api-status";
-import { api, type InvestigationListItem } from "@/lib/api";
+import {
+  api,
+  formatInvestigationMode,
+  type InvestigationListItem,
+} from "@/lib/api";
 import { useSessionUser } from "@/lib/use-session-user";
 
 function DashboardContent() {
@@ -30,7 +34,10 @@ function DashboardContent() {
     setLoading(true);
     setError("");
     try {
-      const [investigations, scenarios] = await Promise.all([api.investigations(), api.scenarios()]);
+      const [investigations, scenarios] = await Promise.all([
+        api.investigationsWithModes(),
+        api.scenarios(),
+      ]);
       setRuns(investigations.items);
       setScenarioCount(scenarios.items.length);
     } catch (caught) {
@@ -96,6 +103,9 @@ function DashboardContent() {
                   <span className={`status-mark ${run.status.toLowerCase().replace(/[^a-z]+/g, "-")}`}><ShieldCheck size={16} /></span>
                   <span className="run-primary"><strong>{run.title || "Untitled investigation"}</strong><small>{run.service} <span>·</span> {run.run_id.slice(0, 12)}</small></span>
                   <span className={`status-pill ${run.status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{run.status.replaceAll("_", " ")}</span>
+                  <span className={`mode-pill ${run.mode?.toLowerCase() === "replay" ? "replay" : run.mode ? "live" : "unavailable"}`}>
+                    {formatInvestigationMode(run.mode)}
+                  </span>
                   <span className="run-confidence">{Math.round(run.confidence * 100)}%<small>confidence</small></span>
                   <span className={`signature-mini ${run.signature_valid ? "valid" : "invalid"}`} title={run.signature_valid ? "Signature verified" : "Signature not verified"}><BadgeCheck size={16} /></span>
                   <ArrowRight size={16} className="row-arrow" />

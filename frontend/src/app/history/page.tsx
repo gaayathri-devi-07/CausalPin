@@ -6,7 +6,11 @@ import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, BadgeCheck, CircleAlert, L
 
 import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import { CustomSelect } from "@/components/custom-select";
-import { api, type InvestigationListItem } from "@/lib/api";
+import {
+  api,
+  formatInvestigationMode,
+  type InvestigationListItem,
+} from "@/lib/api";
 
 type SortField = "title" | "status" | "confidence" | "created_at";
 type SortDirection = "asc" | "desc";
@@ -52,7 +56,7 @@ export default function HistoryPage() {
     }
     setLoading(true);
     setError("");
-    try { setRuns((await api.investigations()).items); }
+    try { setRuns((await api.investigationsWithModes()).items); }
     catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to load investigation history."); }
     finally { setLoading(false); }
   }, [connected]);
@@ -100,6 +104,7 @@ export default function HistoryPage() {
               <thead><tr>
                 <th><SortHeader field="title" sortField={sortField} sortDirection={sortDirection} onSort={sortBy}>Investigation</SortHeader></th>
                 <th><SortHeader field="status" sortField={sortField} sortDirection={sortDirection} onSort={sortBy}>Status</SortHeader></th>
+                <th>Mode</th>
                 <th><SortHeader field="confidence" sortField={sortField} sortDirection={sortDirection} onSort={sortBy}>Confidence</SortHeader></th>
                 <th>Report seal</th>
                 <th><SortHeader field="created_at" sortField={sortField} sortDirection={sortDirection} onSort={sortBy}>Created</SortHeader></th><th aria-label="Open run" />
@@ -107,6 +112,7 @@ export default function HistoryPage() {
               <tbody>{filtered.map((run) => <tr key={run.run_id}>
                 <td><Link className="history-run-link" href={`/investigations/${encodeURIComponent(run.run_id)}`}><strong>{run.title || "Untitled investigation"}</strong><small>{run.service} · {run.run_id}</small></Link></td>
                 <td><span className={`status-pill ${run.status.toLowerCase().replace(/[^a-z]+/g, "-")}`}>{run.status.replaceAll("_", " ")}</span></td>
+                <td><span className={`mode-pill ${run.mode?.toLowerCase() === "replay" ? "replay" : run.mode ? "live" : "unavailable"}`}>{formatInvestigationMode(run.mode)}</span></td>
                 <td><span className="history-confidence">{Math.round(run.confidence * 100)}%</span></td>
                 <td><span className={`history-signature ${run.signature_valid ? "valid" : "invalid"}`}><BadgeCheck size={14} />{run.signature_valid ? "Verified" : "Unchecked"}</span></td>
                 <td className="history-date">{Number.isNaN(Date.parse(run.created_at)) ? "—" : new Date(run.created_at).toLocaleString()}</td>

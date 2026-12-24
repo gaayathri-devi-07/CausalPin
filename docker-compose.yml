@@ -24,5 +24,63 @@ services:
       timeout: 5s
       retries: 10
 
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+
+    environment:
+      APP_NAME: ${APP_NAME:-CausalPin}
+      APP_ENV: ${APP_ENV:-development}
+      DEBUG: ${DEBUG:-true}
+      DATABASE_READONLY_URL: postgresql://causalpin_reader:${POSTGRES_READER_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      EVIDENCE_HASH_ALGORITHM: ${EVIDENCE_HASH_ALGORITHM:-sha256}
+      SIGNING_ALGORITHM: ${SIGNING_ALGORITHM:-ed25519}
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    volumes:
+      - causalpin_runtime_data:/app/.runtime_data
+      - causalpin_local_keys:/app/.local_keys
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://127.0.0.1:8000}
+    restart: unless-stopped
+
+    environment:
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?Set AUTH_SESSION_SECRET in .env}
+
+    depends_on:
+      backend:
+        condition: service_healthy
+
+    ports:
+      - "127.0.0.1:3000:3000"
+
 volumes:
   causalpin_postgres_data:
+  causalpin_runtime_data:
+  causalpin_local_keys:

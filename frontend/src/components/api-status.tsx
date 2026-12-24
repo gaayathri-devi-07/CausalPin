@@ -13,14 +13,20 @@ export function APIStatusProvider({ children }: { children: React.ReactNode }) {
 
   const retry = useCallback(async () => {
     setChecking(true);
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 5_000);
     try {
-      const response = await fetch(`${API_URL}/health`, { cache: "no-store" });
+      const response = await fetch(`${API_URL}/health`, {
+        cache: "no-store",
+        signal: controller.signal,
+      });
       setConnected(response.ok);
       return response.ok;
     } catch {
       setConnected(false);
       return false;
     } finally {
+      window.clearTimeout(timeout);
       setChecking(false);
     }
   }, []);

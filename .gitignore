@@ -8,6 +8,7 @@
 # Python environment and cache
 .venv/
 **/.venv/
+.venv312/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -20,6 +21,10 @@ member2/keys/
 *.pem
 *.key
 member2/evidence_storage/
+
+# Frontend generated dependencies and build output
+frontend/node_modules/
+frontend/.next/
 
 # Generated evaluation report
 member2/evals/evaluation_report.json

@@ -1,0 +1,14 @@
+.git
+.venv/
+**/.venv/
+.venv312/
+frontend/node_modules/
+frontend/.next/
+.runtime_data/
+.local_keys/
+member2/evidence_storage/
+*.pem
+*.key
+.env
+.env.*
+!.env.example
