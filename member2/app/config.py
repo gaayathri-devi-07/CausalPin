@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     APP_ENV: str = "development"
     DEBUG: bool = True
 
-    DATABASE_READONLY_URL: str
+    DATABASE_READONLY_URL: str = ""
 
     EVIDENCE_HASH_ALGORITHM: str = "sha256"
     SIGNING_ALGORITHM: str = "ed25519"

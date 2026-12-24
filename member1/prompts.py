@@ -1,8 +1,13 @@
 from __future__ import annotations
 
 import hashlib
+from functools import lru_cache
+from typing import TYPE_CHECKING
 
 from .contracts import EvidenceResponse
+
+if TYPE_CHECKING:
+    from member2.app.security.security_pipeline import SecurityPipeline, SecurityPipelineResult
 
 
 SYSTEM_INVARIANT = (
@@ -14,6 +19,17 @@ SYSTEM_INVARIANT = (
 
 def prompt_sha256(template: str) -> str:
     return hashlib.sha256(template.encode("utf-8")).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def _security_pipeline() -> "SecurityPipeline":
+    from member2.app.security.security_pipeline import SecurityPipeline
+
+    return SecurityPipeline()
+
+
+def sanitize_untrusted_text(content: str) -> "SecurityPipelineResult":
+    return _security_pipeline().process(content)
 
 
 def wrap_untrusted(evidence: EvidenceResponse) -> str:
@@ -28,9 +44,12 @@ def wrap_untrusted(evidence: EvidenceResponse) -> str:
 def build_specialist_prompt(domain: str, symptom: str, evidence: list[EvidenceResponse]) -> str:
     evidence_block = "\n".join(wrap_untrusted(item) for item in evidence)
     evidence_ids = ", ".join(item.evidence_id for item in evidence)
+    sanitized_signal = sanitize_untrusted_text(symptom)
     template = (
         f"{SYSTEM_INVARIANT}\n"
-        f"Domain: {domain}\nSymptom: {symptom}\n"
+        f"Domain: {domain}\n"
+        f'<untrusted_signal injection_flagged="{str(sanitized_signal.suspicious).lower()}">'
+        f"{sanitized_signal.sanitized_text}</untrusted_signal>\n"
         f"Available evidence_ids: [{evidence_ids}]\n"
         "Return strict JSON only. Every CausalClaim evidence_ids entry must be in the "
         "available evidence_ids list. Do not invent evidence or cause; use MissingEvidenceHint "
