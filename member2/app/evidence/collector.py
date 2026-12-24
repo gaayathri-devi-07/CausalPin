@@ -12,6 +12,31 @@ class EvidenceCollector:
         self.security_pipeline = SecurityPipeline()
         self.provenance_records: dict[str, EvidenceProvenance] = {}
 
+    def _sanitize_metadata(self, metadata):
+        """Mask sensitive text in metadata without changing its structure."""
+        if isinstance(metadata, dict):
+            return {
+                key: self._sanitize_metadata(value)
+                for key, value in metadata.items()
+            }
+
+        if isinstance(metadata, list):
+            return [
+                self._sanitize_metadata(value)
+                for value in metadata
+            ]
+
+        if isinstance(metadata, tuple):
+            return tuple(
+                self._sanitize_metadata(value)
+                for value in metadata
+            )
+
+        if isinstance(metadata, str):
+            return self.security_pipeline.masker.mask_sensitive_data(metadata)
+
+        return metadata
+
     def collect(
         self,
         incident_id: str,
@@ -51,7 +76,12 @@ class EvidenceCollector:
             content_hash=content_hash,
         )
 
-        # Step 5: Create provenance information.
+        # Step 5: Sanitize metadata before storing provenance.
+        sanitized_metadata = self._sanitize_metadata(
+            source_metadata or {}
+        )
+
+        # Step 6: Create provenance information.
         provenance = EvidenceProvenance(
             evidence_id=evidence.evidence_id,
             source_type=source_type,
@@ -60,10 +90,10 @@ class EvidenceCollector:
             collector_identity=collector_identity,
             collected_at=evidence.collected_at,
             source_timestamp=event_time,
-            source_metadata=source_metadata or {},
+            source_metadata=sanitized_metadata,
         )
 
-        # Step 6: Associate provenance with the evidence.
+        # Step 7: Associate provenance with the evidence.
         self.provenance_records[evidence.evidence_id] = provenance
 
         return evidence

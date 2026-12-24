@@ -161,3 +161,33 @@ def test_returns_none_for_unknown_provenance(collector):
     provenance = collector.get_provenance("UNKNOWN-EVIDENCE-ID")
 
     assert provenance is None
+def test_masks_sensitive_data_in_provenance_metadata(collector, event_time):
+    metadata = {
+        "user_email": "test@example.com",
+        "credentials": {
+            "password": "password=secret123"
+        },
+        "tags": ["normal data", "contact test@example.com"],
+    }
+
+    evidence = collector.collect(
+        incident_id="INC-011",
+        source_type="application_log",
+        source_reference="server-11",
+        event_time=event_time,
+        content="Normal application log.",
+        source_metadata=metadata,
+    )
+
+    provenance = collector.get_provenance(evidence.evidence_id)
+    stored_metadata = provenance.source_metadata
+
+    assert "test@example.com" not in stored_metadata["user_email"]
+    assert "[EMAIL_1]" in stored_metadata["user_email"]
+
+    assert "secret123" not in stored_metadata["credentials"]["password"]
+
+    assert "test@example.com" not in stored_metadata["tags"][1]
+
+    # Original metadata should remain unchanged.
+    assert metadata["user_email"] == "test@example.com"
