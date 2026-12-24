@@ -68,7 +68,7 @@ def test_masks_email_before_storing_evidence(collector, event_time):
     )
 
     assert "test@example.com" not in evidence.content
-    assert "[EMAIL_REDACTED]" in evidence.content
+    assert "[EMAIL_1]" in evidence.content
 
 
 def test_marks_prompt_injection_as_suspicious(collector, event_time):
