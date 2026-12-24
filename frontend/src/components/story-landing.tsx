@@ -110,6 +110,8 @@ export function StoryLanding() {
 
       <section id="chapter-03" className="story-chapter chapter-enter">
         <div className="chapter-content enter-copy">
+          <p className="eyebrow"><span className="eyebrow-index">03</span> CausalPin control room</p>
+          <h2 className="chapter-title display-title">Ready to follow<br /><em>the proof?</em></h2>
           <Link className="button button-primary login-cta" href="/login">Login <ArrowRight size={16} /></Link>
         </div>
       </section>
