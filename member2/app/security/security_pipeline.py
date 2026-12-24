@@ -1,4 +1,5 @@
 
+
 from dataclasses import dataclass
 
 from member2.app.security.data_masking import DataMasker
@@ -7,11 +8,22 @@ from member2.app.security.prompt_injection import PromptInjectionGuard
 
 @dataclass
 class SecurityPipelineResult:
+    # Internal traceability only. Never send this field to AI agents.
     original_text: str
+
+    # Sanitized content safe for AI-facing processing.
     sanitized_text: str
+
+    # Sanitized content wrapped as untrusted evidence.
     untrusted_text: str
+
     suspicious: bool
     warnings: list[str]
+
+    @property
+    def ai_input(self) -> str:
+        """Return only sanitized, untrusted evidence for AI processing."""
+        return self.untrusted_text
 
 
 class SecurityPipeline:
@@ -31,10 +43,10 @@ class SecurityPipeline:
         # Step 1: Inspect original content for suspicious instructions.
         inspection = self.injection_guard.inspect(content)
 
-        # Step 2: Mask PII and secrets in the original content.
+        # Step 2: Mask PII and secrets.
         sanitized = self.masker.mask_sensitive_data(content)
 
-        # Step 3: Wrap the sanitized content as untrusted evidence.
+        # Step 3: Wrap only sanitized content as untrusted evidence.
         wrapped = (
             "<UNTRUSTED_EVIDENCE>\n"
             + sanitized

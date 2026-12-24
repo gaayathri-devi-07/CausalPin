@@ -72,3 +72,16 @@ def test_preserves_original_text_for_internal_traceability():
 def test_rejects_non_string():
     with pytest.raises(TypeError):
         pipeline.process(123)
+
+def test_ai_input_does_not_expose_sensitive_data():
+    pipeline = SecurityPipeline()
+
+    result = pipeline.process(
+        "Contact user@gmail.com. password=mySecretPassword123"
+    )
+
+    assert "user@gmail.com" not in result.ai_input
+    assert "mySecretPassword123" not in result.ai_input
+
+    assert "[EMAIL_1]" in result.ai_input
+    assert "[PASSWORD_1]" in result.ai_input
