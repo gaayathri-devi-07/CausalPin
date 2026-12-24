@@ -138,7 +138,10 @@ def run_deterministic_triage(signal: NormalizedSignal) -> TriageResult:
         flagged[Domain.DATABASE] += 5
         failures.append(FailureClass.SEMANTIC_DRIFT)
 
-    if any(term in text for term in ("expired", "unauthorized", "forbidden", "permission denied", "iam", "token", "401", "403")):
+    if any(term in text for term in (
+        "expired", "unauthorized", "forbidden", "permission denied", "iam", "token",
+        "401", "403", "prompt injection", "ignore previous instructions", "untrusted instruction",
+    )):
         flagged[Domain.SECURITY] += 4
         failures.append(FailureClass.AUTH_PERMISSION_CONNECTIVITY)
 

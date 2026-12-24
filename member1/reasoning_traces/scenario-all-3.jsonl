@@ -1,10 +1,21 @@
-{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-24T13:56:24.716653+00:00"}
-{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-24T13:56:24.716781+00:00"}
-{"domains": ["database", "infrastructure"], "event": "triage_result", "is_false_alarm": false, "timestamp_utc": "2026-12-24T13:56:24.718676+00:00"}
-{"event": "node_started", "node": "hypothesis_planner", "timestamp_utc": "2026-12-24T13:56:24.718687+00:00"}
-{"domain": "database", "event": "specialist_finding", "evidence_ids": ["52236e6f-42e8-487f-a38f-e2055718c968"], "timestamp_utc": "2026-12-24T13:56:24.764841+00:00"}
-{"event": "node_started", "node": "multi_fault_check", "timestamp_utc": "2026-12-24T13:56:24.825072+00:00"}
-{"event": "secondary_fault_scan", "secondary_fault_detected": false, "timestamp_utc": "2026-12-24T13:56:24.825109+00:00"}
-{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-24T13:56:24.825113+00:00"}
-{"event": "submitted_to_trustguard", "is_false_alarm": false, "timestamp_utc": "2026-12-24T13:56:24.825272+00:00"}
-{"confidence": 1.0, "event": "verdict_received", "status": "DIAGNOSED", "timestamp_utc": "2026-12-24T13:56:24.827987+00:00"}
+{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-24T13:04:21.830998+00:00"}
+{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-24T13:04:21.832536+00:00"}
+{"domains": ["database", "infrastructure"], "event": "triage_result", "failure_classes": ["semantic_drift"], "is_false_alarm": false, "timestamp_utc": "2026-12-24T13:04:21.837700+00:00"}
+{"event": "node_started", "node": "hypothesis_planner", "timestamp_utc": "2026-12-24T13:04:21.851569+00:00"}
+{"event": "specialist_plan", "specialist_ids": ["sql_query", "schema_contract", "semantic_drift", "data_quality"], "timestamp_utc": "2026-12-24T13:04:21.851811+00:00"}
+{"event": "node_started", "node": "specialist_fanout", "timestamp_utc": "2026-12-24T13:04:21.854737+00:00"}
+{"event": "specialist_started", "specialist_id": "sql_query", "timestamp_utc": "2026-12-24T13:04:21.855064+00:00"}
+{"event": "specialist_started", "specialist_id": "schema_contract", "timestamp_utc": "2026-12-24T13:04:21.855261+00:00"}
+{"event": "specialist_started", "specialist_id": "semantic_drift", "timestamp_utc": "2026-12-24T13:04:21.866892+00:00"}
+{"event": "specialist_started", "specialist_id": "data_quality", "timestamp_utc": "2026-12-24T13:04:21.879783+00:00"}
+{"event": "specialist_completed", "evidence_ids": ["e4a17592-787c-48ea-95b5-57c840bf9594", "d0de8b94-6d1d-4aab-8a23-b64a99ac8ac1"], "specialist_id": "semantic_drift", "status": "no_findings", "timestamp_utc": "2026-12-24T13:04:22.509099+00:00"}
+{"event": "specialist_completed", "evidence_ids": ["1dbcba81-b7d1-46d3-bfd5-655e9ac2f134", "db66566e-33fe-4c3c-a7ab-8c10772489ae"], "specialist_id": "schema_contract", "status": "findings", "timestamp_utc": "2026-12-24T13:04:22.614478+00:00"}
+{"event": "specialist_completed", "evidence_ids": ["c57cef79-9c8d-4fec-bc2e-6bab4353e674", "d1f00da6-3a41-400e-afce-47ea6a57f43d"], "specialist_id": "data_quality", "status": "findings", "timestamp_utc": "2026-12-24T13:04:22.698425+00:00"}
+{"event": "specialist_completed", "evidence_ids": ["116377d4-bf98-4b52-9440-7254e1d25337", "effffadc-c6aa-456b-92f7-2fffd2ab1fab"], "specialist_id": "sql_query", "status": "findings", "timestamp_utc": "2026-12-24T13:04:22.782622+00:00"}
+{"event": "node_started", "node": "multi_fault_check", "timestamp_utc": "2026-12-24T13:04:22.784243+00:00"}
+{"event": "secondary_fault_scan", "secondary_fault_detected": false, "timestamp_utc": "2026-12-24T13:04:22.786208+00:00"}
+{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-24T13:04:22.787804+00:00"}
+{"accepted": true, "claim_count": 3, "event": "dag_validation", "timestamp_utc": "2026-12-24T13:04:22.787971+00:00"}
+{"event": "node_started", "node": "submit_to_trustguard", "timestamp_utc": "2026-12-24T13:04:22.789702+00:00"}
+{"event": "submitted_to_trustguard", "is_false_alarm": false, "timestamp_utc": "2026-12-24T13:04:22.852439+00:00"}
+{"confidence": 1.0, "event": "verdict_received", "status": "DIAGNOSED", "timestamp_utc": "2026-12-24T13:04:22.852468+00:00"}

@@ -17,6 +17,8 @@ def main() -> None:
     parser.add_argument("--mode", choices=["replay", "live", "ollama"], default="replay")
     parser.add_argument("--gateway", choices=["mock", "trustguard"], default="mock")
     args = parser.parse_args()
+    if args.mode != "replay" and args.gateway != "trustguard":
+        parser.error("Live and Ollama modes require --gateway trustguard for live evidence retrieval.")
 
     inputs: list[dict]
     if args.input:
@@ -35,7 +37,10 @@ def main() -> None:
         gateway = (
             MockGatewayClient()
             if args.gateway == "mock"
-            else TrustGuardGatewayAdapter(incident_id=f"cli-{args.scenario}-{index}")
+            else TrustGuardGatewayAdapter(
+                incident_id=f"cli-{args.scenario}-{index}",
+                evidence_mode="replay" if args.mode == "replay" else "live",
+            )
         )
         result = run_investigation(raw, gateway=gateway, mode=args.mode)
         trace_path = trace_dir / f"scenario-{args.scenario}-{index}.jsonl"
@@ -47,7 +52,12 @@ def main() -> None:
             "verdict": result["verdict"],
             "domains": ",".join(result["domains"]) or "-",
             "secondary_fault": result["secondary_fault"],
-            "llm_tokens": result["usage_manifest"]["tokens_in"] + result["usage_manifest"]["tokens_out"],
+            "llm_tokens": (
+                None
+                if result["usage_manifest"]["tokens_in"] is None
+                or result["usage_manifest"]["tokens_out"] is None
+                else result["usage_manifest"]["tokens_in"] + result["usage_manifest"]["tokens_out"]
+            ),
             "tokens_saved": result["usage_manifest"]["tokens_saved_by_triage"],
             "trace": str(trace_path),
         }
@@ -58,7 +68,7 @@ def main() -> None:
     for row in rows:
         print(
             f"{row['scenario']} | {row['verdict']} | {row['domains']} | "
-            f"{row['secondary_fault']} | {row['llm_tokens']} | "
+            f"{row['secondary_fault']} | {row['llm_tokens'] if row['llm_tokens'] is not None else 'unknown'} | "
             f"{row['tokens_saved']} | {row['trace']}"
         )
 
