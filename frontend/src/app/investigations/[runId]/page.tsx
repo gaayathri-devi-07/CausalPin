@@ -15,7 +15,6 @@ import {
 } from "lucide-react";
 import {
   Background,
-  Controls,
   MarkerType,
   ReactFlow,
   type Edge,
@@ -26,6 +25,7 @@ import "@xyflow/react/dist/style.css";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
+import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import { api, EvidenceRecord, InvestigationDetail } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -62,6 +62,7 @@ function DetailSkeleton() {
 function InvestigationContent() {
   const params = useParams<{ runId: string }>();
   const router = useRouter();
+  const { connected, checking } = useAPIStatus();
   const runId = params.runId;
   const [detail, setDetail] = useState<InvestigationDetail | null>(null);
   const [evidence, setEvidence] = useState<EvidenceRecord[]>([]);
@@ -81,6 +82,8 @@ function InvestigationContent() {
 
   useEffect(() => {
     let active = true;
+    if (checking) return () => { active = false; };
+    if (!connected) return () => { active = false; };
     async function load() {
       setLoading(true);
       setError("");
@@ -109,7 +112,7 @@ function InvestigationContent() {
     return () => {
       active = false;
     };
-  }, [runId]);
+  }, [checking, connected, runId]);
 
   const graphNodes = useMemo<Node[]>(() => {
     if (!detail) return [];
@@ -118,6 +121,14 @@ function InvestigationContent() {
       position: node.position,
       data: { ...node.data },
       className: `rounded-lg border px-3 py-2 text-sm shadow-sm ${statusColor(node.data.status)}`,
+      style: {
+        width: 250,
+        minHeight: 64,
+        display: "grid",
+        placeItems: "center",
+        fontSize: 16,
+        textAlign: "center",
+      },
     }));
   }, [detail]);
 
@@ -187,7 +198,16 @@ function InvestigationContent() {
     URL.revokeObjectURL(url);
   }
 
-  if (loading)   return <DetailSkeleton />;
+  if (!connected) {
+    if (checking) return <DetailSkeleton />;
+    return (
+      <main className="page-stack">
+        <OfflinePanel title="Investigation detail is unavailable offline." />
+      </main>
+    );
+  }
+
+  if (loading || checking) return <DetailSkeleton />;
 
   if (error || !detail) {
     return (
@@ -212,7 +232,7 @@ function InvestigationContent() {
   const scenario = String(detail.incident.scenario ?? "");
   const unsigned =
     Object.keys(detail.report_bundle ?? {}).length === 0 &&
-    Object.keys(detail.signature).length === 0;
+    Object.keys(detail.signature ?? {}).length === 0;
   const humanReview =
     detail.regulatory_notices.some((notice) => notice.includes("GUI-0069")) ||
     detail.incident.diagnosis_status === "requires_human_review";
@@ -427,10 +447,16 @@ function InvestigationContent() {
                   nodesConnectable={false}
                   edgesReconnectable={false}
                   elementsSelectable={false}
+                  zoomOnScroll={false}
+                  zoomOnPinch={false}
+                  zoomOnDoubleClick={false}
+                  panOnDrag={false}
+                  panOnScroll={false}
                   minZoom={0.4}
+                  maxZoom={0.9}
+                  fitViewOptions={{ padding: 0.28, maxZoom: 0.9 }}
                 >
                   <Background />
-                  <Controls showInteractive={false} />
                 </ReactFlow>
               )}
             </div>
@@ -551,7 +577,7 @@ function InvestigationContent() {
                         </div>
                         <p className="mt-2 text-sm">{item.redacted_content}</p>
                         {item.missing_reason && <p className="mt-2 text-xs text-muted-foreground">Missing: {item.missing_reason}</p>}
-                        {Object.keys(item.redaction_counts).length > 0 && <p className="mt-2 text-xs text-muted-foreground">Redactions: {Object.entries(item.redaction_counts).map(([kind, count]) => `${kind} ${count}`).join(" · ")}</p>}
+                        {Object.keys(item.redaction_counts ?? {}).length > 0 && <p className="mt-2 text-xs text-muted-foreground">Redactions: {Object.entries(item.redaction_counts ?? {}).map(([kind, count]) => `${kind} ${count}`).join(" · ")}</p>}
                         <p className="mt-2 text-xs text-muted-foreground">
                           {item.source_ref} · {item.timestamp_utc}
                         </p>

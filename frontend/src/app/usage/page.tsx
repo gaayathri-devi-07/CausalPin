@@ -3,19 +3,25 @@
 import { useCallback, useEffect, useState } from "react";
 import { Activity, CircleAlert, Clock3, ExternalLink, Gauge, LoaderCircle, RefreshCw, ShieldCheck, Sparkles } from "lucide-react";
 
+import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import { api, type UsageReport } from "@/lib/api";
 
 export default function UsagePage() {
+  const { connected, checking } = useAPIStatus();
   const [usage, setUsage] = useState<UsageReport | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
+    if (!connected) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError("");
     try { setUsage(await api.usageReport()); }
     catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to load usage report."); }
     finally { setLoading(false); }
-  }, []);
+  }, [connected]);
   useEffect(() => {
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(timer);
@@ -30,8 +36,8 @@ export default function UsagePage() {
 
   return <main className="page-stack">
     <section className="page-heading"><div><p className="eyebrow"><span className="eyebrow-index">OPERATIONS</span> / USAGE</p><h1 className="page-title">Usage & estimates<span className="title-period">.</span></h1><p className="page-subtitle">Aggregated run and model usage manifest from the local investigation store.</p></div><button className="button button-quiet" onClick={() => void load()} disabled={loading}><RefreshCw size={15} className={loading ? "spin" : ""} /> Refresh</button></section>
-    {error && <div className="inline-error" role="alert"><CircleAlert size={16} />{error}<button onClick={() => void load()}>Try again</button></div>}
-    {loading ? <div className="loading-state"><LoaderCircle className="spin" /> Loading usage report…</div> : usage && <>
+    {error && connected && <div className="inline-error" role="alert"><CircleAlert size={16} />{error}<button onClick={() => void load()}>Try again</button></div>}
+    {checking || loading ? <div className="loading-state"><LoaderCircle className="spin" /> Loading usage report…</div> : !connected ? <OfflinePanel title="Usage estimates are unavailable offline." /> : error ? <div className="empty-state"><div className="empty-icon"><Gauge size={20} /></div><h3>Usage report could not be loaded</h3><button className="button button-quiet" onClick={() => void load()}>Try again</button></div> : usage && <>
       <section className="metric-grid usage-metric-grid">{cards.map(({ label, value, caption, icon: Icon }) => <article className="metric-card" key={label}><span className="metric-label">{label}</span><strong>{value}</strong><small><Icon size={13} /> {caption}</small></article>)}</section>
       <section className="usage-detail-grid">
         <article className="panel usage-panel"><div className="panel-heading"><div><p className="eyebrow"><span className="eyebrow-index">MODEL FOOTPRINT</span></p><h2>Models used</h2></div><ShieldCheck size={17} className="muted-icon" /></div>

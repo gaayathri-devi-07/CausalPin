@@ -9,45 +9,50 @@ import {
   Archive,
   CircleHelp,
   Database,
-  FileClock,
   FlaskConical,
   Gauge,
   LayoutDashboard,
   LogOut,
   Menu,
   Moon,
+  PanelLeft,
+  PanelLeftClose,
   Shield,
   Sun,
   X,
 } from "lucide-react";
 
+import { APIStatusProvider, useAPIStatus } from "@/components/api-status";
 import { useTheme } from "@/components/theme-provider";
 import type { SessionUser } from "@/lib/auth";
 
 const issueLinks = [
-  ["Frontend & Client", "/scenarios?group=frontend"],
-  ["Backend & Infra", "/scenarios?group=backend"],
-  ["Data & SQL Pipeline", "/scenarios?group=data"],
-  ["Compliance & Cold Chain", "/scenarios?group=compliance"],
-  ["Triage & Gaps", "/scenarios?group=triage"],
-  ["Security & TrustGuard", "/scenarios?group=security"],
+  ["Frontend & Client", "/scenarios?group=frontend", CircleHelp],
+  ["Backend & Infra", "/scenarios?group=backend", Activity],
+  ["Data & SQL", "/scenarios?group=data", Database],
+  ["Compliance", "/scenarios?group=compliance", Shield],
+  ["Triage & Gaps", "/scenarios?group=triage", AlertCircle],
+  ["Security", "/scenarios?group=security", FlaskConical],
 ] as const;
 
+const roleNames = { commander: "Incident Commander", qa_reviewer: "QA Reviewer", auditor: "Read-Only Auditor" };
+
 export function WorkspaceShell({ user, children }: { user: SessionUser; children: React.ReactNode }) {
+  return <APIStatusProvider><WorkspaceFrame user={user}>{children}</WorkspaceFrame></APIStatusProvider>;
+}
+
+function WorkspaceFrame({ user, children }: { user: SessionUser; children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
+  const { connected, checking, retry } = useAPIStatus();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [apiOnline, setApiOnline] = useState(false);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       setSidebarOpen(localStorage.getItem("causalpin-sidebar") !== "collapsed");
     });
-    fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000"}/health`)
-      .then((response) => setApiOnline(response.ok))
-      .catch(() => setApiOnline(false));
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
@@ -72,58 +77,55 @@ export function WorkspaceShell({ user, children }: { user: SessionUser; children
     router.refresh();
   }
 
-  const breadcrumb = pathname.startsWith("/investigations/")
-    ? "Investigation detail"
-    : pathname === "/scenarios" ? "Scenario library"
-      : pathname === "/usage" ? "Usage & estimates" : "Control room";
-  const roleNames = { commander: "Incident Commander", qa_reviewer: "QA Reviewer", auditor: "Read-Only Auditor" };
+  const isScenario = pathname === "/scenarios";
+  const isHistory = pathname === "/history";
+  const isUsage = pathname === "/usage";
+  const breadcrumb = pathname.startsWith("/investigations/") ? "Investigation Detail"
+    : isScenario ? "Scenario Library" : isHistory ? "Investigation History"
+      : isUsage ? "Usage & Estimates" : "Control Room";
   const canLaunch = user.role !== "auditor";
 
   return (
-    <div className={`workspace ${sidebarOpen ? "" : "sidebar-collapsed"}`}>
+    <div className={`workspace ${sidebarOpen ? "" : "sidebar-collapsed"} ${mobileOpen ? "mobile-sidebar-open" : ""}`}>
       {mobileOpen && <button className="sidebar-backdrop" aria-label="Close navigation" onClick={() => setMobileOpen(false)} />}
       <aside className={`workspace-sidebar ${mobileOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-brand">
           <Link href="/dashboard" className="wordmark"><span className="wordmark-mark">C</span>{sidebarOpen && "CausalPin"}</Link>
+          <button className="icon-button sidebar-collapse-toggle" onClick={toggleSidebar} aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} title={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"}>
+            {sidebarOpen ? <PanelLeftClose size={17} /> : <PanelLeft size={17} />}
+          </button>
           <button className="icon-button mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={17} /></button>
         </div>
         <nav className="sidebar-nav">
           <p className="sidebar-label">Overview</p>
-          <Link className={`sidebar-link ${pathname === "/dashboard" ? "active" : ""}`} href="/dashboard"><LayoutDashboard size={17} />{sidebarOpen && "Control Room"}</Link>
+          <Link className={`sidebar-link ${pathname === "/dashboard" ? "active" : ""}`} href="/dashboard" onClick={() => setMobileOpen(false)}><LayoutDashboard size={16} />{sidebarOpen && "Control Room"}</Link>
+
+          <p className="sidebar-label">Workspace</p>
+          <Link className={`sidebar-link ${isScenario ? "active" : ""}`} href="/scenarios" onClick={() => setMobileOpen(false)}><FlaskConical size={16} />{sidebarOpen && "Scenario Library"}</Link>
+          <Link className={`sidebar-link ${isHistory ? "active" : ""}`} href="/history" onClick={() => setMobileOpen(false)}><Archive size={16} />{sidebarOpen && "Investigation History"}</Link>
+          <Link className={`sidebar-link ${isUsage ? "active" : ""}`} href="/usage" onClick={() => setMobileOpen(false)}><Gauge size={16} />{sidebarOpen && "Usage & Estimates"}</Link>
+
           <p className="sidebar-label">Issue groups</p>
-          {issueLinks.map(([label, href], index) => {
-            const icons = [CircleHelp, Activity, Database, Shield, AlertCircle, FlaskConical];
-            const Icon = icons[index];
-            return <Link key={href} className="sidebar-link" href={href} onClick={() => setMobileOpen(false)}><Icon size={17} />{sidebarOpen && label}</Link>;
-          })}
-          <p className="sidebar-label">Operations</p>
-          <Link className="sidebar-link" href="/dashboard#history"><Archive size={17} />{sidebarOpen && "Investigation history"}</Link>
-          <Link className="sidebar-link" href="/scenarios"><FlaskConical size={17} />{sidebarOpen && "Scenario library"}</Link>
-          <Link className={`sidebar-link ${pathname === "/usage" ? "active" : ""}`} href="/usage"><Gauge size={17} />{sidebarOpen && "Usage & estimates"}</Link>
-          {canLaunch ? <Link className="sidebar-link" href="/dashboard?launch=custom"><Activity size={17} />{sidebarOpen && "Launch custom alert"}</Link> : <span className="sidebar-link disabled" title="Read-only role"><Activity size={17} />{sidebarOpen && "Custom alert · read-only"}</span>}
+          {issueLinks.map(([label, href, Icon]) => <Link key={href} className="sidebar-link" href={href} onClick={() => setMobileOpen(false)}><Icon size={16} />{sidebarOpen && label}</Link>)}
         </nav>
         <div className="sidebar-session">
-          {sidebarOpen && <><span className="user-avatar">{user.name.slice(0, 1)}</span><span className="session-person"><strong>{user.name}</strong><small>{roleNames[user.role]}</small></span></>}
-          <button className="icon-button" onClick={() => router.push("/")} title="Replay four-page story" aria-label="Replay story"><FileClock size={17} /></button>
-          <button className="icon-button" onClick={() => void signOut()} title="Sign out" aria-label="Sign out"><LogOut size={17} /></button>
+          <span className="user-avatar" aria-hidden="true">{user.name.trim().slice(0, 1).toUpperCase()}</span>
+          {sidebarOpen && <span className="session-person"><strong>{user.name}</strong><small>{roleNames[user.role]}</small></span>}
+          <button className="icon-button" onClick={() => void signOut()} title="Sign out" aria-label="Sign out"><LogOut size={16} /></button>
         </div>
       </aside>
       <div className="workspace-main">
         <header className="workspace-header">
           <div className="header-leading">
-            <button className="icon-button" onClick={() => { if (window.innerWidth < 800) setMobileOpen(true); else toggleSidebar(); }} aria-label="Toggle navigation">
-              <Menu size={18} />
-            </button>
-            <span className="breadcrumb">{breadcrumb}</span>
+            <button className="icon-button mobile-menu-toggle" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={18} /></button>
+            <span className="breadcrumb"><span>Workspace</span><i>/</i>{breadcrumb}</span>
           </div>
           <div className="header-trailing">
-            <span className={`api-presence ${apiOnline ? "is-online" : ""}`}><i />{apiOnline ? "API Connected" : "API Offline"}</span>
-            <button className="icon-button" onClick={toggleTheme} aria-label={`Switch theme`}>{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
-            <span className="role-pill">{roleNames[user.role]}</span>
-            {canLaunch && <Link className="button button-primary header-custom" href="/dashboard?launch=custom">Custom alert</Link>}
+            <button className="icon-button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}>{theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}</button>
+            {canLaunch && <Link className="button button-primary header-custom" href="/dashboard?launch=custom"><span className="custom-trigger-desktop">Custom alert</span><span className="custom-trigger-mobile">+ Alert</span></Link>}
           </div>
         </header>
-        {!apiOnline && <div className="offline-banner"><AlertCircle size={16} /> The local API is offline. Start FastAPI at 127.0.0.1:8000 to load live investigation data.</div>}
+        {!connected && !checking && <div className="offline-banner" role="status"><AlertCircle size={16} /><span>Backend API offline at 127.0.0.1:8000 — start FastAPI to load live runs and scenarios</span><button className="offline-retry" onClick={() => void retry()}><span className="retry-desktop">Retry</span><span className="retry-mobile">{checking ? "…" : "Retry"}</span></button></div>}
         <div className="workspace-content">{children}</div>
       </div>
     </div>

@@ -142,11 +142,19 @@ const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
   "http://127.0.0.1:8000";
 
+async function fetchAPI(path: string, options: RequestInit = {}) {
+  try {
+    return await fetch(`${API_BASE_URL}${path}`, options);
+  } catch {
+    throw new Error("Backend API offline at 127.0.0.1:8000 — start FastAPI to load live runs and scenarios.");
+  }
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetchAPI(path, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -189,9 +197,7 @@ export const api = {
       `/api/v1/investigations/${runId}/evidence`,
     ),
   reportMarkdown: async (runId: string) => {
-    const response = await fetch(
-      `${API_BASE_URL}/api/v1/investigations/${runId}/report.md`,
-    );
+    const response = await fetchAPI(`/api/v1/investigations/${runId}/report.md`);
     if (!response.ok) {
       throw new Error(`Report request failed (${response.status})`);
     }

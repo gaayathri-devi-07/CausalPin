@@ -1,21 +1,21 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowRight, CheckCircle2, CircleAlert, FlaskConical, LoaderCircle, LockKeyhole, Play } from "lucide-react";
 
+import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import { api, type Scenario } from "@/lib/api";
 import { useSessionUser } from "@/lib/use-session-user";
 
 const groups = [
-  { id: "all", label: "All scenarios", description: "Eight replay-ready incidents" },
-  { id: "frontend", label: "Frontend & Client", description: "User-facing symptoms and app failures" },
-  { id: "backend", label: "Backend & Infra", description: "Services, infrastructure, and dependencies" },
-  { id: "data", label: "Data & SQL Pipeline", description: "Transformation, consistency, and data lineage" },
-  { id: "compliance", label: "Compliance & Cold Chain", description: "Temperature excursions and regulatory review" },
-  { id: "triage", label: "Triage & Gaps", description: "False alarms and incomplete evidence" },
-  { id: "security", label: "Security & TrustGuard", description: "Quarantined untrusted content" },
+  { id: "all", label: "All scenarios" },
+  { id: "frontend", label: "Frontend & Client" },
+  { id: "backend", label: "Backend & Infra" },
+  { id: "data", label: "Data & SQL" },
+  { id: "compliance", label: "Compliance" },
+  { id: "triage", label: "Triage & Gaps" },
+  { id: "security", label: "Security" },
 ];
 
 const scenarioGroup: Record<string, string> = {
@@ -27,6 +27,7 @@ function ScenariosContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const user = useSessionUser();
+  const { connected, checking } = useAPIStatus();
   const selectedGroup = searchParams.get("group") ?? "all";
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [loading, setLoading] = useState(true);
@@ -34,12 +35,16 @@ function ScenariosContent() {
   const [running, setRunning] = useState<string | null>(null);
 
   const load = useCallback(async () => {
+    if (!connected) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError("");
     try { setScenarios((await api.scenarios()).items); }
     catch (caught) { setError(caught instanceof Error ? caught.message : "Unable to load scenarios."); }
     finally { setLoading(false); }
-  }, []);
+  }, [connected]);
   useEffect(() => {
     const timer = window.setTimeout(() => { void load(); }, 0);
     return () => window.clearTimeout(timer);
@@ -66,12 +71,15 @@ function ScenariosContent() {
       <div><p className="eyebrow"><span className="eyebrow-index">REPLAY LIBRARY</span> / SCENARIOS</p><h1 className="page-title">Failure, made legible<span className="title-period">.</span></h1><p className="page-subtitle">Eight deterministic incidents exercise the evidence pipeline—without PostgreSQL or external model calls.</p></div>
       <div className="replay-badge"><span className="live-dot" /> REPLAY MODE <small>Standalone</small></div>
     </section>
-    <div className="scenario-layout">
-      <aside className="scenario-filters"><p className="eyebrow"><span className="eyebrow-index">ISSUE GROUPS</span></p>{groups.map((group) => <button key={group.id} className={`scenario-filter ${validGroup === group.id ? "active" : ""}`} onClick={() => { const url = group.id === "all" ? "/scenarios" : `/scenarios?group=${group.id}`; router.replace(url); }}><span>{group.label}</span><small>{group.description}</small></button>)}</aside>
-      <section className="scenario-results">
-        <div className="scenario-result-heading"><div><p className="eyebrow"><span className="eyebrow-index">{validGroup === "all" ? "ALL SCENARIOS" : groups.find((group) => group.id === validGroup)?.label.toUpperCase()}</span></p><h2>{filtered.length} replay{filtered.length === 1 ? "" : "s"}</h2></div><span className="subtle-count">Member 1 × TrustGuard</span></div>
-        {error && <div className="inline-error" role="alert"><CircleAlert size={16} />{error}<button onClick={() => void load()}>Try again</button></div>}
-        {loading ? <div className="loading-state"><LoaderCircle className="spin" /> Loading scenarios…</div> : filtered.length ? <div className="scenario-card-grid">{filtered.map((scenario) => {
+    <section className="scenario-results">
+      <nav className="scenario-filter-pills" aria-label="Filter scenarios by issue group">
+        {groups.map((group) => <button key={group.id} className={`scenario-filter-pill ${validGroup === group.id ? "active" : ""}`} aria-pressed={validGroup === group.id} onClick={() => { const url = group.id === "all" ? "/scenarios" : `/scenarios?group=${group.id}`; router.replace(url); }}>{group.label}</button>)}
+      </nav>
+      <div className="scenario-result-heading"><div><p className="eyebrow"><span className="eyebrow-index">{validGroup === "all" ? "ALL SCENARIOS" : groups.find((group) => group.id === validGroup)?.label.toUpperCase()}</span></p><h2>{filtered.length} replay{filtered.length === 1 ? "" : "s"}</h2></div><span className="subtle-count">Triage Engine × TrustGuard</span></div>
+      {error && connected && <div className="inline-error" role="alert"><CircleAlert size={16} />{error}<button onClick={() => void load()}>Try again</button></div>}
+      {checking || loading ? <div className="loading-state"><LoaderCircle className="spin" /> Loading scenarios…</div>
+        : !connected ? <OfflinePanel title="Scenario library is unavailable offline." />
+          : filtered.length ? <div className="scenario-card-grid">{filtered.map((scenario) => {
           const canRun = canRunScenarios;
           return <article className="scenario-card" key={scenario.id}>
             <div className="scenario-card-top"><span className="scenario-number">SCENARIO {scenario.id.padStart(2, "0")}</span><span className="scenario-icon"><FlaskConical size={17} /></span></div>
@@ -79,9 +87,8 @@ function ScenariosContent() {
             <p className="scenario-class">{scenario.failure_classes.map((item) => item.replaceAll("_", " ")).join(" · ") || "Replay fixture"}</p>
             <div className="scenario-card-footer"><span className="mini-status"><CheckCircle2 size={13} /> Evidence-backed replay</span><button className="button button-primary run-button" disabled={!canRun || running === scenario.id} onClick={() => void runScenario(scenario)}>{running === scenario.id ? <LoaderCircle className="spin" size={14} /> : canRun ? <Play size={14} /> : <LockKeyhole size={14} />}{running === scenario.id ? "Running" : canRun ? "Run replay" : "View only"}</button></div>
           </article>;
-        })}</div> : <div className="empty-state"><div className="empty-icon"><FlaskConical size={20} /></div><h3>No scenarios in this group</h3><Link className="text-link" href="/scenarios">Show all scenarios <ArrowRight size={14} /></Link></div>}
-      </section>
-    </div>
+        })}</div> : error ? <div className="empty-state"><div className="empty-icon"><FlaskConical size={20} /></div><h3>Scenarios could not be loaded</h3><p>Retry the request to check this group.</p><button className="button button-quiet" onClick={() => void load()}>Try again</button></div> : <div className="empty-state"><div className="empty-icon"><FlaskConical size={20} /></div><h3>No scenarios match this group</h3><button className="text-link" onClick={() => router.replace("/scenarios")}>Show all scenarios <ArrowRight size={14} /></button></div>}
+    </section>
   </main>;
 }
 

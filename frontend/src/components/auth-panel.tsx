@@ -17,6 +17,13 @@ const demoRoles: DemoRole[] = [
   { label: "Read-Only Auditor", email: "auditor@causalpin.dev", password: "Audit!2026", role: "View and verify" },
 ];
 
+function displayRole(role: string) {
+  if (role === "commander") return "Incident Commander";
+  if (role === "qa_reviewer") return "QA Reviewer";
+  if (role === "auditor") return "Read-Only Auditor";
+  return "Read-Only Auditor";
+}
+
 export function AuthPanel({
   compact = false,
   nextPath = "/dashboard",
@@ -99,8 +106,8 @@ export function AuthPanel({
     return (
       <div className={`auth-card ${compact ? "auth-card-compact" : ""}`}>
         <p className="auth-kicker"><UserRound size={15} /> Active local session</p>
-        <h3 className="auth-heading">Welcome back, {user.name.split(" ")[0]}.</h3>
-        <p className="auth-subtitle">Role: {user.role.replaceAll("_", " ")}. Your dashboard is ready.</p>
+        <h3 className="auth-heading">Welcome back, {user.role === "commander" ? "Commander" : user.name}.</h3>
+        <p className="auth-subtitle">{displayRole(user.role)}. Your dashboard is ready.</p>
         <button className="button button-primary auth-submit" onClick={() => (onAuthenticated ? onAuthenticated() : router.push("/dashboard"))}>
           Continue to dashboard <ArrowRight size={16} />
         </button>
