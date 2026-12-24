@@ -1,5 +1,6 @@
 
 from datetime import datetime, timezone
+import re
 
 import pytest
 
@@ -68,7 +69,10 @@ def test_masks_email_before_storing_evidence(collector, event_time):
     )
 
     assert "test@example.com" not in evidence.content
-    assert "[EMAIL_REDACTED]" in evidence.content
+    assert re.search(
+        r"\[EMAIL_[0-9a-f]{20}\]",
+        evidence.content,
+    )
 
 
 def test_marks_prompt_injection_as_suspicious(collector, event_time):
@@ -106,7 +110,7 @@ def test_rejects_invalid_timestamp(collector):
         )
 
 
-# New provenance integration tests
+# Provenance integration tests
 
 
 def test_creates_provenance_for_collected_evidence(collector, event_time):
@@ -161,3 +165,75 @@ def test_returns_none_for_unknown_provenance(collector):
     provenance = collector.get_provenance("UNKNOWN-EVIDENCE-ID")
 
     assert provenance is None
+
+
+def test_masks_sensitive_data_in_provenance_metadata(collector, event_time):
+    metadata = {
+        "user_email": "test@example.com",
+        "credentials": {
+            "password": "password=secret123"
+        },
+        "tags": ["normal data", "contact test@example.com"],
+    }
+
+    evidence = collector.collect(
+        incident_id="INC-011",
+        source_type="application_log",
+        source_reference="server-11",
+        event_time=event_time,
+        content="Normal application log.",
+        source_metadata=metadata,
+    )
+
+    provenance = collector.get_provenance(evidence.evidence_id)
+    stored_metadata = provenance.source_metadata
+
+    assert "test@example.com" not in stored_metadata["user_email"]
+
+    assert re.search(
+        r"\[EMAIL_[0-9a-f]{20}\]",
+        stored_metadata["user_email"],
+    )
+
+    assert "secret123" not in stored_metadata["credentials"]["password"]
+    assert "test@example.com" not in stored_metadata["tags"][1]
+
+    # Original metadata should remain unchanged.
+    assert metadata["user_email"] == "test@example.com"
+
+
+# Persistent masking integration test
+
+
+def test_same_email_gets_same_identifier_across_evidence_records(
+    collector, event_time
+):
+    first_evidence = collector.collect(
+        incident_id="INC-012",
+        source_type="application_log",
+        source_reference="server-12",
+        event_time=event_time,
+        content="Contact user@example.com",
+    )
+
+    second_evidence = collector.collect(
+        incident_id="INC-013",
+        source_type="application_log",
+        source_reference="server-13",
+        event_time=event_time,
+        content="Reported by user@example.com",
+    )
+
+    first_match = re.search(
+        r"\[EMAIL_[0-9a-f]{20}\]",
+        first_evidence.content,
+    )
+
+    second_match = re.search(
+        r"\[EMAIL_[0-9a-f]{20}\]",
+        second_evidence.content,
+    )
+
+    assert first_match is not None
+    assert second_match is not None
+    assert first_match.group() == second_match.group()

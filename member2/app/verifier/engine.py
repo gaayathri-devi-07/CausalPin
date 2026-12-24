@@ -1,5 +1,6 @@
 
 from collections import defaultdict, deque
+from datetime import datetime
 
 from member2.app.evidence.ledger import EvidenceLedger
 from member2.app.verifier.models import (
@@ -18,7 +19,7 @@ class ProofVerificationEngine:
     2. Incident ownership.
     3. Missing evidence.
     4. Suspicious evidence.
-    5. Basic timestamp consistency.
+    5. Timestamp consistency and timezone awareness.
     6. Cycles in the causal graph.
 
     Claims involved in a cycle are rejected individually.
@@ -65,6 +66,47 @@ class ProofVerificationEngine:
                 queue.extend(graph[current] - visited)
 
         return cyclic_edges
+
+    @staticmethod
+    def _validate_timestamps(evidence) -> str | None:
+        """
+        Validate evidence timestamps.
+
+        Returns an error message if timestamps are invalid.
+        Returns None when timestamp checks pass.
+        """
+
+        event_time = evidence.event_time
+        collected_at = evidence.collected_at
+
+        if not isinstance(event_time, datetime):
+            return "Evidence has an invalid event timestamp."
+
+        if not isinstance(collected_at, datetime):
+            return "Evidence has an invalid collection timestamp."
+
+        if (
+            event_time.tzinfo is None
+            or event_time.utcoffset() is None
+        ):
+            return "Evidence event timestamp is missing timezone information."
+
+        if (
+            collected_at.tzinfo is None
+            or collected_at.utcoffset() is None
+        ):
+            return "Evidence collection timestamp is missing timezone information."
+
+        try:
+            if event_time > collected_at:
+                return (
+                    "Evidence event time is later than its collection time."
+                )
+
+        except (TypeError, ValueError, OverflowError):
+            return "Evidence timestamps could not be compared."
+
+        return None
 
     def verify(self, request: ProofRequest) -> ProofResult:
 
@@ -131,10 +173,11 @@ class ProofVerificationEngine:
                     )
                     continue
 
-                if evidence.event_time > evidence.collected_at:
+                timestamp_error = self._validate_timestamps(evidence)
+
+                if timestamp_error:
                     reasons.append(
-                        f"Evidence {evidence_id} has an event time "
-                        "later than its collection time."
+                        f"Evidence {evidence_id}: {timestamp_error}"
                     )
                     continue
 
