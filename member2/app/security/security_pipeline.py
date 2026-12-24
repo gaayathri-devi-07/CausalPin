@@ -1,7 +1,7 @@
 
-
 from dataclasses import dataclass
 
+from member2.app.config import settings
 from member2.app.security.data_masking import DataMasker
 from member2.app.security.prompt_injection import PromptInjectionGuard
 
@@ -33,7 +33,9 @@ class SecurityPipeline:
     """
 
     def __init__(self):
-        self.masker = DataMasker()
+        self.masker = DataMasker(
+            persistent_key=settings.CAUSALPIN_MASKING_KEY
+        )
         self.injection_guard = PromptInjectionGuard()
 
     def process(self, content: str) -> SecurityPipelineResult:

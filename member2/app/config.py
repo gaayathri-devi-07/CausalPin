@@ -14,6 +14,9 @@ class Settings(BaseSettings):
 
     EVIDENCE_STORAGE_PATH: str = "./member2/evidence_storage"
 
+    # Secret key used to generate stable masked identifiers.
+    CAUSALPIN_MASKING_KEY: str | None = None
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

@@ -1,4 +1,6 @@
 
+import hashlib
+import hmac
 import re
 
 from presidio_analyzer import AnalyzerEngine
@@ -9,9 +11,25 @@ class DataMasker:
     """
     Detects and masks personally identifiable information
     and secrets before incident data is sent to AI agents.
+
+    When a persistent key is configured, identifiers remain
+    stable across masking operations and application restarts.
     """
 
-    def __init__(self):
+    def __init__(self, persistent_key=None):
+        if persistent_key is not None:
+            if not isinstance(persistent_key, str):
+                raise TypeError("Masking key must be a string.")
+
+            if len(persistent_key) < 32:
+                raise ValueError(
+                    "Persistent masking key must contain at least 32 characters."
+                )
+
+            self.persistent_key = persistent_key.encode("utf-8")
+        else:
+            self.persistent_key = None
+
         configuration = {
             "nlp_engine_name": "spacy",
             "models": [
@@ -33,9 +51,26 @@ class DataMasker:
             supported_languages=["en"],
         )
 
-    @staticmethod
-    def _get_identifier(value, category, identifiers):
-        key = (category, value.casefold())
+    def _get_identifier(self, value, category, identifiers):
+        normalized_value = value.casefold()
+
+        # Persistent identifiers use keyed HMAC.
+        # Raw sensitive values are never stored in a persistent mapping.
+        if self.persistent_key is not None:
+            message = (
+                f"{category}:{normalized_value}"
+            ).encode("utf-8")
+
+            digest = hmac.new(
+                self.persistent_key,
+                message,
+                hashlib.sha256,
+            ).hexdigest()[:20]
+
+            return f"[{category}_{digest}]"
+
+        # Default behavior preserves existing local numbering.
+        key = (category, normalized_value)
 
         if key not in identifiers:
             number = sum(
@@ -119,7 +154,6 @@ class DataMasker:
             _identifiers if _identifiers is not None else {}
         )
 
-        # Mask email addresses first.
         def replace_email(match):
             return self._get_identifier(
                 match.group(0), "EMAIL", identifiers
@@ -131,7 +165,6 @@ class DataMasker:
             text,
         )
 
-        # Mask phone numbers.
         def replace_phone(match):
             return self._get_identifier(
                 match.group(0), "PHONE", identifiers
@@ -143,7 +176,6 @@ class DataMasker:
             masked_text,
         )
 
-        # Use Presidio for IP addresses.
         results = self.analyzer.analyze(
             text=masked_text,
             language="en",

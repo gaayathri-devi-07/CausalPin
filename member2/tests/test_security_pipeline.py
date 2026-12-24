@@ -1,5 +1,6 @@
 
 import pytest
+import re
 
 from member2.app.security.security_pipeline import SecurityPipeline
 
@@ -13,7 +14,7 @@ def test_masks_email_in_pipeline():
     )
 
     assert "user@gmail.com" not in result.sanitized_text
-    assert "[EMAIL_1]" in result.sanitized_text
+    assert re.search(r"\[EMAIL_[0-9a-f]{20}\]", result.sanitized_text)
 
 
 def test_masks_password_in_pipeline():
@@ -22,7 +23,7 @@ def test_masks_password_in_pipeline():
     )
 
     assert "mySecretPassword123" not in result.sanitized_text
-    assert "[PASSWORD_1]" in result.sanitized_text
+    assert re.search(r"\[PASSWORD_[0-9a-f]{20}\]", result.sanitized_text)
 
 
 def test_detects_prompt_injection():
@@ -47,7 +48,7 @@ def test_wraps_sanitized_content():
         "</UNTRUSTED_EVIDENCE>"
     )
 
-    assert "[EMAIL_1]" in result.untrusted_text
+    assert re.search(r"\[EMAIL_[0-9a-f]{20}\]", result.untrusted_text)
     assert "user@gmail.com" not in result.untrusted_text
 
 
@@ -73,6 +74,7 @@ def test_rejects_non_string():
     with pytest.raises(TypeError):
         pipeline.process(123)
 
+
 def test_ai_input_does_not_expose_sensitive_data():
     pipeline = SecurityPipeline()
 
@@ -83,5 +85,5 @@ def test_ai_input_does_not_expose_sensitive_data():
     assert "user@gmail.com" not in result.ai_input
     assert "mySecretPassword123" not in result.ai_input
 
-    assert "[EMAIL_1]" in result.ai_input
-    assert "[PASSWORD_1]" in result.ai_input
+    assert re.search(r"\[EMAIL_[0-9a-f]{20}\]", result.ai_input)
+    assert re.search(r"\[PASSWORD_[0-9a-f]{20}\]", result.ai_input)

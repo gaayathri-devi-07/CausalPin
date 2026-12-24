@@ -117,3 +117,53 @@ def test_numbering_restarts_for_new_operation():
 
     assert "[EMAIL_1]" in first
     assert "[EMAIL_1]" in second
+
+def test_persistent_email_identifier_is_stable():
+    masker = DataMasker(
+        persistent_key="test-masking-key-12345678901234567890"
+    )
+
+    first = masker.mask_sensitive_data(
+        "Contact user@gmail.com"
+    )
+
+    second = masker.mask_sensitive_data(
+        "Another report mentions user@gmail.com"
+    )
+
+    assert first == f"Contact {first.split()[-1]}"
+    assert first.split()[-1] == second.split()[-1]
+
+
+def test_persistent_identifiers_differ_for_different_emails():
+    masker = DataMasker(
+        persistent_key="test-masking-key-12345678901234567890"
+    )
+
+    first = masker.mask_sensitive_data("user@gmail.com")
+    second = masker.mask_sensitive_data("test@gmail.com")
+
+    assert first != second
+
+
+def test_persistent_identifiers_are_category_specific():
+    masker = DataMasker(
+        persistent_key="test-masking-key-12345678901234567890"
+    )
+
+    email = masker.mask_sensitive_data("user@gmail.com")
+    secret = masker.mask_sensitive_data("api_key=user@gmail.com")
+
+    assert email != secret
+
+
+def test_persistent_identifier_survives_new_instance():
+    key = "test-masking-key-12345678901234567890"
+
+    first_masker = DataMasker(persistent_key=key)
+    second_masker = DataMasker(persistent_key=key)
+
+    first = first_masker.mask_sensitive_data("user@gmail.com")
+    second = second_masker.mask_sensitive_data("user@gmail.com")
+
+    assert first == second
