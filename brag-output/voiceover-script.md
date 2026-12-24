@@ -1,6 +1,6 @@
 # CausalPin — 4:30 voiceover script
 
-Voice direction: natural Indian English female narrator, clear and warm, approximately 110 words per minute. Keep the pauses between scenes. Each row aligns to one actual application screen in the video.
+Voice direction: natural Indian English female narrator, clear and warm. The delivered narration uses `en-IN-NeerjaExpressiveNeural`; each row aligns to one actual application screen in the video.
 
 | Time | Narration |
 | --- | --- |

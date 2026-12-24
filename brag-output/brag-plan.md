@@ -1,8 +1,8 @@
 # CausalPin explanatory video plan
 
-**Target:** 4 minutes 30 seconds, landscape 1920 x 1080. Captioned visual cut at 12 fps. Calm, clear Indian English female narration is scripted separately; the Sound narration could not be transferred to this local workspace for mixing. No music bed.
+**Target:** 4 minutes 30 seconds, landscape 1920 x 1080. Captioned visual cut at 12 fps. Calm Indian English female narration using the Neerja Expressive neural voice. No music bed.
 
-**Export:** H.264 MP4 with fast-start metadata. Three timed narration clips were generated in the private Sound workspace (102 s + 84 s + 84 s); the MP4 has no audio track until those WAV files can be transferred and mixed.
+**Export:** H.264 MP4 with AAC narration, default English subtitle track, and fast-start metadata. The separate SRT and narration WAV support editing or a replacement voiceover.
 
 **Audience:** Shaastra 2027 Round 1 judges and engineers evaluating autonomous incident diagnosis.
 

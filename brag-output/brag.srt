@@ -1,0 +1,212 @@
+﻿1
+00:00:00,103 --> 00:00:04,168
+An incident alert tells us what failed, but rarely
+why.
+
+2
+00:00:04,908 --> 00:00:10,421
+Engineers still have to connect logs, metrics, and
+changes before they act.
+
+3
+00:00:11,118 --> 00:00:17,047
+CausalPin turns those signals into an
+evidence-linked diagnosis that a reviewer can
+inspect.
+
+4
+00:00:18,103 --> 00:00:25,006
+Here is the control room. It shows recent
+investigations, outcomes, confidence,
+
+5
+00:00:25,066 --> 00:00:30,995
+and signed reports. This is a running frontend
+connected to a live backend.
+
+6
+00:00:32,103 --> 00:00:36,826
+The scenario library contains eight deterministic
+Round One incidents.
+
+7
+00:00:37,553 --> 00:00:43,637
+Replay mode exercises the investigation pipeline
+without an external model or production
+
+8
+00:00:43,697 --> 00:00:45,034
+incident feed.
+
+9
+00:00:46,095 --> 00:00:52,271
+The flow begins with triage. Specialists retrieve
+relevant evidence through bounded tools.
+
+10
+00:00:52,921 --> 00:00:59,280
+Detection and diagnosis then build a causal graph,
+with source identifiers attached to claims.
+
+11
+00:01:00,103 --> 00:01:02,879
+Let’s run the classic database crash.
+
+12
+00:01:03,605 --> 00:01:07,842
+The backend stores a fresh replay and opens the
+investigation.
+
+13
+00:01:08,487 --> 00:01:12,363
+The result is diagnosed with eighty-five percent
+confidence.
+
+14
+00:01:14,103 --> 00:01:17,405
+Its summary names the connection crash and failover.
+
+15
+00:01:18,079 --> 00:01:24,519
+You can see the service, confidence, report hash,
+signature state, and clearly labeled replay
+
+16
+00:01:24,579 --> 00:01:25,653
+estimates.
+
+17
+00:01:28,103 --> 00:01:33,839
+The causal domino graph links connection-pool
+exhaustion to downstream service degradation.
+
+18
+00:01:34,500 --> 00:01:39,626
+Its edges make the proposed chain visible, so an
+engineer can challenge it.
+
+19
+00:01:42,096 --> 00:01:44,794
+Below the graph are the evidence records.
+
+20
+00:01:45,457 --> 00:01:51,415
+Each excerpt retains an identifier, source
+reference, timestamp, and status.
+
+21
+00:01:52,088 --> 00:01:55,267
+Sensitive values are redacted before display.
+
+22
+00:01:56,103 --> 00:01:59,734
+The reasoning trace records decisions and tool
+events.
+
+23
+00:02:00,447 --> 00:02:06,732
+An engineer can retrace what was retrieved and why
+the investigation selected this root cause.
+
+24
+00:02:10,103 --> 00:02:14,379
+The generated Markdown report turns the analysis
+into a handoff.
+
+25
+00:02:15,145 --> 00:02:21,087
+It presents the cause, supporting evidence, and any
+remaining gaps in a readable form.
+
+26
+00:02:24,103 --> 00:02:27,879
+CausalPin also stores a report digest and signature.
+
+27
+00:02:28,579 --> 00:02:34,521
+The stored report verifies here. A changed report
+fails the tamper test.
+
+28
+00:02:38,103 --> 00:02:45,151
+Next, a compound fault. Two failures can happen
+together, so CausalPin keeps the secondary
+
+29
+00:02:45,211 --> 00:02:47,876
+fault separate from the primary cause.
+
+30
+00:02:52,103 --> 00:02:55,747
+The graph exposes both branches and their evidence.
+
+31
+00:02:56,434 --> 00:03:01,626
+This matters when fixing one symptom would leave
+another active failure behind.
+
+32
+00:03:06,103 --> 00:03:09,997
+Missing logs show the other side of responsible
+automation.
+
+33
+00:03:10,658 --> 00:03:16,440
+With required telemetry unavailable, the outcome is
+inconclusive and confidence falls to
+
+34
+00:03:16,500 --> 00:03:17,784
+ten percent.
+
+35
+00:03:20,103 --> 00:03:23,800
+A missing-evidence card tells the operator what to
+retrieve.
+
+36
+00:03:24,513 --> 00:03:29,692
+The system leaves the root cause unverified instead
+of filling the gap with a guess.
+
+37
+00:03:34,103 --> 00:03:39,537
+In the security case, an instruction is planted
+inside untrusted evidence.
+
+38
+00:03:40,263 --> 00:03:46,205
+TrustGuard blocks that prompt injection while
+preserving the genuine API error for review.
+
+39
+00:03:48,103 --> 00:03:51,155
+The security audit explains the rejection.
+
+40
+00:03:51,816 --> 00:03:57,350
+That boundary keeps source content from becoming an
+instruction to the diagnosis engine.
+
+41
+00:04:02,100 --> 00:04:06,139
+Usage estimates summarize local runs and tool calls.
+
+42
+00:04:06,839 --> 00:04:13,269
+Replay makes no external model call, and the
+interface labels its figures as estimates rather
+
+43
+00:04:13,329 --> 00:04:15,241
+than production telemetry.
+
+44
+00:04:16,103 --> 00:04:22,905
+CausalPin connects triage, evidence, causal
+diagnosis, uncertainty, and signed review.
+
+45
+00:04:23,632 --> 00:04:28,679
+Engineers get a place to start, with every
+conclusion open to inspection.
