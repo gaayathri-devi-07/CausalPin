@@ -1,10 +1,10 @@
-{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-22T13:47:55.785571+00:00"}
-{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-22T13:47:55.785752+00:00"}
-{"domains": ["database", "infrastructure"], "event": "triage_result", "is_false_alarm": false, "timestamp_utc": "2026-12-22T13:47:55.790087+00:00"}
-{"event": "node_started", "node": "hypothesis_planner", "timestamp_utc": "2026-12-22T13:47:55.790122+00:00"}
-{"domain": "database", "event": "specialist_finding", "evidence_ids": ["e17de8db-055f-4c99-87ce-b132260eaeec"], "timestamp_utc": "2026-12-22T13:47:55.869360+00:00"}
-{"event": "node_started", "node": "multi_fault_check", "timestamp_utc": "2026-12-22T13:47:55.968280+00:00"}
-{"event": "secondary_fault_scan", "secondary_fault_detected": false, "timestamp_utc": "2026-12-22T13:47:55.968339+00:00"}
-{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-22T13:47:55.968346+00:00"}
-{"event": "submitted_to_trustguard", "is_false_alarm": false, "timestamp_utc": "2026-12-22T13:47:55.968597+00:00"}
-{"confidence": 1.0, "event": "verdict_received", "status": "DIAGNOSED", "timestamp_utc": "2026-12-22T13:47:55.975229+00:00"}
+{"event": "node_started", "node": "normalize_signal", "timestamp_utc": "2026-12-24T13:56:24.716653+00:00"}
+{"event": "node_started", "node": "deterministic_triage", "timestamp_utc": "2026-12-24T13:56:24.716781+00:00"}
+{"domains": ["database", "infrastructure"], "event": "triage_result", "is_false_alarm": false, "timestamp_utc": "2026-12-24T13:56:24.718676+00:00"}
+{"event": "node_started", "node": "hypothesis_planner", "timestamp_utc": "2026-12-24T13:56:24.718687+00:00"}
+{"domain": "database", "event": "specialist_finding", "evidence_ids": ["52236e6f-42e8-487f-a38f-e2055718c968"], "timestamp_utc": "2026-12-24T13:56:24.764841+00:00"}
+{"event": "node_started", "node": "multi_fault_check", "timestamp_utc": "2026-12-24T13:56:24.825072+00:00"}
+{"event": "secondary_fault_scan", "secondary_fault_detected": false, "timestamp_utc": "2026-12-24T13:56:24.825109+00:00"}
+{"event": "node_started", "node": "local_dag_sanity_check", "timestamp_utc": "2026-12-24T13:56:24.825113+00:00"}
+{"event": "submitted_to_trustguard", "is_false_alarm": false, "timestamp_utc": "2026-12-24T13:56:24.825272+00:00"}
+{"confidence": 1.0, "event": "verdict_received", "status": "DIAGNOSED", "timestamp_utc": "2026-12-24T13:56:24.827987+00:00"}

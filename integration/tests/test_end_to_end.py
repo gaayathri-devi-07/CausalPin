@@ -22,6 +22,16 @@ def _adapter(root: Path, label: str) -> TrustGuardGatewayAdapter:
     )
 
 
+def test_offline_member2_config_does_not_require_database_url(monkeypatch):
+    monkeypatch.delenv("DATABASE_READONLY_URL", raising=False)
+
+    from member2.app.config import Settings
+
+    settings = Settings(_env_file=None)
+
+    assert settings.DATABASE_READONLY_URL == ""
+
+
 def test_all_eight_scenarios_use_member2_verifier_and_signer():
     with tempfile.TemporaryDirectory() as temporary:
         root = Path(temporary)

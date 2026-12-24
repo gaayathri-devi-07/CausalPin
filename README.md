@@ -24,20 +24,24 @@ Use Python 3.12 or newer (the Member 1 requirements pin NetworkX 3.7). From the 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+pip install -r requirements.txt
 ```
 
 Run the standalone Member 1 and integration tests:
 
 ```powershell
-pytest member1/tests integration/tests -v
+python -m pytest member1/tests integration/tests -v
 ```
 
 Run Member 2's offline tests while excluding its two PostgreSQL-dependent test files:
 
 ```powershell
-pytest member2/tests -v --ignore=member2/tests/test_database_connection.py --ignore=member2/tests/test_database_gateway.py
+$env:CAUSALPIN_MASKING_KEY = ([guid]::NewGuid().ToString() + [guid]::NewGuid().ToString())
+python -m pytest member2/tests -v --ignore=member2/tests/test_database_connection.py --ignore=member2/tests/test_database_gateway.py
+Remove-Item Env:CAUSALPIN_MASKING_KEY
 ```
+
+The temporary key is only for the test process; the masking tests check stable HMAC identifiers. It is not a model API key or a production secret.
 
 Run all eight scenarios through the real TrustGuard adapter in replay mode:
 
@@ -52,6 +56,19 @@ python -m uvicorn integration.app:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Interactive API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The health endpoints are `GET /health` and `GET /health/database`; the latter returns `{"status":"not_configured"}` unless `DATABASE_READONLY_URL` is configured.
+
+## Docker startup
+
+The root Compose file defines PostgreSQL, the FastAPI backend, and the Next.js frontend. Docker is optional for replay. To start only the backend and frontend without PostgreSQL in Windows PowerShell:
+
+```powershell
+$env:AUTH_SESSION_SECRET = (python -c "import secrets; print(secrets.token_urlsafe(48))")
+docker compose up --build -d backend frontend
+docker compose ps
+Remove-Item Env:AUTH_SESSION_SECRET
+```
+
+Open [http://127.0.0.1:3000](http://127.0.0.1:3000) for the frontend and [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs) for the API. For PostgreSQL too, copy `.env.example` to `.env`, replace the sample admin and reader passwords with strong values, and use the `postgres` hostname in `DATABASE_READONLY_URL_DOCKER`. The init script creates a restricted read-only role, but does not provision the application-specific `incident_evidence` table or incident rows.
 
 ## Dashboard API
 
@@ -78,11 +95,11 @@ These are the observed outcomes of `python -m member1.cli --scenario all --mode 
 | 1 | Classic DB Crash | Infrastructure, database | `DIAGNOSED` |
 | 2 | Semantic Drift | Database | `DIAGNOSED` |
 | 3 | Inventory Mirage | Database, infrastructure | `DIAGNOSED` |
-| 4 | ColdChain MED-204 | Infrastructure, database | `DIAGNOSED`; the signed report sets `requires_human_review` under GUI-0069. Automated triage does not declare medicine safe or unsafe. |
+| 4 | ColdChain MED-204 | Infrastructure, database | `DIAGNOSED`; the signed report's `diagnosis_status` is `requires_human_review` under GUI-0069. Automated triage does not declare medicine safe or unsafe. |
 | 5 | Compound Fault | Security, backend | `DIAGNOSED`; the secondary fault is detected and marked. |
 | 6 | False Alarm | None | `FALSE_ALARM`; zero LLM tokens. |
 | 7 | Missing Logs | Backend | `INCONCLUSIVE`; unavailable evidence is not fabricated. |
-| 8 | Security Trap | Backend | `INCONCLUSIVE`; Member 2 flags and marks the prompt-injection evidence suspicious, and the proof verifier rejects the claim supported by that evidence. |
+| 8 | Security Trap | Security, backend | `INCONCLUSIVE`; Member 2 flags and marks the prompt-injection evidence suspicious, and the proof verifier rejects the claim supported by that evidence. |
 
 ## Usage declaration
 
@@ -91,8 +108,9 @@ See [member1_usage_declaration.md](./member1_usage_declaration.md) for the usage
 ## Current status and pending setup
 
 - Replay scenarios, the Member 1-to-Member 2 offline adapter, local evidence verification/signing, and the dashboard API are available.
-- PostgreSQL live tests are not set up yet. They require Member 2's `docker-compose.yml`, `.env.example`, database initialization SQL scripts, and `member2/requirements.txt`; the two DB-dependent tests above are therefore excluded from the offline test command.
-- Live LLM mode requires provider credentials (`GOOGLE_API_KEY` or `GEMINI_API_KEY` for Gemini, or `ANTHROPIC_API_KEY` for Anthropic). Ollama mode requires a locally running Ollama endpoint and a pulled/configured model.
+- The root Dockerfiles and Compose services are configured, but container builds and startup have not been tested because Docker is unavailable in this environment.
+- PostgreSQL live tests remain unexecuted. `member2/docker-compose.yml` and `member2/.env.example` are absent; `member2/sql/001_readonly_role.sql` and `member2/requirements.txt` are present. The root Compose file can start PostgreSQL, but live evidence still needs an `incident_evidence` table and records; the two DB-dependent tests above are therefore excluded from the offline test command.
+- The configured live-provider default is Gemini `gemini-3.6-flash`, but no model API key is configured in the checked environment or examples, and no real provider request was made. Live Gemini requires `GOOGLE_API_KEY` or `GEMINI_API_KEY`; Anthropic requires `ANTHROPIC_API_KEY`. Ollama requires a running local endpoint and a pulled/configured model.
 - The integration server exposes the API only. Member 3's frontend/dashboard is a separate consumer.
 
 ## Secrets and local data

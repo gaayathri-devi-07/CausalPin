@@ -444,12 +444,12 @@ def run_evaluation():
         "failed": failed,
         "blocked": blocked,
         "signature_integrity_check": signature_check,
-        "engine_integration_status": "PENDING",
+        "engine_integration_status": "NOT_ASSESSED_BY_COMPONENT_EVALUATOR",
         "database_read_only_live_test": "NOT_EXECUTED",
         "results": results,
         "limitations": [
             "These are synthetic Member 2 component evaluations.",
-            "The investigation engine has not been integrated.",
+            "End-to-end integration is covered separately by member1/tests and integration/tests.",
             "A live PostgreSQL read-only test is not performed here.",
             "Passing these checks does not prove end-to-end incident investigation."
         ],

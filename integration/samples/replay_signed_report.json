@@ -1,0 +1,54 @@
+{
+  "description": "Sanitized Member 2 replay report/signature sample. The matching private key is not included.",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA3ZX63+4P1kY/8FKZzfDTyRplabsF01F24Wn8WBN5Ldk=\n-----END PUBLIC KEY-----\n",
+  "report": {
+    "causal_claims": [
+      {
+        "cause": "Database connection-pool exhaustion triggered failover",
+        "claim_id": "7590cb28bc8f2c7d846bf8e746be7a9c",
+        "effect": "service degradation",
+        "evidence_ids": [
+          "7324dc3c-b260-48e2-a175-75395c1f6e4a",
+          "a970fc68-9ed7-47c2-af3a-0f45a0d54f71"
+        ]
+      }
+    ],
+    "diagnosis_status": "verified",
+    "evidence_ids": [
+      "7324dc3c-b260-48e2-a175-75395c1f6e4a",
+      "a970fc68-9ed7-47c2-af3a-0f45a0d54f71"
+    ],
+    "generated_at": "2026-12-24T11:37:47.310836Z",
+    "incident_id": "sample-replay-report",
+    "investigation_mode": "replay",
+    "proof_result": {
+      "errors": [],
+      "incident_id": "sample-replay-report",
+      "missing_evidence": [],
+      "rejected_claims": [],
+      "status": "verified",
+      "verified_claims": [
+        {
+          "claim_id": "7590cb28bc8f2c7d846bf8e746be7a9c",
+          "missing_evidence_ids": [],
+          "reason": "All deterministic checks passed.",
+          "status": "verified",
+          "supported_evidence_ids": [
+            "7324dc3c-b260-48e2-a175-75395c1f6e4a",
+            "a970fc68-9ed7-47c2-af3a-0f45a0d54f71"
+          ]
+        }
+      ]
+    },
+    "report_id": "430e92e0-33b4-46ac-8e5e-a01af7a99afc",
+    "root_cause": "Database connection-pool exhaustion triggered failover",
+    "summary": "Database connection crash and failover",
+    "warnings": []
+  },
+  "report_sha256": "4e10f05b6433c9758b4083fa01a0c04806085f5aa784b44a57ce3d0882fcaa90",
+  "signature": {
+    "algorithm": "Ed25519",
+    "public_key_fingerprint": "e8b7eb8725441a0bd98936795f21464392679bface1f4fc739432c649070b7ee",
+    "signature": "RYWMRB0V/a17WgYLqpfsmHrN+tb7ZUjgbszmofpWu0ZsmQn5HsJ/zfBFRAPbphvZ7+NDpIuVOx94yamdrcDsCg=="
+  }
+}
