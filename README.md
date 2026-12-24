@@ -19,19 +19,24 @@ In replay mode, the scenario fixtures provide offline evidence and the gateway u
 
 ## Local setup and verification
 
-Use Python 3.12 or newer (the Member 1 requirements pin NetworkX 3.7). From the repository root in Windows PowerShell:
+Use Python 3.12 (the Member 1 requirements pin NetworkX 3.7). From the repository root in Windows PowerShell:
 
 ```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python -m spacy download en_core_web_sm
 ```
 
-Run the standalone Member 1 and integration tests:
+Run the standalone Member 1 tests:
 
 ```powershell
-pytest member1/tests integration/tests -v
+pytest member1/tests -v
 ```
+
+The integration scenario test requires spaCy/Thinc to load. On Windows,
+Application Control can block `numpy_ops.cp312-win_amd64.pyd`; do not bypass
+the policy. Use the safe test commands in [docs/SETUP.md](./docs/SETUP.md).
 
 Run Member 2's offline tests while excluding its two PostgreSQL-dependent test files:
 
@@ -52,6 +57,10 @@ python -m uvicorn integration.app:app --reload --host 127.0.0.1 --port 8000
 ```
 
 Interactive API documentation is available at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs). The health endpoints are `GET /health` and `GET /health/database`; the latter returns `{"status":"not_configured"}` unless `DATABASE_READONLY_URL` is configured.
+
+For a complete fresh-clone setup, frontend startup, Docker Compose, environment
+configuration, test commands, and troubleshooting, see
+[docs/SETUP.md](./docs/SETUP.md).
 
 ## Dashboard API
 
@@ -94,6 +103,12 @@ See [member1_usage_declaration.md](./member1_usage_declaration.md) for the usage
 - PostgreSQL live tests are not set up yet. They require Member 2's `docker-compose.yml`, `.env.example`, database initialization SQL scripts, and `member2/requirements.txt`; the two DB-dependent tests above are therefore excluded from the offline test command.
 - Live LLM mode requires provider credentials (`GOOGLE_API_KEY` or `GEMINI_API_KEY` for Gemini, or `ANTHROPIC_API_KEY` for Anthropic). Ollama mode requires a locally running Ollama endpoint and a pulled/configured model.
 - The integration server exposes the API only. Member 3's frontend/dashboard is a separate consumer.
+
+On Windows, full scenario replay can be blocked by Application Control when
+Thinc cannot load `numpy_ops.cp312-win_amd64.pyd`. Do not disable or bypass
+Windows security controls. Run the independent tests documented in
+[docs/SETUP.md](./docs/SETUP.md), or use an approved environment where the
+DLL can load.
 
 ## Secrets and local data
 

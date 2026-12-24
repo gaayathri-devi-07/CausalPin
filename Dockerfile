@@ -6,7 +6,8 @@ ENV PYTHONUNBUFFERED=1
 WORKDIR /app
 
 COPY requirements.txt ./
-RUN python -m pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir -r requirements.txt \
+    && python -m spacy download en_core_web_sm
 
 COPY member1/*.py ./member1/
 COPY member2/__init__.py ./member2/__init__.py

@@ -407,13 +407,17 @@ function InvestigationContent() {
   }
 
   function downloadReport() {
+    if (!markdown) return;
     const blob = new Blob([markdown], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = `causalpin-${runId}.md`;
+    anchor.style.display = "none";
+    document.body.appendChild(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   if (!connected) {
@@ -487,7 +491,11 @@ function InvestigationContent() {
           <Button variant="ghost" onClick={() => router.push("/dashboard")}>
             <ArrowLeft /> Dashboard
           </Button>
-          <Button variant="outline" onClick={downloadReport}>
+          <Button
+            variant="outline"
+            onClick={downloadReport}
+            disabled={!markdown || Boolean(reportError)}
+          >
             <Download /> Download report
           </Button>
         </div>
