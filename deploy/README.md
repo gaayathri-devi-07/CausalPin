@@ -8,7 +8,7 @@ An Oracle Cloud Always Free Ampere A1 VM can host this stack within its [publish
 
 ## Provision
 
-1. Create an Ubuntu ARM64 VM with at least 2 OCPU, 8 GB RAM, and a 40 GB boot volume. Add your SSH public key. Reserve a public IP.
+1. Create an Ubuntu ARM64 VM with 2 OCPU, 8 GB RAM, and a 50 GB boot volume. Add your SSH public key. Reserve a public IP.
 2. In the cloud network rules, permit inbound TCP 22 from your own IP and TCP 80/443 from the internet. Enable the same ports in the VM firewall.
 3. Create a DNS `A` record for your chosen hostname pointing to the VM IP. Wait until the record resolves.
 4. Install Docker Engine and the Compose plugin using the [current official Docker instructions for Ubuntu](https://docs.docker.com/engine/install/ubuntu/). Add your user to the `docker` group or run the commands with `sudo`.
