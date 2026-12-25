@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pymupdf
@@ -52,7 +51,7 @@ def design_pdf() -> None:
         ("Purpose and architecture", "A working, read-only incident intelligence framework", [
             ("Goal", "One abnormal signal initiates an autonomous investigation. The output separates symptom and cause, cites retrieved evidence, states uncertainty, and stops at diagnosis for Round 1."),
             ("Execution flow", "API or CLI > signal normalization > deterministic triage > specialist planner > parallel source retrieval > hypothesis and time-order checks > TrustGuard verification > JSON and Markdown diagnosis."),
-            ("Components", "Member 1 owns LangGraph coordination and nine specialist playbooks. Member 2 owns masking, injection screening, evidence provenance, proof checks, signing and the read-only SQL gateway. Integration exposes stored runs to the dashboard."),
+            ("Components", "The investigation engine owns LangGraph coordination and nine specialist playbooks. TrustGuard owns masking, injection screening, evidence provenance, proof checks, signing and the read-only SQL gateway. The API exposes stored runs to the dashboard."),
         ]),
         ("Investigation and extensibility", "Source retrieval precedes every confirmed causal claim", [
             ("Evidence contract", "Each source record has a tool, source reference, timestamp and content. New offline bundles provide their own records. A missing record produces an inconclusive result; practice fixture text is not used for unseen inputs."),
@@ -73,64 +72,6 @@ def design_pdf() -> None:
     doc.save(ROOT / "technical-design.pdf", garbage=4, deflate=True)
 
 
-def slide(page, title: str, subtitle: str, items: list[tuple[str, str]], number: int, total: int) -> None:
-    header(page, title, subtitle, number, total, slide=True)
-    if len(items) == 1:
-        block(page, 213, items[0][0], items[0][1], width=876, height=200,
-              label_size=21, body_size=21)
-    elif len(items) == 2:
-        for index, (label, body) in enumerate(items):
-            block(page, 208, label, body, x=42 + index * 448, width=428, height=235,
-                  label_size=19, body_size=18)
-    else:
-        for index, (label, body) in enumerate(items):
-            block(page, 188 + index * 100, label, body, width=876, height=88,
-                  label_size=17, body_size=15)
-
-
-def presentation_pdf() -> None:
-    results = json.loads((ROOT / "generated" / "results.json").read_text(encoding="utf-8"))
-    statuses = {row["scenario"]: row["status"] for row in results}
-    calls = sum(row["tool_calls"] for row in results)
-    doc = pymupdf.open()
-    content = [
-        ("CausalPin", "Evidence-backed incident diagnosis for data platforms", [
-            ("Round 1 demonstration", "An abnormal signal becomes a verified, auditable diagnosis. The investigator reads operational evidence, evaluates causes, and reports uncertainty.")]),
-        ("The incident problem", "The alert is often downstream of the first failure", [
-            ("On-call burden", "Engineers correlate logs, metrics, changes and dependencies by hand before they can explain an incident."),
-            ("Our response", "Autonomous investigation with bounded tools, source-cited hypotheses and a readable diagnosis.")]),
-        ("System architecture", "A modular path from signal to diagnosis", [
-            ("Observe and detect", "Normalize JSON or file input; evaluate metrics and route to relevant domains."),
-            ("Investigate", "Selected specialists fetch source records, compare alternatives and build a timeline."),
-            ("Diagnose", "TrustGuard checks evidence and provenance, then exports JSON and Markdown.")]),
-        ("Agentic workflow", "Nine playbooks share one evidence-first contract", [
-            ("Specialists", "Infrastructure, IAM, GCP, API, SQL, schema, semantic drift, data quality and application code."),
-            ("Adaptive decision", "Only relevant specialists run. Missing or suspicious evidence prevents a verified root cause.")]),
-        ("Root-cause method", "Every verified claim points to retrieved records", [
-            ("Source trail", "Evidence ID > source reference > timestamp > redacted content > claim."),
-            ("Causal caution", "The verifier checks time order, ownership and provenance. Confidence is capped; time order alone is not proof.")]),
-        ("Practice results", "Eight generated runs, with observed status", [
-            ("Diagnosis", f"Scenarios 1-5: {', '.join(statuses[str(n)] for n in range(1, 6))}."),
-            ("Uncertainty", f"Scenario 6: {statuses['6']}; 7: {statuses['7']}; 8: {statuses['8']}."),
-            ("Efficiency", f"{calls} evidence tool calls across eight offline runs; zero external model calls.")]),
-        ("Unseen incident", "A source bundle can be supplied without a known scenario ID", [
-            ("Input", "A signal plus timestamped records for a named read-only evidence tool."),
-            ("Behavior", "The tool retrieves only matching records. One missing source event leaves the claim unverified.")]),
-        ("Security and limits", "Read-only investigation with explicit uncertainty", [
-            ("Guardrails", "Prompt injection is flagged; sensitive data is masked; evidence must belong to the current run."),
-            ("Limits", "Synthetic practice platform; live evidence table and credentials are separately provisioned; dependency and severity data may be unavailable.")]),
-        ("Live demonstration", "Run, inspect, challenge", [
-            ("Sequence", "Run scenario 1; inspect evidence and timeline. Run 5 for compound faults, 7 for missing logs, 8 for injection. Submit the custom bundle and remove one source record."),
-            ("Submission", "Repository, reproducible generated diagnoses and traces, technical design, usage declaration, and participant-recorded video.")]),
-    ]
-    for index, (title, subtitle, items) in enumerate(content, 1):
-        page = doc.new_page(width=960, height=540)
-        slide(page, title, subtitle, items, index, len(content))
-    doc.save(ROOT / "presentation.pdf", garbage=4, deflate=True)
-
-
-if __name__ == "__main__":
+if __name__ == '__main__':
     design_pdf()
-    presentation_pdf()
-    print(ROOT / "technical-design.pdf")
-    print(ROOT / "presentation.pdf")
+    print(ROOT / 'technical-design.pdf')

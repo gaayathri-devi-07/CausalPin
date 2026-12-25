@@ -1,29 +1,25 @@
-FROM node:22-alpine AS builder
+FROM node:22-alpine AS dependencies
 
 WORKDIR /app
 
 COPY package.json package-lock.json ./
 RUN npm ci
 
+FROM node:22-alpine AS builder
+WORKDIR /app
+COPY --from=dependencies /app/node_modules ./node_modules
+COPY package.json package-lock.json ./
 COPY . .
-
-ARG NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
-ENV NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL}
-
 RUN npm run build
 
 FROM node:22-alpine AS runner
-
 WORKDIR /app
 ENV NODE_ENV=production
-
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/package-lock.json ./package-lock.json
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/next.config.ts ./next.config.ts
-
+ENV HOSTNAME=0.0.0.0
+ENV PORT=3000
+RUN addgroup -S -g 10001 causalpin && adduser -S -u 10001 -G causalpin causalpin
+COPY --from=builder --chown=causalpin:causalpin /app/.next/standalone ./
+COPY --from=builder --chown=causalpin:causalpin /app/.next/static ./.next/static
+USER causalpin
 EXPOSE 3000
-
-CMD ["npm", "run", "start", "--", "--hostname", "0.0.0.0", "--port", "3000"]
+CMD ["node", "server.js"]

@@ -125,7 +125,7 @@ function WorkspaceFrame({ user, children }: { user: SessionUser; children: React
             {canLaunch && <Link className="button button-primary header-custom" href="/dashboard?launch=custom"><span className="custom-trigger-desktop">Custom alert</span><span className="custom-trigger-mobile">+ Alert</span></Link>}
           </div>
         </header>
-        {!connected && !checking && <div className="offline-banner" role="status"><AlertCircle size={16} /><span>Backend API offline at 127.0.0.1:8000 — start FastAPI to load live runs and scenarios</span><button className="offline-retry" onClick={() => void retry()}><span className="retry-desktop">Retry</span><span className="retry-mobile">{checking ? "…" : "Retry"}</span></button></div>}
+        {!connected && !checking && <div className="offline-banner" role="status"><AlertCircle size={16} /><span>The investigation service is temporarily unavailable.</span><button className="offline-retry" onClick={() => void retry()}><span className="retry-desktop">Retry</span><span className="retry-mobile">{checking ? "…" : "Retry"}</span></button></div>}
         <div className="workspace-content">{children}</div>
       </div>
     </div>

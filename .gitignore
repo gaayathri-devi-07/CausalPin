@@ -1,26 +1,33 @@
-# Environment and secrets
+# Secrets and local runtime data
 .env
 .env.*
 !.env.example
 .local_keys/
 .runtime_data/
-brag-output/work/
+*.pem
+*.key
 
-# Python environment and cache
+# Python
 .venv/
 **/.venv/
-__pycache__/
+**/__pycache__/
 *.py[cod]
 .pytest_cache/
 .coverage
 htmlcov/
+backend/investigation/reasoning_traces/
+backend/verification/evals/evaluation_report.json
 
-# Signing keys and local evidence
-keys/
-member2/keys/
-*.pem
-*.key
-member2/evidence_storage/
+# Node and Next.js
+**/node_modules/
+frontend/.next/
+frontend/out/
+frontend/.env*
+!frontend/.env.example
+*.tsbuildinfo
 
-# Generated evaluation report
-member2/evals/evaluation_report.json
+# Editor and generated files
+.DS_Store
+*.log
+assets/demo/work/
+brag-output/

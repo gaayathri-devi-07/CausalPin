@@ -250,7 +250,7 @@ a { color: inherit; text-decoration: none; }
 .chapter-enter .display-title { font-size: clamp(47px, 6vw, 72px); }
 .login-cta { min-width: 122px; margin-top: 28px; }
 
-/* Local sign-in */
+/* Sign-in */
 .login-page { min-height: 100svh; padding: 0 clamp(20px, 6vw, 90px); background: radial-gradient(ellipse at 80% 75%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 46%), var(--canvas); }
 .login-header { display: flex; height: 68px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .login-layout { display: grid; width: min(1120px, 100%); min-height: calc(100svh - 120px); align-items: center; grid-template-columns: 1fr minmax(340px, 440px); gap: clamp(50px, 9vw, 130px); margin: 0 auto; padding: 54px 0; }
@@ -264,9 +264,6 @@ a { color: inherit; text-decoration: none; }
 .auth-kicker { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: var(--accent-strong); font-family: var(--font-jetbrains), monospace; font-size: 9px; letter-spacing: .09em; text-transform: uppercase; }
 .auth-heading { margin: 0; color: var(--ink); font-family: var(--font-playfair), Georgia, serif; font-size: 27px; font-weight: 400; letter-spacing: -.035em; }
 .auth-subtitle { margin: 7px 0 0; color: var(--muted-ink); font-size: 11px; line-height: 1.65; }
-.auth-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 8px; background: var(--surface-soft); }
-.auth-switch button { min-height: 31px; border: 0; border-radius: 6px; background: transparent; color: var(--muted-ink); font-size: 10px; }
-.auth-switch button.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px #00000012; }
 .auth-form { display: grid; gap: 13px; margin-top: 17px; }
 .auth-form label, .custom-signal-form label { display: grid; gap: 6px; color: var(--ink-soft); font-size: 10px; font-weight: 550; }
 .auth-form input, .custom-signal-form textarea { width: 100%; min-height: 39px; padding: 0 11px; border: 1px solid var(--line); border-radius: 7px; outline: 0; background: var(--canvas); color: var(--ink); font-size: 11px; }
@@ -276,15 +273,6 @@ a { color: inherit; text-decoration: none; }
 .password-toggle { position: absolute; top: 3px; right: 4px; display: grid; width: 32px; height: 32px; place-items: center; border: 0; background: transparent; color: var(--muted-ink); }
 .auth-submit { width: 100%; margin-top: 2px; }
 .form-error { margin: 0; color: var(--rose); font-size: 10px; line-height: 1.5; }
-.auth-footnote { margin: 15px 0 0; color: var(--faint-ink); font-size: 9px; line-height: 1.6; }
-.demo-roles { margin-top: 14px; border-top: 1px solid var(--line); }
-.demo-roles summary { padding: 13px 0 3px; color: var(--muted-ink); cursor: pointer; font-size: 10px; }
-.demo-role-list { display: grid; gap: 5px; margin-top: 9px; }
-.demo-role { display: flex; align-items: center; justify-content: space-between; padding: 9px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink); text-align: left; }
-.demo-role:hover { background: var(--surface-soft); }
-.demo-role strong, .demo-role small { display: block; }
-.demo-role strong { font-size: 10px; font-weight: 600; }
-.demo-role small { margin-top: 3px; color: var(--muted-ink); font-size: 8px; }
 .auth-secondary-link { margin-top: 12px; border: 0; background: transparent; color: var(--accent-strong); font-size: 10px; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Authenticated workspace shell */

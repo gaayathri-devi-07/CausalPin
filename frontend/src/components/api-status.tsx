@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
-const API_URL = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ?? "http://127.0.0.1:8000";
+const API_URL = "/api/backend";
 
 type APIStatus = { connected: boolean; checking: boolean; retry: () => Promise<boolean> };
 const APIStatusContext = createContext<APIStatus | null>(null);
@@ -43,6 +43,6 @@ export function OfflinePanel({ title }: { title: string }) {
   return <div className="offline-panel" role="status">
     <span className="offline-panel-mark" />
     <h3>{title}</h3>
-    <p>Backend API offline at 127.0.0.1:8000. Start FastAPI to load live runs and scenarios.</p>
+    <p>The investigation service is temporarily unavailable. Please try again.</p>
   </div>;
 }

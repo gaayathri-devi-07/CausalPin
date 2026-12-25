@@ -1,0 +1,45 @@
+# Production deployment
+
+The production stack runs behind Caddy HTTPS on a Linux VM. Docker Compose starts PostgreSQL, FastAPI, Next.js, and Caddy on one private network; only ports 80 and 443 are published. PostgreSQL data, investigation runs, signing keys, and Caddy certificates use named volumes.
+
+## Cost free host
+
+An Oracle Cloud Always Free Ampere A1 VM can host this stack within its [published monthly compute and memory allowance](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm). Availability depends on regional capacity and account eligibility. Keep the VM and boot volume within Always Free limits, and review the cloud console before creating resources. The same Compose setup works on any Linux VM with enough RAM and disk. A DNS hostname is required for automatic HTTPS; a DNS provider's free subdomain is sufficient if it points to the VM.
+
+## Provision
+
+1. Create an Ubuntu ARM64 VM with at least 2 OCPU, 8 GB RAM, and a 40 GB boot volume. Add your SSH public key. Reserve a public IP.
+2. In the cloud network rules, permit inbound TCP 22 from your own IP and TCP 80/443 from the internet. Enable the same ports in the VM firewall.
+3. Create a DNS `A` record for your chosen hostname pointing to the VM IP. Wait until the record resolves.
+4. Install Docker Engine and the Compose plugin using the [current official Docker instructions for Ubuntu](https://docs.docker.com/engine/install/ubuntu/). Add your user to the `docker` group or run the commands with `sudo`.
+5. Clone this repository onto the VM and generate a private environment file:
+
+```bash
+git clone https://github.com/gaayathri-devi-07/CausalPin.git
+cd CausalPin
+python3 scripts/init_env.py --domain causalpin.example.com --admin-email you@example.com
+docker compose config --quiet
+docker compose up -d --build
+docker compose ps
+```
+
+The script refuses to overwrite an existing `.env`. Record `AUTH_ADMIN_PASSWORD` from that file in a password manager, then restrict the file to the deployment account. Use `docker compose logs --tail=100 backend frontend caddy` to inspect startup. Open `https://<your-domain>` and sign in with `AUTH_ADMIN_EMAIL` and `AUTH_ADMIN_PASSWORD`. `https://<your-domain>/api/backend/health` should respond successfully.
+
+## Operation
+
+```bash
+git pull --ff-only
+docker compose up -d --build
+docker compose ps
+docker compose logs --tail=100
+```
+
+Back up the `.env` file and the `postgres_data`, `run_data`, and `signing_keys` volumes together. The signing key volume is needed to verify historic reports. Avoid `docker compose down -v` because it deletes those volumes. To rotate an account password or token, edit `.env` and recreate the affected services with `docker compose up -d --force-recreate`. If PostgreSQL was previously initialized, changing the reader password in `.env` also requires changing the database role password; initialization SQL runs only on a new database volume.
+
+## Live evidence
+
+Replay works immediately after startup. Live mode requires incident records in `public.incident_evidence`, a configured `LLM_MODEL`, a matching provider API key, and explicit selection of live mode. The read only `causalpin_reader` account is created on first database initialization. It has `SELECT` privileges only. The application does not seed real incident data or make a provider request in replay mode.
+
+## Deployment check
+
+The stack is ready when all four services are healthy, the HTTPS login page loads, and a signed in user can run practice scenario 1 and open its evidence and report. The user facing API is routed through Next.js. Direct access to FastAPI and PostgreSQL is intentionally unavailable from outside the Compose network.

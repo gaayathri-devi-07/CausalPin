@@ -1,0 +1,107 @@
+name: causalpin
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: causalpin
+      POSTGRES_USER: causalpin_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_READER_PASSWORD: ${POSTGRES_READER_PASSWORD:?Set POSTGRES_READER_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backend/verification/sql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U causalpin_app -d causalpin"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks: [private]
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      APP_ENV: production
+      BACKEND_API_TOKEN: ${BACKEND_API_TOKEN:?Set BACKEND_API_TOKEN in .env}
+      CAUSALPIN_MASKING_KEY: ${CAUSALPIN_MASKING_KEY:?Set CAUSALPIN_MASKING_KEY in .env}
+      CAUSALPIN_DATA_DIR: /data
+      CAUSALPIN_KEY_DIR: /keys
+      DATABASE_READONLY_URL: postgresql://causalpin_reader:${POSTGRES_READER_PASSWORD:?Set POSTGRES_READER_PASSWORD in .env}@postgres:5432/causalpin
+      LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+      LLM_MODEL: ${LLM_MODEL:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      MAX_TOKENS_PER_RUN: ${MAX_TOKENS_PER_RUN:-25000}
+      MAX_TOOL_CALLS: ${MAX_TOOL_CALLS:-12}
+    volumes:
+      - run_data:/data
+      - signing_keys:/keys
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [private]
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    environment:
+      AUTH_SESSION_SECRET: ${AUTH_SESSION_SECRET:?Set AUTH_SESSION_SECRET in .env}
+      AUTH_ADMIN_NAME: ${AUTH_ADMIN_NAME:-Incident Commander}
+      AUTH_ADMIN_EMAIL: ${AUTH_ADMIN_EMAIL:?Set AUTH_ADMIN_EMAIL in .env}
+      AUTH_ADMIN_PASSWORD: ${AUTH_ADMIN_PASSWORD:?Set AUTH_ADMIN_PASSWORD in .env}
+      AUTH_REVIEWER_NAME: ${AUTH_REVIEWER_NAME:-QA Reviewer}
+      AUTH_REVIEWER_EMAIL: ${AUTH_REVIEWER_EMAIL:-}
+      AUTH_REVIEWER_PASSWORD: ${AUTH_REVIEWER_PASSWORD:-}
+      AUTH_AUDITOR_NAME: ${AUTH_AUDITOR_NAME:-Auditor}
+      AUTH_AUDITOR_EMAIL: ${AUTH_AUDITOR_EMAIL:-}
+      AUTH_AUDITOR_PASSWORD: ${AUTH_AUDITOR_PASSWORD:-}
+      BACKEND_INTERNAL_URL: http://backend:8000
+      BACKEND_API_TOKEN: ${BACKEND_API_TOKEN:?Set BACKEND_API_TOKEN in .env}
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/backend/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks: [private]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    networks: [private]
+
+networks:
+  private:
+
+volumes:
+  postgres_data:
+  run_data:
+  signing_keys:
+  caddy_data:
+  caddy_config:

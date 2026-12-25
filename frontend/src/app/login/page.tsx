@@ -24,11 +24,11 @@ function LoginContent() {
           <p className="eyebrow"><span className="eyebrow-index">CONTROL ROOM</span></p>
           <h1 className="display-title">The signal is yours.<br /><em>Follow the proof.</em></h1>
           <p className="lead-copy">Sign in to inspect evidence-backed investigations, test report seals, and replay incident scenarios.</p>
-          <div className="login-proof-points"><span>Evidence-bound claims</span><span>Independent verification</span><span>Local demo session</span></div>
+          <div className="login-proof-points"><span>Evidence-bound claims</span><span>Independent verification</span><span>Secure workspace</span></div>
         </div>
         <AuthPanel nextPath={nextPath} />
       </section>
-      <footer className="login-footer">Local demo auth protects this dashboard session only. It does not alter or secure the open FastAPI verification API.</footer>
+      <footer className="login-footer">Authorized team access only. API requests are checked before they reach the backend.</footer>
     </main>
   );
 }

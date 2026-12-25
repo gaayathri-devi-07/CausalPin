@@ -150,15 +150,13 @@ export type SignatureVerification = {
   tamper_reason?: string;
 };
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "") ??
-  "http://127.0.0.1:8000";
+const API_BASE_URL = "/api/backend";
 
 async function fetchAPI(path: string, options: RequestInit = {}) {
   try {
     return await fetch(`${API_BASE_URL}${path}`, options);
   } catch {
-    throw new Error("Backend API offline at 127.0.0.1:8000 — start FastAPI to load live runs and scenarios.");
+    throw new Error("The investigation service is temporarily unavailable.");
   }
 }
 

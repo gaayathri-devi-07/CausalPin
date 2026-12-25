@@ -28,7 +28,7 @@ export function StoryLanding() {
 
   useEffect(() => {
     let alive = true;
-    fetch(`${process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8000"}/health`)
+    fetch("/api/backend/health")
       .then((response) => { if (alive) setApiOnline(response.ok); })
       .catch(() => { if (alive) setApiOnline(false); });
     fetch("/api/auth/session").then((response) => response.json()).then((data) => {

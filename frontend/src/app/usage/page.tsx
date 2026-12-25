@@ -47,7 +47,7 @@ export default function UsagePage() {
           {usage.external_services.length ? <div className="service-list">{usage.external_services.map((service) => <div key={service}><span className="service-dot" /><span>{service}</span><span className="service-status">Recorded</span></div>)}</div> : <p className="muted-copy">No external services used. Replay mode runs without credentials or PostgreSQL.</p>}
         </article>
       </section>
-      <div className="estimate-note"><Sparkles size={16} /><p><strong>Replay figures are estimates.</strong> Token and cost numbers shown for replay mode are estimated, not metered provider usage. See the repository’s <code>member1_usage_declaration.md</code> for the full declaration.</p></div>
+      <div className="estimate-note"><Sparkles size={16} /><p><strong>Replay figures are estimates.</strong> Token and cost numbers shown for replay mode are estimated, not metered provider usage. See <code>submission/round1/USAGE.md</code> for the full declaration.</p></div>
     </>}
   </main>;
 }
