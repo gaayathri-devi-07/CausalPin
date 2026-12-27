@@ -26,7 +26,14 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 
 import { OfflinePanel, useAPIStatus } from "@/components/api-status";
-import { api, EvidenceRecord, InvestigationDetail } from "@/lib/api";
+import { ApprovalPanel } from "@/components/approval-panel";
+import {
+  api,
+  type ApprovalPackage,
+  EvidenceRecord,
+  InvestigationDetail,
+} from "@/lib/api";
+import { useSessionUser } from "@/lib/use-session-user";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -63,8 +70,10 @@ function InvestigationContent() {
   const params = useParams<{ runId: string }>();
   const router = useRouter();
   const { connected, checking } = useAPIStatus();
+  const user = useSessionUser();
   const runId = params.runId;
   const [detail, setDetail] = useState<InvestigationDetail | null>(null);
+  const [approval, setApproval] = useState<ApprovalPackage | null>(null);
   const [evidence, setEvidence] = useState<EvidenceRecord[]>([]);
   const [markdown, setMarkdown] = useState("");
   const [loading, setLoading] = useState(true);
@@ -82,28 +91,38 @@ function InvestigationContent() {
 
   useEffect(() => {
     let active = true;
-    if (checking) return () => { active = false; };
-    if (!connected) return () => { active = false; };
+    if (checking)
+      return () => {
+        active = false;
+      };
+    if (!connected)
+      return () => {
+        active = false;
+      };
     async function load() {
       setLoading(true);
       setError("");
       try {
-        const [detailResult, evidenceResult, markdownResult] = await Promise.all([
-          api.investigation(runId),
-          api.evidence(runId),
-          api.reportMarkdown(runId),
-        ]);
+        const [detailResult, evidenceResult, markdownResult, approvalResult] =
+          await Promise.all([
+            api.investigation(runId),
+            api.evidence(runId),
+            api.reportMarkdown(runId),
+            api.approvalPackage(runId),
+          ]);
         if (!active) return;
         setDetail(detailResult);
         setEvidence(evidenceResult.evidence);
         setMarkdown(markdownResult);
+        setApproval(approvalResult);
       } catch (caught) {
         if (active) {
           setError(
-            caught instanceof Error ? caught.message : "Unable to load investigation",
+            caught instanceof Error
+              ? caught.message
+              : "Unable to load investigation",
           );
         }
-
       } finally {
         if (active) setLoading(false);
       }
@@ -181,7 +200,9 @@ function InvestigationContent() {
       setVerifyResult({
         valid: false,
         reason:
-          caught instanceof Error ? caught.message : "Signature verification failed",
+          caught instanceof Error
+            ? caught.message
+            : "Signature verification failed",
       });
     } finally {
       setVerifying(false);
@@ -250,7 +271,10 @@ function InvestigationContent() {
     <main className="page-stack investigation-page">
       <header className="detail-toolbar">
         <div className="detail-toolbar-copy">
-          <p className="eyebrow"><span className="eyebrow-index">INVESTIGATION</span> / {scenario.replaceAll("_", " ").toUpperCase() || "RUN DETAIL"}</p>
+          <p className="eyebrow">
+            <span className="eyebrow-index">INVESTIGATION</span> /{" "}
+            {scenario.replaceAll("_", " ").toUpperCase() || "RUN DETAIL"}
+          </p>
         </div>
         <div className="detail-toolbar-actions">
           <Button variant="ghost" onClick={() => router.push("/dashboard")}>
@@ -275,7 +299,7 @@ function InvestigationContent() {
           </div>
         )}
 
-        {scenario === "prompt_injection" && injectionWarning && (
+        {injectionWarning && (
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-red-300 bg-red-50 p-4 text-red-900">
             <ShieldAlert className="mt-0.5 size-5" />
             <div>
@@ -283,8 +307,8 @@ function InvestigationContent() {
                 Diagnosis rejected — blocked prompt-injection warning
               </p>
               <p className="text-sm">
-                The untrusted instruction was blocked. The actual API 500
-                evidence remains preserved.
+                The untrusted instruction was blocked. Retrieved source evidence
+                remains available for independent review.
               </p>
             </div>
           </div>
@@ -302,9 +326,20 @@ function InvestigationContent() {
               </div>
 
               <div className="detail-metadata-row">
-                <span><strong>Run ID</strong><code>{detail.run_id}</code></span>
-                {detail.created_at && <span><strong>Created</strong>{new Date(detail.created_at).toLocaleString()}</span>}
-                <span><strong>Report SHA-256</strong><code>{detail.report_sha256 || "Not generated"}</code></span>
+                <span>
+                  <strong>Run ID</strong>
+                  <code>{detail.run_id}</code>
+                </span>
+                {detail.created_at && (
+                  <span>
+                    <strong>Created</strong>
+                    {new Date(detail.created_at).toLocaleString()}
+                  </span>
+                )}
+                <span>
+                  <strong>Report SHA-256</strong>
+                  <code>{detail.report_sha256 || "Not generated"}</code>
+                </span>
               </div>
               <CardTitle className="mt-3 text-2xl">{detail.summary}</CardTitle>
               <CardDescription>
@@ -371,33 +406,27 @@ function InvestigationContent() {
           </Card>
         </div>
 
-        {scenario === "dual_fault" && (
-          <Card className="mt-5">
-            <CardHeader>
-              <CardTitle>Compound fault analysis</CardTitle>
-            </CardHeader>
-            <CardContent className="grid gap-4 sm:grid-cols-2">
-              <div className="rounded-lg border p-4">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Primary fault
-                </p>
-                <p className="mt-1 font-medium">Backend rate limit</p>
-              </div>
-              <div className="rounded-lg border p-4">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                  Secondary fault
-                </p>
-                <p className="mt-1 font-medium">Expired IAM credential</p>
-              </div>
-            </CardContent>
-          </Card>
+        {approval && (
+          <ApprovalPanel
+            packageData={approval}
+            onDecision={setApproval}
+            canReview={
+              user?.role === "commander" || user?.role === "qa_reviewer"
+            }
+          />
         )}
 
         <Card className="mt-5">
           <CardHeader>
-            <CardTitle>Estimated replay metrics</CardTitle>
+            <CardTitle>
+              {detail.usage.exact_mode === "replay"
+                ? "Replay usage"
+                : "Investigation usage"}
+            </CardTitle>
             <CardDescription>
-              Replay measurements are estimates, not production telemetry.
+              {detail.usage.exact_mode === "replay"
+                ? "Replay token estimates are not metered provider usage."
+                : "Recorded source and model activity for this run."}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4 sm:grid-cols-3">
@@ -406,7 +435,8 @@ function InvestigationContent() {
                 LLM tokens
               </p>
               <p className="mt-1 text-xl font-semibold">
-                {detail.usage.tokens_in == null || detail.usage.tokens_out == null
+                {detail.usage.tokens_in == null ||
+                detail.usage.tokens_out == null
                   ? "Unknown"
                   : detail.usage.tokens_in + detail.usage.tokens_out}
               </p>
@@ -421,7 +451,7 @@ function InvestigationContent() {
             </div>
             <div>
               <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                Latency
+                Model latency
               </p>
               <p className="mt-1 text-xl font-semibold">
                 {detail.usage.latency_ms ?? 0} ms
@@ -463,7 +493,13 @@ function InvestigationContent() {
             </div>
           </Card>
           {selectedNodeLabel && (
-            <button className="evidence-filter-note" onClick={() => { setSelectedEvidenceIds([]); setSelectedNodeLabel(""); }}>
+            <button
+              className="evidence-filter-note"
+              onClick={() => {
+                setSelectedEvidenceIds([]);
+                setSelectedNodeLabel("");
+              }}
+            >
               Evidence filtered to node: {selectedNodeLabel} · clear filter
             </button>
           )}
@@ -524,10 +560,10 @@ function InvestigationContent() {
           </Card>
         </section>
 
-        {scenario === "missing_logs" && (
+        {detail.missing_evidence_cards.length > 0 && (
           <Card className="mt-5">
             <CardHeader>
-              <CardTitle>Missing evidence cards</CardTitle>
+              <CardTitle>Missing evidence</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               {detail.missing_evidence_cards.map((item, index) => (
@@ -570,17 +606,39 @@ function InvestigationContent() {
                     </p>
                   ) : (
                     filteredEvidence.map((item) => (
-                      <div key={item.evidence_id} className="rounded-lg border p-4">
+                      <div
+                        id={`evidence-${item.evidence_id}`}
+                        key={item.evidence_id}
+                        className="scroll-mt-24 rounded-lg border p-4"
+                      >
                         <div className="flex flex-wrap justify-between gap-2">
-                          <p className="font-mono text-xs">{item.evidence_id}</p>
+                          <p className="font-mono text-xs">
+                            {item.evidence_id}
+                          </p>
                           <div className="flex flex-wrap gap-2">
                             <Badge variant="outline">{item.status}</Badge>
-                            {item.injection_flagged && <Badge variant="destructive">Prompt injection flagged</Badge>}
+                            {item.injection_flagged && (
+                              <Badge variant="destructive">
+                                Prompt injection flagged
+                              </Badge>
+                            )}
                           </div>
                         </div>
                         <p className="mt-2 text-sm">{item.redacted_content}</p>
-                        {item.missing_reason && <p className="mt-2 text-xs text-muted-foreground">Missing: {item.missing_reason}</p>}
-                        {Object.keys(item.redaction_counts ?? {}).length > 0 && <p className="mt-2 text-xs text-muted-foreground">Redactions: {Object.entries(item.redaction_counts ?? {}).map(([kind, count]) => `${kind} ${count}`).join(" · ")}</p>}
+                        {item.missing_reason && (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Missing: {item.missing_reason}
+                          </p>
+                        )}
+                        {Object.keys(item.redaction_counts ?? {}).length >
+                          0 && (
+                          <p className="mt-2 text-xs text-muted-foreground">
+                            Redactions:{" "}
+                            {Object.entries(item.redaction_counts ?? {})
+                              .map(([kind, count]) => `${kind} ${count}`)
+                              .join(" · ")}
+                          </p>
+                        )}
                         <p className="mt-2 text-xs text-muted-foreground">
                           {item.source_ref} · {item.timestamp_utc}
                         </p>
@@ -598,7 +656,10 @@ function InvestigationContent() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {detail.security_audit.map((event, index) => (
-                    <pre key={index} className="overflow-x-auto rounded-lg border bg-muted/40 p-3 text-xs">
+                    <pre
+                      key={index}
+                      className="overflow-x-auto rounded-lg border bg-muted/40 p-3 text-xs"
+                    >
                       {formatValue(event)}
                     </pre>
                   ))}
@@ -613,7 +674,10 @@ function InvestigationContent() {
                 </CardHeader>
                 <CardContent className="space-y-3">
                   {detail.reasoning_trace.map((event, index) => (
-                    <pre key={index} className="overflow-x-auto rounded-lg border bg-muted/40 p-3 text-xs">
+                    <pre
+                      key={index}
+                      className="overflow-x-auto rounded-lg border bg-muted/40 p-3 text-xs"
+                    >
                       {formatValue(event)}
                     </pre>
                   ))}
@@ -650,7 +714,11 @@ function InvestigationContent() {
                       onClick={() => void verifyStoredSignature(false)}
                       disabled={verifying || unsigned}
                     >
-                      {verifying ? <LoaderCircle className="animate-spin" /> : <FileCheck2 />}
+                      {verifying ? (
+                        <LoaderCircle className="animate-spin" />
+                      ) : (
+                        <FileCheck2 />
+                      )}
                       Verify stored signature
                     </Button>
                     <Button
@@ -678,7 +746,9 @@ function InvestigationContent() {
                       {verifyResult.valid ? <CheckCircle2 /> : <XCircle />}
                       <div>
                         <p className="font-medium">
-                          {verifyResult.valid ? "Signature verified" : "Signature invalid"}
+                          {verifyResult.valid
+                            ? "Signature verified"
+                            : "Signature invalid"}
                         </p>
                         {verifyResult.reason && (
                           <p className="text-sm">{verifyResult.reason}</p>

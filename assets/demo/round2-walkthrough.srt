@@ -1,0 +1,274 @@
+﻿1
+00:00:00,104 --> 00:00:02,904
+An alert tells a team something is wrong.
+
+2
+00:00:03,601 --> 00:00:06,319
+It rarely explains what failed first.
+
+3
+00:00:07,011 --> 00:00:13,371
+CausalPin follows the evidence from the signal to a
+causal diagnosis, then prepares a human
+
+4
+00:00:13,084 --> 00:00:14,023
+decision.
+
+5
+00:00:18,087 --> 00:00:23,167
+For this Round Two demonstration, a separate order
+platform first processed fifty source
+
+6
+00:00:22,878 --> 00:00:27,758
+orders successfully. An operator changed one
+configuration field.
+
+7
+00:00:28,298 --> 00:00:32,049
+Its next aggregation query really failed in
+PostgreSQL.
+
+8
+00:00:33,088 --> 00:00:36,858
+The failed execution produced timestamped
+operational events.
+
+9
+00:00:37,452 --> 00:00:42,684
+The agent received an alert and retrieved these
+records through its read-only database account.
+
+10
+00:00:43,195 --> 00:00:47,091
+It did not receive a predefined root cause or a
+scenario answer.
+
+11
+00:00:48,098 --> 00:00:52,702
+Each source record has a reference, time and trace
+identifier.
+
+12
+00:00:53,336 --> 00:00:59,049
+CausalPin links the source error to the later stale
+API event only when both belong to the
+
+13
+00:00:58,762 --> 00:01:02,029
+same operation and the dependency is declared.
+
+14
+00:01:03,092 --> 00:01:08,743
+The reasoning trace shows how the signal was
+triaged, which specialist ran, which evidence
+
+15
+00:01:08,455 --> 00:01:11,860
+was retrieved, and which claim survived
+verification.
+
+16
+00:01:12,400 --> 00:01:17,072
+Reviewers can inspect the steps instead of accepting
+a black box conclusion.
+
+17
+00:01:18,086 --> 00:01:23,075
+The source event preceded the downstream symptom,
+and their dependency supports a causal
+
+18
+00:01:22,786 --> 00:01:27,457
+hypothesis. The diagnosis reports seventy two
+percent confidence.
+
+19
+00:01:27,970 --> 00:01:32,102
+It does not pretend that timing alone proves every
+possible mechanism.
+
+20
+00:01:33,099 --> 00:01:35,503
+Round Two adds the decision layer.
+
+21
+00:01:36,132 --> 00:01:42,708
+The package collects the verified cause, cited
+evidence, affected component, proposed change,
+
+22
+00:01:42,575 --> 00:01:46,930
+risks, validation and rollback in one
+reviewer-facing brief.
+
+23
+00:01:48,086 --> 00:01:51,580
+Here the failed query selected a column that does
+not exist.
+
+24
+00:01:52,099 --> 00:01:56,833
+The recommendation points to the source-reported
+configuration field and asks an engineer
+
+25
+00:01:56,545 --> 00:01:58,900
+to compare it with the last healthy schema.
+
+26
+00:01:59,449 --> 00:02:02,061
+The location remains marked unverified.
+
+27
+00:02:03,094 --> 00:02:06,600
+A useful recommendation also says what could go
+wrong.
+
+28
+00:02:07,194 --> 00:02:12,699
+Changing a pipeline can omit records, duplicate
+them, or replay the wrong window.
+
+29
+00:02:13,326 --> 00:02:17,027
+Those consequences are shown beside the proposed
+change.
+
+30
+00:02:18,100 --> 00:02:24,351
+The validation plan calls for an isolated run and
+reconciliation of row counts, freshness
+
+31
+00:02:24,064 --> 00:02:27,516
+and downstream outputs against a known good window.
+
+32
+00:02:28,227 --> 00:02:31,927
+An approval is not a substitute for that engineering
+check.
+
+33
+00:02:33,104 --> 00:02:39,831
+If a later change fails, the rollback plan restores
+the last verified configuration and limits
+
+34
+00:02:39,545 --> 00:02:46,357
+replay to the affected window. The platform and
+investigator remain separate throughout this
+
+35
+00:02:46,071 --> 00:02:46,846
+review.
+
+36
+00:02:48,096 --> 00:02:53,130
+Each proposed action carries evidence identifiers
+from this investigation.
+
+37
+00:02:53,723 --> 00:02:59,133
+The viewer can jump to the corresponding source
+records, rather than relying on a generic
+
+38
+00:02:58,845 --> 00:03:02,051
+explanation or an uncited model assertion.
+
+39
+00:03:03,098 --> 00:03:05,885
+CausalPin includes an evidence challenge.
+
+40
+00:03:06,546 --> 00:03:12,343
+A reviewer can temporarily withhold a cited record
+to ask whether the action still has enough
+
+41
+00:03:12,056 --> 00:03:16,999
+support. This preview never changes the stored
+investigation.
+
+42
+00:03:18,095 --> 00:03:23,670
+In this case, withholding one of the two cited
+records makes the recommendation lose support.
+
+43
+00:03:24,305 --> 00:03:30,090
+That is a clearer statement of dependency than a
+confidence number alone, and gives reviewers
+
+44
+00:03:29,802 --> 00:03:32,001
+a reason to investigate further.
+
+45
+00:03:33,104 --> 00:03:39,845
+An incident commander or QA reviewer can approve,
+reject, or request more investigation,
+
+46
+00:03:39,830 --> 00:03:46,194
+with a recorded reason. Auditors may inspect the
+package but cannot make the decision.
+
+47
+00:03:48,093 --> 00:03:53,102
+The decision record is write-once and includes the
+actor, time and package hash.
+
+48
+00:03:53,668 --> 00:03:56,893
+Even an approval is labelled approved, not applied.
+
+49
+00:03:57,503 --> 00:04:02,027
+CausalPin has no endpoint that executes the proposed
+operational change.
+
+50
+00:04:03,096 --> 00:04:08,835
+Teams can download the package as structured JSON
+for workflow integration or Markdown for
+
+51
+00:04:08,548 --> 00:04:15,567
+human review. Both formats describe the same
+evidence, risk, validation, rollback
+
+52
+00:04:15,279 --> 00:04:16,980
+and execution boundary.
+
+53
+00:04:18,083 --> 00:04:24,283
+The application adds a guarded API proxy, role-based
+sessions, sensitive-data masking, query
+
+54
+00:04:23,994 --> 00:04:28,819
+validation, signed reports, automated tests and
+keyboard-visible controls.
+
+55
+00:04:29,307 --> 00:04:32,111
+Observed mode needs no external model call.
+
+56
+00:04:33,080 --> 00:04:37,263
+This is a working single-tenant pilot on real
+executed sandbox telemetry.
+
+57
+00:04:37,725 --> 00:04:43,289
+Production use at wider scale still needs tenant
+isolation, retention controls, load testing
+
+58
+00:04:42,999 --> 00:04:47,183
+and a formal accessibility review. The core decision
+stays human.

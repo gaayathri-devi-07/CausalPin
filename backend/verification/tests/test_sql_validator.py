@@ -143,3 +143,11 @@ def test_rejects_version_function():
     )
 
     assert result.allowed is False
+
+
+def test_allows_parameterized_boolean_filters_for_live_evidence():
+    result = validate_sql(
+        "SELECT evidence_id FROM incident_evidence WHERE service = %s "
+        "AND (%s IS NULL OR event_time >= %s)"
+    )
+    assert result.allowed is True

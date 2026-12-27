@@ -110,8 +110,8 @@ def build_coordinator_graph(
 
     active_gateway = gateway or MockGatewayClient()
     adapter = llm or LLMAdapter(mode=mode)
-    if adapter.mode != "replay" and getattr(active_gateway, "evidence_mode", "replay") not in {"live", "ollama"}:
-        raise ValueError("Live and Ollama model modes require a gateway configured for live evidence.")
+    if adapter.mode != "replay" and getattr(active_gateway, "evidence_mode", "replay") not in {"live", "ollama", "observed"}:
+        raise ValueError("Observed, live, and Ollama modes require a gateway configured for live evidence.")
     graph = StateGraph(CoordinatorState)
 
     async def normalize_node(state: CoordinatorState) -> dict[str, Any]:
@@ -362,7 +362,7 @@ def build_coordinator_graph(
         )
         base_usage = adapter.usage_manifest()
         external_services: list[str] = []
-        if adapter.mode == "live" and int(getattr(active_gateway, "fetch_count", 0)):
+        if adapter.mode in {"live", "observed"} and int(getattr(active_gateway, "fetch_count", 0)):
             external_services.append("TrustGuard read-only PostgreSQL gateway")
         if base_usage.external_model_calls:
             service_names = {

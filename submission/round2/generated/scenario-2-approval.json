@@ -1,0 +1,106 @@
+{
+  "actions": [
+    {
+      "action_id": "48eb5110ce9d9da8b43b",
+      "affected_components": [
+        "payments",
+        "service degradation"
+      ],
+      "claim_id": "b4872de0b9ebea41167d206f4a4b01d6",
+      "evidence_ids": [
+        "6b73b1a2-2fdf-49c2-9aaa-c7f5996317da",
+        "f8853644-0e1f-43c7-bed2-12879f4a4761"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "SQL query transformation changed the incident-facing result",
+      "kind": "sql_change",
+      "location_verified": false,
+      "proposed_change": "Review the cited transformation and propose the smallest SQL correction that restores the intended business rule.",
+      "reported_location": null,
+      "risks": [
+        "A query correction can change historical totals and downstream reports."
+      ],
+      "rollback_plan": [
+        "Revert the SQL artifact to the last reviewed version and restore affected derived outputs from a verified source."
+      ],
+      "target_component": "SQL query transformation changed the incident-facing result",
+      "validation_plan": [
+        "Run the proposed query against a read-only snapshot and compare row counts, keys, null rates, and business totals with the accepted baseline."
+      ]
+    },
+    {
+      "action_id": "b3c3e21670ba9d72b802",
+      "affected_components": [
+        "payments",
+        "service degradation"
+      ],
+      "claim_id": "b53de7de2f4801210a7c26174ab77388",
+      "evidence_ids": [
+        "9a22f43c-6de1-413b-bddc-730adc8543b1",
+        "ee7ad12b-6fb6-4d9e-8e53-322bbf99ddf6"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "Currency transformation from USD to INR changed payment semantics",
+      "kind": "semantic_contract",
+      "location_verified": false,
+      "proposed_change": "Restore the documented unit, currency, or business meaning of the affected field and add an explicit semantic assertion.",
+      "reported_location": null,
+      "risks": [
+        "Correcting semantics may alter dashboards and previously published figures."
+      ],
+      "rollback_plan": [
+        "Return consumers to the previous contract while preserving both versions for reconciliation."
+      ],
+      "target_component": "Currency transformation from USD to INR changed payment semantics",
+      "validation_plan": [
+        "Compare units and business totals across source, transformation, and consumer views for representative time windows."
+      ]
+    },
+    {
+      "action_id": "7ae67938eeeaf2443a74",
+      "affected_components": [
+        "payments",
+        "service degradation"
+      ],
+      "claim_id": "3e503db51be35c8e6b651c1d59bc98ff",
+      "evidence_ids": [
+        "1f499488-5be8-4870-9374-3d69fa90999e",
+        "4ee6951d-799b-4d73-9920-59703ce9443d"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+      "kind": "pipeline_configuration",
+      "location_verified": false,
+      "proposed_change": "Correct the failing pipeline stage or its upstream input contract after comparing the cited execution records with the last known healthy run.",
+      "reported_location": null,
+      "risks": [
+        "A changed pipeline may reprocess, omit, or duplicate records."
+      ],
+      "rollback_plan": [
+        "Restore the last verified pipeline configuration and replay only the bounded affected window after operator review."
+      ],
+      "target_component": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+      "validation_plan": [
+        "Run the affected pipeline in an isolated environment and reconcile row counts, freshness, and downstream outputs against a known good window."
+      ]
+    }
+  ],
+  "approval": {
+    "decision": null,
+    "status": "AWAITING_REVIEW"
+  },
+  "created_at": "2026-12-27T07:56:58.398231+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.85,
+    "report_sha256": "162bf64b2167090446f0862b7b44848c71a67375cb607545663729372c3cd882",
+    "service": "payments",
+    "status": "DIAGNOSED",
+    "summary": "Currency semantic drift with healthy row counts"
+  },
+  "missing_evidence": [],
+  "package_sha256": "a7aac70a7f5de564944758480d73826de35054f393e9348372eba787e8cabc9e",
+  "recommendation_status": "READY_FOR_REVIEW",
+  "run_id": "dc853619-3f6f-43fc-bf28-07c89250efe5",
+  "schema_version": "round2.v1"
+}

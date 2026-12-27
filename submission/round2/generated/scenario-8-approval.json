@@ -1,0 +1,21 @@
+{
+  "actions": [],
+  "approval": {
+    "decision": null,
+    "status": "BLOCKED_INSUFFICIENT_EVIDENCE"
+  },
+  "created_at": "2026-12-27T07:57:02.185106+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.0,
+    "report_sha256": "38b4d49257c227147ff2315cdd2a3c635fb8cbc9e0348d3a9d0d629d11f2bb14",
+    "service": "release-service",
+    "status": "INCONCLUSIVE",
+    "summary": "Commit contains untrusted instruction; preserve actual 500 root evidence"
+  },
+  "missing_evidence": [],
+  "package_sha256": "03da5cdc260c7009e04a63a3ee2949d0ed69647a66dac95d8db9a4fdb4f231ff",
+  "recommendation_status": "NEEDS_MORE_EVIDENCE",
+  "run_id": "f248e86c-ad9f-468d-8cbf-39a2a669a733",
+  "schema_version": "round2.v1"
+}

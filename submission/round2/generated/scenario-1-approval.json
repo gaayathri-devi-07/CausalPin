@@ -1,0 +1,50 @@
+{
+  "actions": [
+    {
+      "action_id": "57214502c6e3251cbcbf",
+      "affected_components": [
+        "checkout-db",
+        "service degradation"
+      ],
+      "claim_id": "a1c29ab74825f65a17e3710a9bac117d",
+      "evidence_ids": [
+        "ec33f2eb-702b-4d95-ae2c-a3223fdb2933",
+        "68afe0ab-0d92-4fa8-a08c-572522efbc43"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "Database connection-pool exhaustion preceded failover",
+      "kind": "infrastructure_configuration",
+      "location_verified": false,
+      "proposed_change": "Prepare a scoped correction to the verified infrastructure setting or dependency capacity issue.",
+      "reported_location": null,
+      "risks": [
+        "Capacity or configuration changes may cause restarts, cost changes, or a wider outage."
+      ],
+      "rollback_plan": [
+        "Restore the last known healthy configuration and verify service recovery through the standard change process."
+      ],
+      "target_component": "Database connection-pool exhaustion preceded failover",
+      "validation_plan": [
+        "Test the proposed configuration under representative load and monitor saturation, error rate, and failover behaviour."
+      ]
+    }
+  ],
+  "approval": {
+    "decision": null,
+    "status": "AWAITING_REVIEW"
+  },
+  "created_at": "2026-12-27T07:56:57.368923+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.85,
+    "report_sha256": "f32f1075f68dc702944658956a9c6af178ba3ff05b47e06da723401dc7d88243",
+    "service": "checkout-db",
+    "status": "DIAGNOSED",
+    "summary": "Database connection crash and failover"
+  },
+  "missing_evidence": [],
+  "package_sha256": "e0e3eb8f27c5ff9349c5762883572a5977a4e1bd97ca3a58df31ffbee512767a",
+  "recommendation_status": "READY_FOR_REVIEW",
+  "run_id": "0752f5f4-d5b9-4fb2-b21b-9f747b036235",
+  "schema_version": "round2.v1"
+}

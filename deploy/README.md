@@ -38,7 +38,18 @@ Back up the `.env` file and the `postgres_data`, `run_data`, and `signing_keys` 
 
 ## Live evidence
 
-Replay works immediately after startup. Live mode requires incident records in `public.incident_evidence`, a configured `LLM_MODEL`, a matching provider API key, and explicit selection of live mode. The read only `causalpin_reader` account is created on first database initialization. It has `SELECT` privileges only. The application does not seed real incident data or make a provider request in replay mode.
+Replay works immediately after startup. The `observed` mode reads structured, timestamped incident records from `public.incident_evidence` without an external model. The optional `live` mode accepts less structured records when `LLM_MODEL` and a matching provider API key are configured. Both modes use the `causalpin_reader` account, created on first database initialization with `SELECT` privileges only. The application does not seed real incident data or make a provider request in replay mode. The operator-controlled demo platform is enabled only with the `demo` Compose profile; it is excluded from the production startup command above.
+
+## Local operational demo
+
+On a fresh checkout, generate `.env` with `scripts/init_env.py`, then run:
+
+```bash
+docker compose -f compose.yaml -f compose.demo.yaml --profile demo up -d --build postgres backend frontend demo_platform
+python scripts/demo_platform.py demo
+```
+
+Open `http://localhost:3000`. The script runs a healthy order aggregation, introduces a configuration fault through a separate operator credential, executes a failing PostgreSQL query, and starts an observed investigation from its telemetry. For an existing `.env`, add a fresh random `SANDBOX_OPERATOR_TOKEN` of at least 32 characters. The demo platform is bound to localhost and is not part of the internet-facing production profile.
 
 ## Deployment check
 

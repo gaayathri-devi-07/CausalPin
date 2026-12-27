@@ -35,6 +35,7 @@ def main() -> None:
                 "AUTH_ADMIN_NAME": "Incident Commander",
                 "AUTH_ADMIN_EMAIL": email,
                 "AUTH_ADMIN_PASSWORD": secrets.token_urlsafe(24),
+                "SANDBOX_OPERATOR_TOKEN": secrets.token_urlsafe(48),
             }
             stream.write("\n".join(f"{key}={value}" for key, value in pairs.items()) + "\n")
         target.chmod(0o600)

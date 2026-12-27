@@ -1,0 +1,7 @@
+# Local evaluator entry point. Production uses compose.yaml alone.
+services:
+  frontend:
+    environment:
+      AUTH_COOKIE_SECURE: "false"
+    ports:
+      - "127.0.0.1:3000:3000"

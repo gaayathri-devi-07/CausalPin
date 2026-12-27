@@ -83,12 +83,13 @@ class LLMAdapter:
         max_retries: int | None = None,
         request_transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        root_env = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
-        load_dotenv(root_env, override=False)
+        from backend.paths import PROJECT_ROOT
+
+        load_dotenv(PROJECT_ROOT / ".env", override=False)
 
         selected_mode = (mode or _configured_value("INVESTIGATION_MODE", "replay")).lower()
-        if selected_mode not in {"replay", "live", "ollama"}:
-            raise LLMConfigurationError("INVESTIGATION_MODE must be replay, live, or ollama")
+        if selected_mode not in {"replay", "observed", "live", "ollama"}:
+            raise LLMConfigurationError("INVESTIGATION_MODE must be replay, observed, live, or ollama")
         self.mode = selected_mode
 
         raw_provider = provider or _configured_value(
@@ -178,7 +179,7 @@ class LLMAdapter:
     async def validate_model_available(self) -> None:
         """Check model visibility before inference; never silently substitutes models."""
         self.validate_configuration()
-        if self.mode == "replay" or self._catalog_validated:
+        if self.mode in {"replay", "observed"} or self._catalog_validated:
             return
         async with self._catalog_lock:
             if self._catalog_validated:
@@ -583,10 +584,10 @@ class LLMAdapter:
         return cost
 
     def usage_manifest(self) -> UsageManifest:
-        if self.mode == "replay":
-            provider, model = "replay", "not_called"
+        if self.mode in {"replay", "observed"}:
+            provider, model = ("replay", "not_called") if self.mode == "replay" else ("local", "evidence-correlator-v1")
             tokens_in = tokens_out = self._external_calls = 0
-            cost, usage_basis, cost_basis = 0.0, "replay", "none"
+            cost, usage_basis, cost_basis = 0.0, "replay" if self.mode == "replay" else "actual", "none"
         elif not self._external_calls:
             provider, model = self.provider, self.model
             tokens_in = tokens_out = 0

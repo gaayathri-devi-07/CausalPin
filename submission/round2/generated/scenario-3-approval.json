@@ -1,0 +1,106 @@
+{
+  "actions": [
+    {
+      "action_id": "892043dc9b3822491751",
+      "affected_components": [
+        "service degradation",
+        "warehouse"
+      ],
+      "claim_id": "4ed72df47b79140b86536e708d55021a",
+      "evidence_ids": [
+        "e1fd11b7-9bb8-4cd8-bde1-e7bdd6f3f37d",
+        "7f0d53b3-b914-46fc-9127-b0b26b83ca08"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "SQL join-key change preceded result mismatch",
+      "kind": "sql_change",
+      "location_verified": false,
+      "proposed_change": "Review the cited transformation and propose the smallest SQL correction that restores the intended business rule.",
+      "reported_location": null,
+      "risks": [
+        "A query correction can change historical totals and downstream reports."
+      ],
+      "rollback_plan": [
+        "Revert the SQL artifact to the last reviewed version and restore affected derived outputs from a verified source."
+      ],
+      "target_component": "SQL join-key change preceded result mismatch",
+      "validation_plan": [
+        "Run the proposed query against a read-only snapshot and compare row counts, keys, null rates, and business totals with the accepted baseline."
+      ]
+    },
+    {
+      "action_id": "03b144b99e66c0fb7f5e",
+      "affected_components": [
+        "service degradation",
+        "warehouse"
+      ],
+      "claim_id": "4db380d0cb3e3ed0af3f2bf308a9dfbc",
+      "evidence_ids": [
+        "49c00ea8-42a9-4967-bbb8-56037692e9ba",
+        "1b2606a4-3727-466d-8e88-57e4d16b58a7"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "Inventory join-key or schema contract changed and broke record matching",
+      "kind": "data_contract",
+      "location_verified": false,
+      "proposed_change": "Align the producer and consumer schema contract for the verified mismatch, with a compatibility migration where needed.",
+      "reported_location": null,
+      "risks": [
+        "A schema change can break other consumers or silently coerce data."
+      ],
+      "rollback_plan": [
+        "Restore the previous compatible schema or route consumers to the last known good version."
+      ],
+      "target_component": "Inventory join-key or schema contract changed and broke record matching",
+      "validation_plan": [
+        "Run contract tests for every known consumer and compare representative records before and after the proposed migration."
+      ]
+    },
+    {
+      "action_id": "db7ab84e8991eb75d047",
+      "affected_components": [
+        "service degradation",
+        "warehouse"
+      ],
+      "claim_id": "37dcd632d17d62b4ee2abf14fe3cabd9",
+      "evidence_ids": [
+        "9ddc41c2-5296-406c-877c-a78a9c14a309",
+        "2c88cd89-25dc-4d2b-9d00-c521c537ecc2"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+      "kind": "pipeline_configuration",
+      "location_verified": false,
+      "proposed_change": "Correct the failing pipeline stage or its upstream input contract after comparing the cited execution records with the last known healthy run.",
+      "reported_location": null,
+      "risks": [
+        "A changed pipeline may reprocess, omit, or duplicate records."
+      ],
+      "rollback_plan": [
+        "Restore the last verified pipeline configuration and replay only the bounded affected window after operator review."
+      ],
+      "target_component": "Pipeline or physical-scan evidence identifies an upstream data integrity fault",
+      "validation_plan": [
+        "Run the affected pipeline in an isolated environment and reconcile row counts, freshness, and downstream outputs against a known good window."
+      ]
+    }
+  ],
+  "approval": {
+    "decision": null,
+    "status": "AWAITING_REVIEW"
+  },
+  "created_at": "2026-12-27T07:56:59.711886+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.85,
+    "report_sha256": "533a9fe99a351d714dfbbf36918dd66b5aea86816c0125a6b883f31c2e6ab3b5",
+    "service": "warehouse",
+    "status": "DIAGNOSED",
+    "summary": "200 DB inventory records versus zero physical scans; inventory mismatch"
+  },
+  "missing_evidence": [],
+  "package_sha256": "c3a574a1f8eaa9e19e2e12a043bfd2e04b911c928cb20ce0d3b7e11f51a547a3",
+  "recommendation_status": "READY_FOR_REVIEW",
+  "run_id": "c3f67f37-6d30-48dc-9b00-8457d5b796fc",
+  "schema_version": "round2.v1"
+}

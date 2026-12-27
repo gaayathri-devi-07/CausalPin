@@ -8,20 +8,69 @@ import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.j
 import { useTheme } from "@/components/theme-provider";
 
 type VisualKind = "lattice" | "prism" | "integrity" | "ambient";
-type TopologyNode = { id: string; label: string; position: THREE.Vector3; fault?: boolean };
-type TopologyEdge = { from: string; to: string; fault?: boolean; speed: number };
+type TopologyNode = {
+  id: string;
+  label: string;
+  position: THREE.Vector3;
+  fault?: boolean;
+};
+type TopologyEdge = {
+  from: string;
+  to: string;
+  fault?: boolean;
+  speed: number;
+};
 
 const topologyNodes: TopologyNode[] = [
-  { id: "client", label: "CLIENT TRAFFIC", position: new THREE.Vector3(-4.2, 1.65, 1.25) },
-  { id: "gateway", label: "API GATEWAY", position: new THREE.Vector3(-2.1, 1.65, 1.25) },
-  { id: "auth", label: "AUTH SERVICE", position: new THREE.Vector3(0, 1.65, 1.25) },
-  { id: "orders", label: "ORDER SERVICE", position: new THREE.Vector3(2.1, 1.65, 1.25) },
-  { id: "checkout", label: "CHECKOUT API", position: new THREE.Vector3(4.2, 1.65, 1.25) },
-  { id: "primary", label: "PRIMARY DATABASE", position: new THREE.Vector3(-2.1, 0, 0), fault: true },
+  {
+    id: "client",
+    label: "CLIENT TRAFFIC",
+    position: new THREE.Vector3(-4.2, 1.65, 1.25),
+  },
+  {
+    id: "gateway",
+    label: "API GATEWAY",
+    position: new THREE.Vector3(-2.1, 1.65, 1.25),
+  },
+  {
+    id: "auth",
+    label: "AUTH SERVICE",
+    position: new THREE.Vector3(0, 1.65, 1.25),
+  },
+  {
+    id: "orders",
+    label: "ORDER SERVICE",
+    position: new THREE.Vector3(2.1, 1.65, 1.25),
+  },
+  {
+    id: "checkout",
+    label: "CHECKOUT API",
+    position: new THREE.Vector3(4.2, 1.65, 1.25),
+  },
+  {
+    id: "primary",
+    label: "PRIMARY DATABASE",
+    position: new THREE.Vector3(-2.1, 0, 0),
+    fault: true,
+  },
   { id: "redis", label: "REDIS CACHE", position: new THREE.Vector3(0, 0, 0) },
-  { id: "queue", label: "MESSAGE QUEUE", position: new THREE.Vector3(2.1, 0, 0) },
-  { id: "inventory", label: "INVENTORY DB", position: new THREE.Vector3(4.2, 0, 0), fault: true },
-  { id: "symptom", label: "FRONTEND SYMPTOM ALERT", position: new THREE.Vector3(2.1, -1.65, -1.25), fault: true },
+  {
+    id: "queue",
+    label: "MESSAGE QUEUE",
+    position: new THREE.Vector3(2.1, 0, 0),
+  },
+  {
+    id: "inventory",
+    label: "INVENTORY DB",
+    position: new THREE.Vector3(4.2, 0, 0),
+    fault: true,
+  },
+  {
+    id: "symptom",
+    label: "FRONTEND SYMPTOM ALERT",
+    position: new THREE.Vector3(2.1, -1.65, -1.25),
+    fault: true,
+  },
 ];
 
 const topologyEdges: TopologyEdge[] = [
@@ -39,7 +88,13 @@ const topologyEdges: TopologyEdge[] = [
 
 const nodeById = new Map(topologyNodes.map((node) => [node.id, node]));
 
-export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; unsettled?: boolean }) {
+export function ThreeVisual({
+  kind,
+  unsettled = false,
+}: {
+  kind: VisualKind;
+  unsettled?: boolean;
+}) {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef(new Map<string, HTMLDivElement>());
   const [fallback, setFallback] = useState(false);
@@ -51,7 +106,11 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
     const nodeLabelRefs = labelsRef.current;
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+      renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true,
+        powerPreference: "low-power",
+      });
     } catch {
       window.requestAnimationFrame(() => {
         if (host.isConnected) setFallback(true);
@@ -80,24 +139,40 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
     renderer.setClearColor(0x000000, 0);
     host.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(isDark ? 0xd7d0f0 : 0xffffff, isDark ? 1.5 : 1.8));
-    const keyLight = new THREE.DirectionalLight(isDark ? 0xd4caff : 0xffffff, isDark ? 2.4 : 2.8);
+    scene.add(
+      new THREE.AmbientLight(isDark ? 0xd7d0f0 : 0xffffff, isDark ? 1.5 : 1.8),
+    );
+    const keyLight = new THREE.DirectionalLight(
+      isDark ? 0xd4caff : 0xffffff,
+      isDark ? 2.4 : 2.8,
+    );
     keyLight.position.set(-4, 8, 7);
     scene.add(keyLight);
-    const rimLight = new THREE.PointLight(isDark ? 0xa99aeb : 0xb7a6d9, isDark ? 28 : 18, 18);
+    const rimLight = new THREE.PointLight(
+      isDark ? 0xa99aeb : 0xb7a6d9,
+      isDark ? 28 : 18,
+      18,
+    );
     rimLight.position.set(4, 3, -3);
     scene.add(rimLight);
 
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(16, 11),
-      new THREE.MeshBasicMaterial({ color: colors.floor, transparent: true, opacity: isDark ? 0.19 : 0.34, side: THREE.DoubleSide }),
+      new THREE.MeshBasicMaterial({
+        color: colors.floor,
+        transparent: true,
+        opacity: isDark ? 0.19 : 0.34,
+        side: THREE.DoubleSide,
+      }),
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.set(0, -0.75, -0.1);
     scene.add(floor);
     const grid = new THREE.GridHelper(16, 32, colors.grid, colors.grid);
     grid.position.set(0, -0.73, -0.1);
-    const gridMaterials = Array.isArray(grid.material) ? grid.material : [grid.material];
+    const gridMaterials = Array.isArray(grid.material)
+      ? grid.material
+      : [grid.material];
     gridMaterials.forEach((material) => {
       material.transparent = true;
       material.opacity = isDark ? 0.34 : 0.56;
@@ -128,12 +203,21 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
         clearcoat: 0.8,
       });
       nodeMaterials.push(glassMaterial);
-      const cube = new THREE.Mesh(new RoundedBoxGeometry(0.88, 0.62, 0.58, 4, 0.09), glassMaterial);
+      const cube = new THREE.Mesh(
+        new RoundedBoxGeometry(0.88, 0.62, 0.58, 4, 0.09),
+        glassMaterial,
+      );
       nodeGroup.add(cube);
 
       const frame = new THREE.LineSegments(
-        new THREE.EdgesGeometry(new RoundedBoxGeometry(0.9, 0.64, 0.6, 4, 0.09)),
-        new THREE.LineBasicMaterial({ color: node.fault ? colors.fault : colors.edge, transparent: true, opacity: node.fault ? 0.82 : 0.46 }),
+        new THREE.EdgesGeometry(
+          new RoundedBoxGeometry(0.9, 0.64, 0.6, 4, 0.09),
+        ),
+        new THREE.LineBasicMaterial({
+          color: node.fault ? colors.fault : colors.edge,
+          transparent: true,
+          opacity: node.fault ? 0.82 : 0.46,
+        }),
       );
       nodeGroup.add(frame);
 
@@ -146,10 +230,18 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
       });
       const serverStack = new THREE.Group();
       for (let layer = 0; layer < 3; layer += 1) {
-        const cylinder = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 12), hardwareMaterial);
+        const cylinder = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.12, 0.12, 0.1, 12),
+          hardwareMaterial,
+        );
         cylinder.position.set(-0.2 + layer * 0.19, -0.02 + layer * 0.08, 0.15);
         serverStack.add(cylinder);
-        const indicator = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), new THREE.MeshBasicMaterial({ color: layer === 1 && node.fault ? colors.fault : colors.lavender }));
+        const indicator = new THREE.Mesh(
+          new THREE.SphereGeometry(0.018, 8, 8),
+          new THREE.MeshBasicMaterial({
+            color: layer === 1 && node.fault ? colors.fault : colors.lavender,
+          }),
+        );
         indicator.position.set(-0.2 + layer * 0.19, 0.02 + layer * 0.08, 0.25);
         serverStack.add(indicator);
       }
@@ -157,7 +249,12 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
     }
 
     const edgeLines: THREE.Line[] = [];
-    const pulses: Array<{ mesh: THREE.Mesh; curve: THREE.QuadraticBezierCurve3; speed: number; offset: number }> = [];
+    const pulses: Array<{
+      mesh: THREE.Mesh;
+      curve: THREE.QuadraticBezierCurve3;
+      speed: number;
+      offset: number;
+    }> = [];
     for (const [index, edge] of topologyEdges.entries()) {
       const from = nodeById.get(edge.from);
       const to = nodeById.get(edge.to);
@@ -172,7 +269,10 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
         transparent: true,
         opacity: edge.fault ? 0.52 : 0.29,
       });
-      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(32)), lineMaterial);
+      const line = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(curve.getPoints(32)),
+        lineMaterial,
+      );
       root.add(line);
       edgeLines.push(line);
 
@@ -181,19 +281,34 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
         transparent: true,
         opacity: edge.fault ? 0.94 : 0.78,
       });
-      const pulse = new THREE.Mesh(new THREE.SphereGeometry(edge.fault ? 0.055 : 0.04, 12, 12), pulseMaterial);
+      const pulse = new THREE.Mesh(
+        new THREE.SphereGeometry(edge.fault ? 0.055 : 0.04, 12, 12),
+        pulseMaterial,
+      );
       root.add(pulse);
-      pulses.push({ mesh: pulse, curve, speed: edge.speed, offset: (index * 0.19) % 1 });
+      pulses.push({
+        mesh: pulse,
+        curve,
+        speed: edge.speed,
+        offset: (index * 0.19) % 1,
+      });
     }
 
     const primary = nodeById.get("primary")!.position;
     const targeting = new THREE.Group();
     targeting.position.copy(primary).add(new THREE.Vector3(0, -0.4, 0));
     root.add(targeting);
-    const ringMaterial = new THREE.MeshBasicMaterial({ color: colors.lavender, transparent: true, opacity: 0.58 });
+    const ringMaterial = new THREE.MeshBasicMaterial({
+      color: colors.lavender,
+      transparent: true,
+      opacity: 0.58,
+    });
     const rings: THREE.Mesh[] = [];
     for (const [index, radius] of [0.54, 0.78, 1.02].entries()) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.012, 8, 96), ringMaterial);
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(radius, 0.012, 8, 96),
+        ringMaterial,
+      );
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = index * 0.006;
       targeting.add(ring);
@@ -202,7 +317,13 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
 
     const beam = new THREE.Mesh(
       new THREE.CylinderGeometry(0.025, 0.17, 1.1, 24, 1, true),
-      new THREE.MeshBasicMaterial({ color: colors.lavender, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }),
+      new THREE.MeshBasicMaterial({
+        color: colors.lavender,
+        transparent: true,
+        opacity: 0.14,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
     );
     beam.position.copy(primary).add(new THREE.Vector3(0, 0.72, 0));
     root.add(beam);
@@ -210,14 +331,27 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
     const pin = new THREE.Group();
     pin.position.copy(primary).add(new THREE.Vector3(0, 1.56, 0));
     root.add(pin);
-    const pinMaterial = new THREE.MeshStandardMaterial({ color: isDark ? 0x484650 : 0xa7a19e, metalness: 0.9, roughness: 0.24 });
-    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.78, 16), pinMaterial);
+    const pinMaterial = new THREE.MeshStandardMaterial({
+      color: isDark ? 0x484650 : 0xa7a19e,
+      metalness: 0.9,
+      roughness: 0.24,
+    });
+    const shaft = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.045, 0.055, 0.78, 16),
+      pinMaterial,
+    );
     shaft.position.y = 0.38;
     pin.add(shaft);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.1, 20), pinMaterial);
+    const cap = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.12, 0.12, 0.1, 20),
+      pinMaterial,
+    );
     cap.position.y = 0.78;
     pin.add(cap);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.2, 20), pinMaterial);
+    const tip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.085, 0.2, 20),
+      pinMaterial,
+    );
     tip.rotation.x = Math.PI;
     tip.position.y = -0.1;
     pin.add(tip);
@@ -239,7 +373,9 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
     });
     resizeObserver.observe(host);
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     const clock = new THREE.Clock();
     let visible = false;
     let frame = 0;
@@ -264,14 +400,18 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
           mesh.position.copy(curve.getPoint(progress));
         });
         nodeMaterials.forEach((material, index) => {
-          material.opacity = (isDark ? 0.4 : 0.5) + Math.sin(time * 1.3 + index * 0.47) * 0.025;
+          material.opacity =
+            (isDark ? 0.4 : 0.5) + Math.sin(time * 1.3 + index * 0.47) * 0.025;
         });
       }
       camera.updateMatrixWorld();
       for (const node of topologyNodes) {
         const labelElement = nodeLabelRefs.get(node.id);
         if (!labelElement) continue;
-        const projected = node.position.clone().add(root.position).project(camera);
+        const projected = node.position
+          .clone()
+          .add(root.position)
+          .project(camera);
         labelElement.style.left = `${(projected.x * 0.5 + 0.5) * host.clientWidth}px`;
         labelElement.style.top = `${(-projected.y * 0.5 + 0.5) * host.clientHeight + 23}px`;
       }
@@ -296,9 +436,15 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
       intersectionObserver.disconnect();
       host.removeEventListener("pointermove", onPointerMove);
       scene.traverse((object) => {
-        if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.LineSegments) {
+        if (
+          object instanceof THREE.Mesh ||
+          object instanceof THREE.Line ||
+          object instanceof THREE.LineSegments
+        ) {
           object.geometry.dispose();
-          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          const materials = Array.isArray(object.material)
+            ? object.material
+            : [object.material];
           materials.forEach((material) => material.dispose());
         }
       });
@@ -309,23 +455,68 @@ export function ThreeVisual({ kind, unsettled = false }: { kind: VisualKind; uns
   }, [kind, theme, unsettled]);
 
   return (
-    <div ref={hostRef} className={`three-visual topology-${kind} ${theme === "light" ? "theme-light" : "theme-dark"}`} aria-label="Illustrative animated service topology">
-      {topologyNodes.map((node) => <div
-        key={node.id}
-        ref={(element) => { if (element) labelsRef.current.set(node.id, element); else labelsRef.current.delete(node.id); }}
-        className={`topology-node-label ${node.fault ? "fault-node-label" : ""}`}
-        aria-hidden="true"
-      >{node.label}</div>)}
-      {kind === "lattice" && <div className="topology-panels" aria-hidden="true">
-        <div className="topology-panel ledger-panel"><ShieldCheck size={13} /><span>TRUSTGUARD EVIDENCE LEDGER</span><i /><i /><i /></div>
-        <div className="topology-panel seal-panel"><BadgeCheck size={13} /><span>ED25519 PROOF SEAL</span></div>
-        <div className="topology-panel review-panel"><ClipboardCheck size={13} /><span>GUI-0069 QA REVIEW GATE</span><i /><i /></div>
-        <div className="topology-panel trace-panel"><GitFork size={13} /><span>CAUSAL DOMINO TRACE</span><b /><b /><b /></div>
-        <div className="root-cause-callout"><span>ROOT CAUSE: PRIMARY DB LOCKOUT</span><small>PINNED · ILLUSTRATIVE TOPOLOGY</small></div>
-      </div>}
-      {fallback && <svg className="three-fallback" viewBox="0 0 640 480" role="presentation">
-        <g fill="none" stroke="currentColor" strokeOpacity=".35"><path d="M75 110h150l85 115h150M225 110l-20 180h255M310 225l-50 125h200" /><path d="M70 95h42v32H70zm145 0h42v32h-42zm75 115h42v32h-42zm145-110h42v32h-42zM185 275h42v32h-42zm280 0h42v32h-42z" /></g>
-      </svg>}
+    <div
+      ref={hostRef}
+      className={`three-visual topology-${kind} ${theme === "light" ? "theme-light" : "theme-dark"}`}
+      aria-label="Illustrative animated service topology"
+    >
+      {topologyNodes.map((node) => (
+        <div
+          key={node.id}
+          ref={(element) => {
+            if (element) labelsRef.current.set(node.id, element);
+            else labelsRef.current.delete(node.id);
+          }}
+          className={`topology-node-label ${node.fault ? "fault-node-label" : ""}`}
+          aria-hidden="true"
+        >
+          {node.label}
+        </div>
+      ))}
+      {kind === "lattice" && (
+        <div className="topology-panels" aria-hidden="true">
+          <div className="topology-panel ledger-panel">
+            <ShieldCheck size={13} />
+            <span>TRUSTGUARD EVIDENCE LEDGER</span>
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="topology-panel seal-panel">
+            <BadgeCheck size={13} />
+            <span>ED25519 PROOF SEAL</span>
+          </div>
+          <div className="topology-panel review-panel">
+            <ClipboardCheck size={13} />
+            <span>GUI-0069 QA REVIEW GATE</span>
+            <i />
+            <i />
+          </div>
+          <div className="topology-panel trace-panel">
+            <GitFork size={13} />
+            <span>CAUSAL DOMINO TRACE</span>
+            <b />
+            <b />
+            <b />
+          </div>
+          <div className="root-cause-callout">
+            <span>ROOT CAUSE: PRIMARY DB LOCKOUT</span>
+            <small>PINNED · ILLUSTRATIVE TOPOLOGY</small>
+          </div>
+        </div>
+      )}
+      {fallback && (
+        <svg
+          className="three-fallback"
+          viewBox="0 0 640 480"
+          role="presentation"
+        >
+          <g fill="none" stroke="currentColor" strokeOpacity=".35">
+            <path d="M75 110h150l85 115h150M225 110l-20 180h255M310 225l-50 125h200" />
+            <path d="M70 95h42v32H70zm145 0h42v32h-42zm75 115h42v32h-42zm145-110h42v32h-42zM185 275h42v32h-42zm280 0h42v32h-42z" />
+          </g>
+        </svg>
+      )}
     </div>
   );
 }

@@ -12,6 +12,69 @@ export type InvestigationListItem = {
   created_at: string;
   confidence: number;
   signature_valid: boolean;
+  approval_status?: string;
+};
+
+export type ApprovalAction = {
+  action_id: string;
+  kind: string;
+  target_component: string;
+  reported_location: string | null;
+  location_verified: boolean;
+  proposed_change: string;
+  justification: string;
+  risks: string[];
+  affected_components: string[];
+  validation_plan: string[];
+  rollback_plan: string[];
+  claim_id: string;
+  evidence_ids: string[];
+  execution_status: "NOT_APPLIED";
+};
+
+export type ApprovalPackage = {
+  schema_version: "round2.v1";
+  run_id: string;
+  created_at: string;
+  incident: {
+    service: string;
+    summary: string;
+    status: string;
+    confidence: number;
+    report_sha256: string;
+  };
+  recommendation_status: "READY_FOR_REVIEW" | "NEEDS_MORE_EVIDENCE";
+  actions: ApprovalAction[];
+  missing_evidence: string[];
+  approval: {
+    status:
+      | "AWAITING_REVIEW"
+      | "BLOCKED_INSUFFICIENT_EVIDENCE"
+      | "APPROVED_NOT_APPLIED"
+      | "REJECTED"
+      | "MORE_INVESTIGATION_REQUESTED";
+    decision: null | {
+      choice: "approve" | "reject" | "request_more_investigation";
+      status: string;
+      actor_name: string;
+      actor_role: string;
+      comment: string;
+      decided_at: string;
+      package_sha256: string;
+    };
+  };
+  execution_boundary: string;
+  package_sha256: string;
+};
+
+export type EvidenceChallenge = {
+  schema_version: "round2.challenge.v1";
+  run_id: string;
+  excluded_evidence_ids: string[];
+  blocked_actions: Array<{ action_id: string; missing_evidence_ids: string[] }>;
+  remaining_action_ids: string[];
+  stored_package_changed: false;
+  interpretation: string;
 };
 
 export type UsageReport = {
@@ -160,10 +223,7 @@ async function fetchAPI(path: string, options: RequestInit = {}) {
   }
 }
 
-async function request<T>(
-  path: string,
-  options: RequestInit = {},
-): Promise<T> {
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const response = await fetchAPI(path, {
     ...options,
     headers: {
@@ -186,14 +246,19 @@ async function request<T>(
 }
 
 export const api = {
-  scenarios: () =>
-    request<{ items: Scenario[] }>("/api/v1/scenarios"),
-  runScenario: (scenarioId: string, mode: "replay" | "live" | "ollama" = "replay") =>
+  scenarios: () => request<{ items: Scenario[] }>("/api/v1/scenarios"),
+  runScenario: (
+    scenarioId: string,
+    mode: "replay" | "observed" | "live" | "ollama" = "replay",
+  ) =>
     request<RunResponse>(`/api/v1/scenarios/${scenarioId}/run`, {
       method: "POST",
       body: JSON.stringify({ mode }),
     }),
-  createInvestigation: (signal: Record<string, unknown>, mode: "replay" | "live" | "ollama" = "replay") =>
+  createInvestigation: (
+    signal: Record<string, unknown>,
+    mode: "replay" | "observed" | "live" | "ollama" = "replay",
+  ) =>
     request<RunResponse>("/api/v1/investigations", {
       method: "POST",
       body: JSON.stringify({ mode, signal }),
@@ -202,19 +267,48 @@ export const api = {
     request<{ items: InvestigationListItem[] }>("/api/v1/investigations"),
   investigation: (runId: string) =>
     request<InvestigationDetail>(`/api/v1/investigations/${runId}`),
-  evidence: (runId: string) =>
-    request<InvestigationEvidence>(
-      `/api/v1/investigations/${runId}/evidence`,
+  approvalPackage: (runId: string) =>
+    request<ApprovalPackage>(`/api/v1/investigations/${runId}/approval.json`),
+  decideApproval: (
+    runId: string,
+    choice: "approve" | "reject" | "request_more_investigation",
+    comment: string,
+  ) =>
+    request<ApprovalPackage>(
+      `/api/v1/investigations/${runId}/approval/decision`,
+      {
+        method: "POST",
+        body: JSON.stringify({ choice, comment }),
+      },
     ),
+  challengeApproval: (runId: string, evidenceId: string) =>
+    request<EvidenceChallenge>(
+      `/api/v1/investigations/${runId}/approval/challenge`,
+      {
+        method: "POST",
+        body: JSON.stringify({ excluded_evidence_ids: [evidenceId] }),
+      },
+    ),
+  approvalMarkdown: async (runId: string) => {
+    const response = await fetchAPI(
+      `/api/v1/investigations/${runId}/approval.md`,
+    );
+    if (!response.ok)
+      throw new Error(`Approval package request failed (${response.status})`);
+    return response.text();
+  },
+  evidence: (runId: string) =>
+    request<InvestigationEvidence>(`/api/v1/investigations/${runId}/evidence`),
   reportMarkdown: async (runId: string) => {
-    const response = await fetchAPI(`/api/v1/investigations/${runId}/report.md`);
+    const response = await fetchAPI(
+      `/api/v1/investigations/${runId}/report.md`,
+    );
     if (!response.ok) {
       throw new Error(`Report request failed (${response.status})`);
     }
     return response.text();
   },
-  usageReport: () =>
-    request<UsageReport>("/api/v1/usage-report"),
+  usageReport: () => request<UsageReport>("/api/v1/usage-report"),
   verifySignature: (runId: string, report?: Record<string, unknown>) =>
     request<SignatureVerification>(
       `/api/v1/investigations/${runId}/verify-signature`,

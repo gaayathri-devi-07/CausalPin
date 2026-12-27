@@ -1,0 +1,21 @@
+{
+  "actions": [],
+  "approval": {
+    "decision": null,
+    "status": "BLOCKED_INSUFFICIENT_EVIDENCE"
+  },
+  "created_at": "2026-12-27T07:57:00.902578+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.6,
+    "report_sha256": "",
+    "service": "search",
+    "status": "FALSE_ALARM",
+    "summary": "Metric briefly spiked but recovered inside baseline tolerance"
+  },
+  "missing_evidence": [],
+  "package_sha256": "b3ec4673d69c41f5f3dd585af1a8cbd7cfa59fb470e8de4dec1f9fd25c949de0",
+  "recommendation_status": "NEEDS_MORE_EVIDENCE",
+  "run_id": "e6af258d-906e-4b6c-801c-cb5c3b487f38",
+  "schema_version": "round2.v1"
+}

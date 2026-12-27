@@ -10,9 +10,13 @@ export function useSessionUser() {
     let active = true;
     fetch("/api/auth/session")
       .then((response) => response.json())
-      .then((data) => { if (active && data.authenticated) setUser(data.user as SessionUser); })
+      .then((data) => {
+        if (active && data.authenticated) setUser(data.user as SessionUser);
+      })
       .catch(() => undefined);
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, []);
   return user;
 }

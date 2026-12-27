@@ -25,6 +25,8 @@ jobs:
     env:
       CAUSALPIN_MASKING_KEY: test-masking-key-at-least-32-characters-long
       DATABASE_READONLY_URL: postgresql://causalpin_reader:test-reader-password-123456@localhost:5432/causalpin
+      SANDBOX_DATABASE_URL: postgresql://causalpin_app:test-database-password-123456@localhost:5432/causalpin
+      SANDBOX_OPERATOR_TOKEN: test-operator-token-at-least-32-characters-long
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,8 +44,10 @@ jobs:
         run: |
           docker cp backend/verification/sql/001_readonly_role.sql ${{ job.services.postgres.id }}:/tmp/001_readonly_role.sql
           docker cp backend/verification/sql/002_evidence_schema.sql ${{ job.services.postgres.id }}:/tmp/002_evidence_schema.sql
+          docker cp backend/verification/sql/003_demo_platform.sql ${{ job.services.postgres.id }}:/tmp/003_demo_platform.sql
           docker exec -e POSTGRES_READER_PASSWORD=${POSTGRES_READER_PASSWORD} ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U causalpin_app -d causalpin -f /tmp/001_readonly_role.sql
           docker exec ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U causalpin_app -d causalpin -f /tmp/002_evidence_schema.sql
+          docker exec ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U causalpin_app -d causalpin -f /tmp/003_demo_platform.sql
       - name: Test backend
         run: python -m pytest backend -q
 
@@ -61,4 +65,5 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npm run build

@@ -1,0 +1,12 @@
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:57:01.072180+00:00", "node": "normalize_signal"}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:57:01.074994+00:00", "node": "deterministic_triage"}
+{"event": "triage_result", "timestamp_utc": "2026-12-27T07:57:01.075297+00:00", "is_false_alarm": false, "domains": ["backend"], "failure_classes": [], "false_alarm_basis": null}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:57:01.081256+00:00", "node": "hypothesis_planner"}
+{"event": "specialist_plan", "timestamp_utc": "2026-12-27T07:57:01.081505+00:00", "specialist_ids": []}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:57:01.083969+00:00", "node": "multi_fault_check"}
+{"event": "secondary_fault_scan", "timestamp_utc": "2026-12-27T07:57:01.084330+00:00", "secondary_fault_detected": false}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:57:01.086038+00:00", "node": "local_dag_sanity_check"}
+{"event": "dag_validation", "timestamp_utc": "2026-12-27T07:57:01.086169+00:00", "accepted": true, "claim_count": 0}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:57:01.087648+00:00", "node": "submit_to_trustguard"}
+{"event": "submitted_to_trustguard", "timestamp_utc": "2026-12-27T07:57:01.107079+00:00", "is_false_alarm": false}
+{"event": "verdict_received", "timestamp_utc": "2026-12-27T07:57:01.107108+00:00", "status": "INCONCLUSIVE", "confidence": 0.1}

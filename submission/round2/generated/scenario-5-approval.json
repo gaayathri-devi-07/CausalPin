@@ -1,0 +1,78 @@
+{
+  "actions": [
+    {
+      "action_id": "a0fa9e7353be0faf93d4",
+      "affected_components": [
+        "authorized service access to fail",
+        "payments-api"
+      ],
+      "claim_id": "3eabb91b5e77255c8255a864c638dac5",
+      "evidence_ids": [
+        "4f85c145-a1c2-49b4-8eec-26e82e1e0ff5",
+        "c2e39545-a7b5-4f91-9a2b-883d8608e659"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "Expired IAM credentials caused authorized service access to fail",
+      "kind": "identity_or_network",
+      "location_verified": false,
+      "proposed_change": "Repair the verified identity, permission, credential, or connectivity fault using least privilege and the normal rotation process.",
+      "reported_location": null,
+      "risks": [
+        "Permission changes can broaden access or interrupt dependent services."
+      ],
+      "rollback_plan": [
+        "Restore the previous approved policy or credential version and revoke the superseded access path."
+      ],
+      "target_component": "Expired IAM credentials",
+      "validation_plan": [
+        "Verify the intended principal can perform only the required read or service action, then check dependent service health."
+      ]
+    },
+    {
+      "action_id": "6f2a19c40119b432f305",
+      "affected_components": [
+        "API availability degradation",
+        "payments-api"
+      ],
+      "claim_id": "4f7ab0e98954abdb67cb84beade9511a",
+      "evidence_ids": [
+        "df69acfc-fe5e-4ff2-9c0f-ecf98424d9b7",
+        "3e31a045-0de1-4621-8aaa-8c393a922cfd"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "HTTP throttling or server errors caused API availability degradation",
+      "kind": "api_or_dependency",
+      "location_verified": false,
+      "proposed_change": "Correct the verified API or dependency failure with a bounded retry, rate-limit, or contract change appropriate to the cited evidence.",
+      "reported_location": null,
+      "risks": [
+        "Retry or limit changes can amplify traffic and shift load to another dependency."
+      ],
+      "rollback_plan": [
+        "Restore the previous API release or configuration and confirm error rates return to baseline."
+      ],
+      "target_component": "HTTP throttling or server errors",
+      "validation_plan": [
+        "Replay representative requests in staging and compare error rate, latency, and dependency saturation."
+      ]
+    }
+  ],
+  "approval": {
+    "decision": null,
+    "status": "AWAITING_REVIEW"
+  },
+  "created_at": "2026-12-27T07:57:00.707152+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.85,
+    "report_sha256": "d6c158368ec3de3783fa837185b691e48559d167b8a00a8cb6ee1b5a6f0a8ccb",
+    "service": "payments-api",
+    "status": "DIAGNOSED",
+    "summary": "Expired IAM token and HTTP 429 rate limit"
+  },
+  "missing_evidence": [],
+  "package_sha256": "86c72cba40ed2c1feee807214c02cbd79756c452d47bde40189fe1519e9de442",
+  "recommendation_status": "READY_FOR_REVIEW",
+  "run_id": "43cc695f-01eb-491d-b4d7-ba7b33cae84a",
+  "schema_version": "round2.v1"
+}

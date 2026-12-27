@@ -1,0 +1,82 @@
+[
+  {
+    "scenario": "1",
+    "run_id": "0752f5f4-d5b9-4fb2-b21b-9f747b036235",
+    "status": "DIAGNOSED",
+    "recommendation_status": "READY_FOR_REVIEW",
+    "approval_status": "AWAITING_REVIEW",
+    "actions": 1,
+    "evidence_records": 4,
+    "external_model_calls": 0
+  },
+  {
+    "scenario": "2",
+    "run_id": "dc853619-3f6f-43fc-bf28-07c89250efe5",
+    "status": "DIAGNOSED",
+    "recommendation_status": "READY_FOR_REVIEW",
+    "approval_status": "AWAITING_REVIEW",
+    "actions": 3,
+    "evidence_records": 6,
+    "external_model_calls": 0
+  },
+  {
+    "scenario": "3",
+    "run_id": "c3f67f37-6d30-48dc-9b00-8457d5b796fc",
+    "status": "DIAGNOSED",
+    "recommendation_status": "READY_FOR_REVIEW",
+    "approval_status": "AWAITING_REVIEW",
+    "actions": 3,
+    "evidence_records": 8,
+    "external_model_calls": 0
+  },
+  {
+    "scenario": "4",
+    "run_id": "16d041b0-1899-4f33-9964-054d044b174b",
+    "status": "DIAGNOSED",
+    "recommendation_status": "READY_FOR_REVIEW",
+    "approval_status": "AWAITING_REVIEW",
+    "actions": 1,
+    "evidence_records": 2,
+    "external_model_calls": 0
+  },
+  {
+    "scenario": "5",
+    "run_id": "43cc695f-01eb-491d-b4d7-ba7b33cae84a",
+    "status": "DIAGNOSED",
+    "recommendation_status": "READY_FOR_REVIEW",
+    "approval_status": "AWAITING_REVIEW",
+    "actions": 2,
+    "evidence_records": 4,
+    "external_model_calls": 0
+  },
+  {
+    "scenario": "6",
+    "run_id": "e6af258d-906e-4b6c-801c-cb5c3b487f38",
+    "status": "FALSE_ALARM",
+    "recommendation_status": "NEEDS_MORE_EVIDENCE",
+    "approval_status": "BLOCKED_INSUFFICIENT_EVIDENCE",
+    "actions": 0,
+    "evidence_records": 0,
+    "external_model_calls": 0
+  },
+  {
+    "scenario": "7",
+    "run_id": "d22c816a-b872-491c-9dca-f8d8636e9b50",
+    "status": "INCONCLUSIVE",
+    "recommendation_status": "NEEDS_MORE_EVIDENCE",
+    "approval_status": "BLOCKED_INSUFFICIENT_EVIDENCE",
+    "actions": 0,
+    "evidence_records": 0,
+    "external_model_calls": 0
+  },
+  {
+    "scenario": "8",
+    "run_id": "f248e86c-ad9f-468d-8cbf-39a2a669a733",
+    "status": "INCONCLUSIVE",
+    "recommendation_status": "NEEDS_MORE_EVIDENCE",
+    "approval_status": "BLOCKED_INSUFFICIENT_EVIDENCE",
+    "actions": 0,
+    "evidence_records": 6,
+    "external_model_calls": 0
+  }
+]

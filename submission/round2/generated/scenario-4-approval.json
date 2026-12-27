@@ -1,0 +1,50 @@
+{
+  "actions": [
+    {
+      "action_id": "52c9e51c2e3d689631c1",
+      "affected_components": [
+        "cold-chain",
+        "service degradation"
+      ],
+      "claim_id": "de968bb8ee02bb06f684509a5ff20117",
+      "evidence_ids": [
+        "9877e826-343c-4833-b4a8-3f8c37d63309",
+        "89616ad0-10ff-4475-9963-48d07f942730"
+      ],
+      "execution_status": "NOT_APPLIED",
+      "justification": "Power loss preceded the observed infrastructure degradation",
+      "kind": "infrastructure_configuration",
+      "location_verified": false,
+      "proposed_change": "Prepare a scoped correction to the verified infrastructure setting or dependency capacity issue.",
+      "reported_location": null,
+      "risks": [
+        "Capacity or configuration changes may cause restarts, cost changes, or a wider outage."
+      ],
+      "rollback_plan": [
+        "Restore the last known healthy configuration and verify service recovery through the standard change process."
+      ],
+      "target_component": "Power loss preceded the observed infrastructure degradation",
+      "validation_plan": [
+        "Test the proposed configuration under representative load and monitor saturation, error rate, and failover behaviour."
+      ]
+    }
+  ],
+  "approval": {
+    "decision": null,
+    "status": "AWAITING_REVIEW"
+  },
+  "created_at": "2026-12-27T07:57:00.107631+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.85,
+    "report_sha256": "4288be94337535fd25c05d1b6811c9fe2738cfba07b369df1bebaa57a7b1db9a",
+    "service": "cold-chain",
+    "status": "DIAGNOSED",
+    "summary": "MED-204 vaccine excursion: reefer, power, door, delay, and sensor drift competing"
+  },
+  "missing_evidence": [],
+  "package_sha256": "01564b334439353531e9311fcfa2af3f443d386ab4a8ebe13a14ee80e155cb2b",
+  "recommendation_status": "READY_FOR_REVIEW",
+  "run_id": "16d041b0-1899-4f33-9964-054d044b174b",
+  "schema_version": "round2.v1"
+}

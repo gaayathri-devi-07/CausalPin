@@ -54,11 +54,11 @@ class TrustGuardGatewayAdapter:
         from backend.verification.app.signatures.ed25519_signer import Ed25519Signer
         from backend.verification.app.verifier.engine import ProofVerificationEngine
 
-        if evidence_mode not in {"replay", "live", "ollama"}:
-            raise ValueError("evidence_mode must be replay, live, or ollama")
+        if evidence_mode not in {"replay", "live", "ollama", "observed"}:
+            raise ValueError("evidence_mode must be replay, observed, live, or ollama")
         self.evidence_mode = evidence_mode
         self._fixture_gateway = member2_gateway or (
-            LiveReadOnlyEvidenceGateway() if evidence_mode in {"live", "ollama"} else MockGatewayClient()
+            LiveReadOnlyEvidenceGateway() if evidence_mode in {"live", "ollama", "observed"} else MockGatewayClient()
         )
         self.incident_id = incident_id or str(uuid.uuid4())
         self.storage_path = Path(storage_path) if storage_path else Path(tempfile.mkdtemp(prefix="causalpin-run-"))
@@ -383,6 +383,9 @@ class LiveReadOnlyEvidenceGateway:
 
         start = self._parse_bound(params.get("window_start"))
         end = self._parse_bound(params.get("window_end"))
+        correlation = params.get("correlation_id")
+        if correlation is not None and not re.fullmatch(r"[A-Za-z0-9_-]{1,80}", str(correlation)):
+            raise ValueError("correlation_id must contain only letters, digits, underscores, or hyphens.")
         query = """
             SELECT evidence_id, source_type, source_reference, event_time, content
             FROM incident_evidence
@@ -391,12 +394,14 @@ class LiveReadOnlyEvidenceGateway:
               AND (%s IS NULL OR event_time >= %s)
               AND (%s IS NULL OR event_time <= %s)
             ORDER BY event_time ASC
-            LIMIT 100
+            LIMIT 1000
         """
         rows = execute_readonly_query(
             query,
             (params.get("service", ""), source_type, start, start, end, end),
         )
+        if correlation:
+            rows = [row for row in rows if f":{correlation}:" in str(row["source_reference"])]
         if not rows:
             return EvidenceResponse(
                 evidence_id=f"missing-{tool_name}",

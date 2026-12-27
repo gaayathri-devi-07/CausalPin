@@ -79,11 +79,32 @@ services:
       start_period: 30s
     networks: [private]
 
+  demo_platform:
+    profiles: [demo]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["uvicorn", "backend.sandbox.app:app", "--host", "0.0.0.0", "--port", "8010"]
+    restart: unless-stopped
+    environment:
+      SANDBOX_DATABASE_URL: postgresql://causalpin_app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/causalpin
+      SANDBOX_OPERATOR_TOKEN: ${SANDBOX_OPERATOR_TOKEN:-}
+      BACKEND_INTERNAL_URL: http://backend:8000
+      BACKEND_API_TOKEN: ${BACKEND_API_TOKEN:?Set BACKEND_API_TOKEN in .env}
+    ports:
+      - "127.0.0.1:8010:8010"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    networks: [private]
+
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
     environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+      DOMAIN: ${DOMAIN:-localhost}
     ports:
       - "80:80"
       - "443:443"

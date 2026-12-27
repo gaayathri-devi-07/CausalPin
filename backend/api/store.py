@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -13,6 +15,7 @@ class RunStore:
     def __init__(self, root: str | Path | None = None) -> None:
         self.root = Path(root) if root else data_dir()
         self.root.mkdir(parents=True, exist_ok=True)
+        self._decision_lock = threading.Lock()
 
     def run_directory(self, run_id: str) -> Path:
         safe_run_id = self._normalize_run_id(run_id)
@@ -72,8 +75,18 @@ class RunStore:
         for path in self.root.iterdir():
             if not path.is_dir():
                 continue
-            detail = self.get(path.name)
+            try:
+                detail = self.get(path.name)
+            except (OSError, json.JSONDecodeError):
+                continue
             if detail is not None:
+                approval_status = detail.get("approval_package", {}).get("approval", {}).get("status", "NOT_AVAILABLE")
+                decision_path = path / "approval_decision.json"
+                if decision_path.is_file():
+                    try:
+                        approval_status = json.loads(decision_path.read_text(encoding="utf-8"))["status"]
+                    except (OSError, json.JSONDecodeError, KeyError):
+                        approval_status = "DECISION_RECORD_UNAVAILABLE"
                 items.append({
                     "run_id": detail["run_id"],
                     "status": detail["status"],
@@ -82,6 +95,57 @@ class RunStore:
                     "created_at": detail["created_at"],
                     "confidence": detail.get("confidence", 0.0),
                     "signature_valid": detail.get("signature_valid", False),
+                    "approval_status": approval_status,
                 })
         return sorted(items, key=lambda item: item["created_at"], reverse=True)
+
+    def get_approval(self, run_id: str) -> dict[str, Any] | None:
+        detail = self.get(run_id)
+        if detail is None:
+            return None
+        from .approval import build_approval_package
+
+        package = detail.get("approval_package") or build_approval_package(detail)
+        decision_path = self.root / self._normalize_run_id(run_id) / "approval_decision.json"
+        if decision_path.is_file():
+            decision = json.loads(decision_path.read_text(encoding="utf-8"))
+            package = {**package, "approval": {"status": decision["status"], "decision": decision}}
+        return package
+
+    def decide_approval(
+        self, run_id: str, choice: str, actor_id: str, actor_name: str, actor_role: str, comment: str
+    ) -> dict[str, Any]:
+        if choice not in {"approve", "reject", "request_more_investigation"}:
+            raise ValueError("Invalid approval decision.")
+        if actor_role not in {"commander", "qa_reviewer"} or not actor_id or not actor_name:
+            raise PermissionError("An authorized reviewer is required.")
+        with self._decision_lock:
+            package = self.get_approval(run_id)
+            if package is None:
+                raise FileNotFoundError("Investigation not found.")
+            if package["approval"]["status"] != "AWAITING_REVIEW":
+                raise RuntimeError("This package is not awaiting a decision.")
+            decision = {
+                "choice": choice,
+                "status": {
+                    "approve": "APPROVED_NOT_APPLIED",
+                    "reject": "REJECTED",
+                    "request_more_investigation": "MORE_INVESTIGATION_REQUESTED",
+                }[choice],
+                "actor_id": actor_id,
+                "actor_name": actor_name,
+                "actor_role": actor_role,
+                "comment": comment.strip(),
+                "decided_at": datetime.now(timezone.utc).isoformat(),
+                "package_sha256": package["package_sha256"],
+            }
+            path = self.root / self._normalize_run_id(run_id) / "approval_decision.json"
+            try:
+                with path.open("x", encoding="utf-8") as stream:
+                    json.dump(decision, stream, ensure_ascii=False, sort_keys=True, indent=2)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+            except FileExistsError as error:
+                raise RuntimeError("This package already has a decision.") from error
+            return self.get_approval(run_id)
 

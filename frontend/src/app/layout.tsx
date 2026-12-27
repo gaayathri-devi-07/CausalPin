@@ -22,7 +22,8 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "CausalPin | Evidence-led incident intelligence",
-  description: "Evidence-verified AI incident investigations with deterministic proof.",
+  description:
+    "Evidence-verified AI incident investigations with deterministic proof.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

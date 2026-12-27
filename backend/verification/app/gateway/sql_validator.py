@@ -97,7 +97,7 @@ def validate_sql(query: str) -> SQLValidationResult:
     for function in statement.find_all(exp.Func):
 
         # SQL type casting is allowed.
-        if isinstance(function, exp.Cast):
+        if isinstance(function, (exp.Cast, exp.And, exp.Or, exp.Not)):
             continue
 
         function_name = function.sql_name().upper()

@@ -3,14 +3,16 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import secrets
 import uuid
+from datetime import datetime
 from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, PlainTextResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from backend.investigation.coordinator import run_investigation
 from backend.investigation.gateway_client import BundleEvidenceGateway, TrustGuardGatewayAdapter
@@ -20,6 +22,7 @@ from backend.paths import key_dir
 
 from .store import RunStore
 from .diagnosis import build_diagnosis, render_markdown
+from .approval import build_approval_package, challenge_approval_package, render_approval_markdown
 
 
 _is_production = os.getenv("APP_ENV", "development").lower() == "production"
@@ -71,12 +74,21 @@ SCENARIO_METADATA = [
 
 
 class ScenarioRunRequest(BaseModel):
-    mode: Literal["replay", "live", "ollama"] = "replay"
+    mode: Literal["replay", "observed", "live", "ollama"] = "replay"
 
 
 class InvestigationRequest(BaseModel):
-    mode: Literal["replay", "live", "ollama"] = "replay"
+    mode: Literal["replay", "observed", "live", "ollama"] = "replay"
     signal: dict[str, Any]
+
+
+class ApprovalDecisionRequest(BaseModel):
+    choice: Literal["approve", "reject", "request_more_investigation"]
+    comment: str = Field(default="", max_length=2000)
+
+
+class EvidenceChallengeRequest(BaseModel):
+    excluded_evidence_ids: list[str] = Field(min_length=1, max_length=10)
 
 
 def _node_id(label: str) -> str:
@@ -143,7 +155,7 @@ def _build_detail(
         claim for claim in result.get("claims", [])
         if (claim["from_node"], claim["to_node"]) in verified
     ]
-    return {
+    detail = {
         "run_id": run_id,
         "status": result["verdict"],
         "service": raw_signal.get("service", "unknown"),
@@ -173,6 +185,8 @@ def _build_detail(
         "rejected_edges": result.get("rejected_edges", []),
         "unrecorded_changes": result.get("unrecorded_changes", []),
     }
+    detail["approval_package"] = build_approval_package(detail)
+    return detail
 
 
 def _run(raw_signal: dict[str, Any], mode: str, *, practice_fixture: bool = False) -> dict[str, Any]:
@@ -185,20 +199,31 @@ def _run(raw_signal: dict[str, Any], mode: str, *, practice_fixture: bool = Fals
         ),
         storage_path=store.run_directory(run_id),
         incident_id=run_id,
-        evidence_mode="replay" if mode == "replay" else "live",
+        evidence_mode="replay" if mode == "replay" else mode,
     )
     result = run_investigation(safe_signal, gateway=gateway, mode=mode)
     detail = _build_detail(run_id, safe_signal, result, gateway)
     return store.save(run_id, detail)
 
 
-def _sanitize_signal(value: Any) -> Any:
+def _sanitize_signal(value: Any, field: str = "") -> Any:
     if isinstance(value, str):
+        if field in {"timestamp", "timestamp_utc", "window_start", "window_end", "event_time"}:
+            try:
+                parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if parsed.tzinfo is not None and parsed.utcoffset() is not None:
+                    return parsed.isoformat()
+            except ValueError:
+                pass
+        if field in {"correlation_id", "evidence_id"} and re.fullmatch(r"[A-Za-z0-9_-]{1,80}", value):
+            return value
+        if field == "tool" and re.fullmatch(r"[a-z0-9_]{1,80}", value):
+            return value
         return sanitize_untrusted_text(value).sanitized_text
     if isinstance(value, list):
-        return [_sanitize_signal(item) for item in value]
+        return [_sanitize_signal(item, field) for item in value]
     if isinstance(value, dict):
-        return {key: _sanitize_signal(item) for key, item in value.items()}
+        return {key: _sanitize_signal(item, key) for key, item in value.items()}
     return value
 
 
@@ -283,6 +308,53 @@ def export_report_markdown(run_id: str) -> PlainTextResponse:
     lines.extend(["", "## Regulatory notices"])
     lines.extend(f"- {notice}" for notice in detail.get("regulatory_notices", []))
     return PlainTextResponse("\n".join(lines) + "\n", media_type="text/markdown")
+
+
+@app.get("/api/v1/investigations/{run_id}/approval.json")
+def get_approval_package(run_id: str) -> dict[str, Any]:
+    package = store.get_approval(run_id)
+    if package is None:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+    return package
+
+
+@app.get("/api/v1/investigations/{run_id}/approval.md")
+def get_approval_markdown(run_id: str) -> PlainTextResponse:
+    package = store.get_approval(run_id)
+    if package is None:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+    return PlainTextResponse(render_approval_markdown(package), media_type="text/markdown")
+
+
+@app.post("/api/v1/investigations/{run_id}/approval/challenge")
+def challenge_approval(run_id: str, challenge: EvidenceChallengeRequest) -> dict[str, Any]:
+    package = store.get_approval(run_id)
+    if package is None:
+        raise HTTPException(status_code=404, detail="Investigation not found")
+    try:
+        return challenge_approval_package(package, challenge.excluded_evidence_ids)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/v1/investigations/{run_id}/approval/decision")
+def decide_approval(run_id: str, decision: ApprovalDecisionRequest, request: Request) -> dict[str, Any]:
+    try:
+        package = store.decide_approval(
+            run_id,
+            decision.choice,
+            request.headers.get("x-causalpin-actor-id", ""),
+            request.headers.get("x-causalpin-actor-name", ""),
+            request.headers.get("x-causalpin-actor-role", ""),
+            decision.comment,
+        )
+    except FileNotFoundError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+    except RuntimeError as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
+    return package
 
 
 @app.get("/api/v1/investigations/{run_id}/evidence")

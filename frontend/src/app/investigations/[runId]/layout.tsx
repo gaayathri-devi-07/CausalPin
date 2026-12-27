@@ -7,10 +7,21 @@ export default function InvestigationLayout({
   children,
   params,
 }: LayoutProps<"/investigations/[runId]">) {
-  return <Suspense fallback={<div className="loading-state">Opening investigation…</div>}><AuthenticatedInvestigation params={params}>{children}</AuthenticatedInvestigation></Suspense>;
+  return (
+    <Suspense
+      fallback={<div className="loading-state">Opening investigation…</div>}
+    >
+      <AuthenticatedInvestigation params={params}>
+        {children}
+      </AuthenticatedInvestigation>
+    </Suspense>
+  );
 }
 
-async function AuthenticatedInvestigation({ children, params }: {
+async function AuthenticatedInvestigation({
+  children,
+  params,
+}: {
   children: React.ReactNode;
   params: Promise<{ runId: string }>;
 }) {

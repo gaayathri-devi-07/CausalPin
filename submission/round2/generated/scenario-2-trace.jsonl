@@ -1,0 +1,22 @@
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:56:57.581895+00:00", "node": "normalize_signal"}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:56:57.584999+00:00", "node": "deterministic_triage"}
+{"event": "triage_result", "timestamp_utc": "2026-12-27T07:56:57.590316+00:00", "is_false_alarm": false, "domains": ["database"], "failure_classes": ["semantic_drift"], "false_alarm_basis": null}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:56:57.593082+00:00", "node": "hypothesis_planner"}
+{"event": "specialist_plan", "timestamp_utc": "2026-12-27T07:56:57.593378+00:00", "specialist_ids": ["sql_query", "semantic_drift", "data_quality"]}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:56:57.595444+00:00", "node": "specialist_fanout"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-27T07:56:57.595540+00:00", "specialist_id": "sql_query"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-27T07:56:57.595699+00:00", "specialist_id": "semantic_drift"}
+{"event": "specialist_started", "timestamp_utc": "2026-12-27T07:56:57.601119+00:00", "specialist_id": "data_quality"}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-27T07:56:58.063910+00:00", "specialist_id": "sql_query", "status": "findings", "evidence_ids": ["6b73b1a2-2fdf-49c2-9aaa-c7f5996317da", "f8853644-0e1f-43c7-bed2-12879f4a4761"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-27T07:56:58.063933+00:00", "specialist_id": "sql_query", "approved_tools": ["sql_semantics"], "evidence_ids": ["6b73b1a2-2fdf-49c2-9aaa-c7f5996317da", "f8853644-0e1f-43c7-bed2-12879f4a4761"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-27T07:56:58.190488+00:00", "specialist_id": "semantic_drift", "status": "findings", "evidence_ids": ["9a22f43c-6de1-413b-bddc-730adc8543b1", "ee7ad12b-6fb6-4d9e-8e53-322bbf99ddf6"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-27T07:56:58.190513+00:00", "specialist_id": "semantic_drift", "approved_tools": ["sql_semantics"], "evidence_ids": ["9a22f43c-6de1-413b-bddc-730adc8543b1", "ee7ad12b-6fb6-4d9e-8e53-322bbf99ddf6"], "missing_evidence": []}
+{"event": "specialist_completed", "timestamp_utc": "2026-12-27T07:56:58.307879+00:00", "specialist_id": "data_quality", "status": "findings", "evidence_ids": ["1f499488-5be8-4870-9374-3d69fa90999e", "4ee6951d-799b-4d73-9920-59703ce9443d"]}
+{"event": "evidence_retrieved", "timestamp_utc": "2026-12-27T07:56:58.307904+00:00", "specialist_id": "data_quality", "approved_tools": ["inventory_pipeline"], "evidence_ids": ["1f499488-5be8-4870-9374-3d69fa90999e", "4ee6951d-799b-4d73-9920-59703ce9443d"], "missing_evidence": []}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:56:58.309601+00:00", "node": "multi_fault_check"}
+{"event": "secondary_fault_scan", "timestamp_utc": "2026-12-27T07:56:58.311284+00:00", "secondary_fault_detected": false}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:56:58.312520+00:00", "node": "local_dag_sanity_check"}
+{"event": "dag_validation", "timestamp_utc": "2026-12-27T07:56:58.312700+00:00", "accepted": true, "claim_count": 3}
+{"event": "node_started", "timestamp_utc": "2026-12-27T07:56:58.314107+00:00", "node": "submit_to_trustguard"}
+{"event": "submitted_to_trustguard", "timestamp_utc": "2026-12-27T07:56:58.373224+00:00", "is_false_alarm": false}
+{"event": "verdict_received", "timestamp_utc": "2026-12-27T07:56:58.373259+00:00", "status": "DIAGNOSED", "confidence": 0.85}

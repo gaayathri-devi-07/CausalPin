@@ -161,6 +161,11 @@ def run_deterministic_triage(signal: NormalizedSignal) -> TriageResult:
         flagged[Domain.DATABASE] += 1
         flagged[Domain.INFRASTRUCTURE] += 2
 
+    if any(term in f"{signal.metric} {text}" for term in ("freshness", "pipeline", "rollup", "aggregation", "ingestion")):
+        flagged[Domain.INFRASTRUCTURE] += 2
+        flagged[Domain.DATABASE] += 1
+        failures.append(FailureClass.DATA_PIPELINE_FAILURE)
+
     ranked = [domain for domain, _ in sorted(flagged.items(), key=lambda item: (-item[1], item[0].value)) if flagged[domain] > 0][:3]
     if not ranked:
         ranked = [Domain.BACKEND]

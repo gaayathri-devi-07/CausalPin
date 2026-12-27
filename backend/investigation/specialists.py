@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Iterable, Sequence
@@ -222,6 +223,8 @@ class SpecialistAgent:
                 )
             elif llm.mode == "replay":
                 response = self._replay_response(signal, evidence)
+            elif llm.mode == "observed":
+                response = self._observed_response(evidence)
             else:
                 prompt = self._prompt(signal, evidence)
                 response, model_usage = await asyncio.wait_for(
@@ -282,8 +285,8 @@ class SpecialistAgent:
                 next_evidence_requests=response.next_evidence_requests,
                 requires_human_review=response.requires_human_review,
                 execution_latency_ms=elapsed,
-                provider=llm.provider if llm.mode != "replay" else "replay",
-                model_name=llm.model if llm.mode != "replay" else "deterministic-fixture",
+                provider="local" if llm.mode == "observed" else llm.provider if llm.mode != "replay" else "replay",
+                model_name="evidence-correlator-v1" if llm.mode == "observed" else llm.model if llm.mode != "replay" else "deterministic-fixture",
                 model_calls=model_usage.model_calls if model_usage else 0,
                 tokens_in=model_usage.tokens_in if model_usage else 0,
                 tokens_out=model_usage.tokens_out if model_usage else 0,
@@ -314,8 +317,8 @@ class SpecialistAgent:
                     "needed_evidence": self.evidence_tool,
                 }],
                 execution_latency_ms=elapsed,
-                provider=llm.provider if llm.mode != "replay" else "replay",
-                model_name=llm.model if llm.mode != "replay" else "deterministic-fixture",
+                provider="local" if llm.mode == "observed" else llm.provider if llm.mode != "replay" else "replay",
+                model_name="evidence-correlator-v1" if llm.mode == "observed" else llm.model if llm.mode != "replay" else "deterministic-fixture",
                 error_details=(
                     f"{type(exc).__name__}: {exc}"
                     if isinstance(exc, (LiveEvidenceUnavailable, LLMConfigurationError, LLMProviderError))
@@ -341,6 +344,7 @@ class SpecialistAgent:
             "scenario": str(signal.model_extra.get("scenario", "")) if signal.model_extra else "",
             "service": signal.service,
             "metric": signal.metric,
+            "correlation_id": signal.model_extra.get("correlation_id") if signal.model_extra else None,
             "window_start": signal.window_start.isoformat() if signal.window_start else None,
             "window_end": signal.window_end.isoformat() if signal.window_end else None,
             "phase": phase,
@@ -406,6 +410,70 @@ class SpecialistAgent:
             alternative_hypotheses=alternatives,
             confidence=max((candidate.confidence for candidate in candidates), default=0.25 if suspicious else 0.0),
             requires_human_review=review_required,
+        )
+
+    def _observed_response(self, evidence: list[EvidenceResponse]) -> SpecialistResponse:
+        """Correlate source events by shared trace and declared dependency, never by keywords."""
+        usable = [item for item in evidence if item.status == "OK" and not item.injection_flagged]
+        observations = [
+            EvidenceObservation(evidence_ids=[item.evidence_id], observation=item.redacted_content[:1000])
+            for item in usable
+        ]
+        parsed: list[tuple[EvidenceResponse, dict[str, Any]]] = []
+        for item in usable:
+            try:
+                data = json.loads(item.redacted_content)
+            except (ValueError, TypeError):
+                continue
+            if isinstance(data, dict):
+                parsed.append((item, data))
+        parsed.sort(key=lambda pair: pair[0].timestamp_utc)
+        for cause, cause_data in parsed:
+            component = cause_data.get("component")
+            trace_id = cause_data.get("correlation_id")
+            if not isinstance(component, str) or not isinstance(trace_id, str) or not trace_id:
+                continue
+            if cause_data.get("state") not in {"error", "degraded"}:
+                continue
+            for effect, effect_data in parsed:
+                if cause.evidence_id == effect.evidence_id or cause.timestamp_utc >= effect.timestamp_utc:
+                    continue
+                if effect_data.get("correlation_id") != trace_id:
+                    continue
+                if component not in effect_data.get("depends_on", []):
+                    continue
+                if effect_data.get("state") not in {"error", "degraded"}:
+                    continue
+                effect_component = str(effect_data.get("component") or "dependent service")
+                cause_event = str(cause_data.get("event") or cause_data["state"]).replace("_", " ")[:100]
+                effect_event = str(effect_data.get("event") or effect_data["state"]).replace("_", " ")[:100]
+                hypothesis = f"{component}: {cause_event} preceded {effect_component}: {effect_event} on the same traced dependency"
+                candidate = CandidateRootCause(
+                    hypothesis=hypothesis,
+                    evidence_ids=[cause.evidence_id, effect.evidence_id],
+                    confidence=0.72,
+                    causal_relationships=[ProposedCausalRelationship(
+                        cause=f"{component}: {cause_event}",
+                        effect=f"{effect_component}: {effect_event}",
+                        cause_evidence_ids=[cause.evidence_id],
+                        effect_evidence_ids=[effect.evidence_id],
+                    )],
+                )
+                return SpecialistResponse(
+                    specialist_id=self.specialist_id,
+                    status="findings",
+                    observations=observations,
+                    candidate_root_causes=[candidate],
+                    confidence=0.72,
+                )
+        return SpecialistResponse(
+            specialist_id=self.specialist_id,
+            status="insufficient_evidence" if not usable else "no_findings",
+            observations=observations,
+            missing_evidence=[{
+                "hint": "No verified cross-component causal link",
+                "needed_evidence": "Two timestamped source events sharing a correlation_id and a declared depends_on relationship",
+            }],
         )
 
     def _candidate(

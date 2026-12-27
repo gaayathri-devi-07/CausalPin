@@ -1,0 +1,23 @@
+{
+  "actions": [],
+  "approval": {
+    "decision": null,
+    "status": "BLOCKED_INSUFFICIENT_EVIDENCE"
+  },
+  "created_at": "2026-12-27T07:57:01.124039+00:00",
+  "execution_boundary": "Advisory only. Approval records a human decision and never executes a change.",
+  "incident": {
+    "confidence": 0.1,
+    "report_sha256": "",
+    "service": "edge-network",
+    "status": "INCONCLUSIVE",
+    "summary": "Missing logs and unavailable network window"
+  },
+  "missing_evidence": [
+    "network, logs, or metrics window"
+  ],
+  "package_sha256": "1cff7b7fcdd1d2d789418172602acee0f4dcb5827a7b4ba1bb9133b9407acbf0",
+  "recommendation_status": "NEEDS_MORE_EVIDENCE",
+  "run_id": "d22c816a-b872-491c-9dca-f8d8636e9b50",
+  "schema_version": "round2.v1"
+}

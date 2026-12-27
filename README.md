@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/gaayathri-devi-07/CausalPin/actions/workflows/ci.yml/badge.svg)](https://github.com/gaayathri-devi-07/CausalPin/actions/workflows/ci.yml)
 
-**Evidence first incident intelligence for data platforms.** CausalPin turns an operational signal into an explainable, source backed diagnosis. Its investigator proposes a causal chain; an independent verifier checks ownership, timestamps, provenance, and evidence before issuing an Ed25519 signed report.
+**Evidence first incident intelligence for data platforms.** CausalPin turns an operational signal into an explainable diagnosis, a scoped remediation recommendation, and a decision package for a human engineer. Its investigator reads source evidence; an independent verifier checks provenance and causal claims before issuing an Ed25519 signed report. The agent never applies a change.
 
-![CausalPin console](assets/demo/poster.jpg)
+![CausalPin Round 2 console](assets/demo/round2-poster.jpg)
 
-[Watch the 4:30 walkthrough](assets/demo/walkthrough.mp4) · [Subtitles](assets/demo/walkthrough.srt) · [Round 1 submission](submission/round1/)
+[Round 2 submission](submission/round2/) · [Round 2 presentation](submission/round2/CausalPin-Round2-Presentation.pdf) · [Narrated walkthrough](assets/demo/round2-walkthrough.mp4) · [Round 1 archive](submission/round1/)
 
 ## What it does
 
@@ -14,9 +14,11 @@
 - Routes signals to nine specialist playbooks, then checks multi fault chains and graph cycles.
 - Masks sensitive data, screens prompt injection, maintains a run scoped evidence ledger, and verifies causal claims independently of model output.
 - Produces a signed report, inspectable evidence, a causal graph, a reasoning trace, and a usage manifest.
-- Supports explicit live investigation through a restricted PostgreSQL reader and a configured model. Replay does not silently fall back to live mode.
+- Builds a `round2.v1` package with a proposed change, evidence citations, risks, validation, rollback, and a terminal human decision.
+- Lets reviewers challenge a recommendation by withholding a cited record and previewing which actions lose support, without changing the stored case.
+- Investigates actual PostgreSQL telemetry in `observed` mode using a local source correlator, or uses an explicitly configured live model. The operator-controlled data platform is a separate container.
 
-Round 1 is **read only diagnosis**. It does not execute remediation. Replay cost and token estimates are disclosed separately from actual provider usage in [the submission declaration](submission/round1/USAGE.md).
+The full workflow is **Observe → Detect → Investigate → Diagnose → Recommend → Human Approval**. Approval records a decision; it never executes a remediation. Practice replay and actual observed data are separate modes. Usage and model disclosures are in the [Round 2 declaration](submission/round2/USAGE.md).
 
 ## Architecture
 
@@ -27,7 +29,11 @@ Browser → Caddy HTTPS → Next.js console and authenticated API proxy
                        ├─ signal triage and nine specialists
                        ├─ TrustGuard evidence and proof verification
                        ├─ signed reports and persistent run store
-                       └─ read only PostgreSQL role for live evidence
+                       ├─ read only PostgreSQL role for live evidence
+                       └─ non-executing recommendation and human approval gate
+
+Independent operator sandbox → real order pipeline → PostgreSQL telemetry
+                                              └→ alert webhook → investigator
 ```
 
 | Directory | Purpose |
@@ -36,11 +42,25 @@ Browser → Caddy HTTPS → Next.js console and authenticated API proxy
 | `backend/api/` | FastAPI routes, run storage, diagnosis exports |
 | `backend/investigation/` | Triage, specialist orchestration, model adapters |
 | `backend/verification/` | Evidence gateway, masking, provenance, proof, signing |
+| `backend/sandbox/` | Independent, fault-injectable operational data platform |
 | `deploy/` | Reverse proxy and deployment guide |
+| `submission/round2/` | Approval packages, technical design, usage, and live demo guide |
 | `submission/round1/` | Judge facing deck, design, example bundle, and eight generated results |
 | `assets/demo/` | Narrated walkthrough and subtitles |
 
 ## Run locally
+
+**Full live-data demo with Docker:**
+
+```bash
+python scripts/init_env.py --domain demo.localhost --admin-email admin@example.com
+docker compose -f compose.yaml -f compose.demo.yaml --profile demo up -d --build postgres backend frontend demo_platform
+python scripts/demo_platform.py demo
+```
+
+Open `http://localhost:3000` and sign in with the private administrator password in `.env`. The operator script runs a healthy aggregation, injects a controlled configuration fault, runs the pipeline again, and triggers an observed investigation automatically. The investigator only has a read-only PostgreSQL credential. See [the Round 2 guide](submission/round2/README.md) for inputs, outputs, and the approval flow.
+
+**Python and Next.js development:**
 
 Requires Python 3.12+ and Node.js 22+.
 
@@ -60,7 +80,7 @@ npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. The backend health endpoint is public for readiness checks; investigation endpoints are available through the signed in console. Replay mode needs no database or model key. To generate the full judge pack on Windows, run `powershell -ExecutionPolicy Bypass -File scripts/round1.ps1` from the repository root.
+Open `http://localhost:3000`. Replay mode needs no database or model key. To regenerate the Round 2 practice packages, run `python -m backend.api.export_round2`. The original Round 1 pack can be regenerated with `powershell -ExecutionPolicy Bypass -File scripts/round1.ps1` on Windows.
 
 ## Deploy
 
@@ -72,18 +92,19 @@ Follow [the deployment guide](deploy/README.md) for an Oracle Always Free VM or 
 
 ```powershell
 $env:CAUSALPIN_MASKING_KEY = 'use-a-local-test-key-at-least-32-characters'
-python -m pytest backend -q
+python -m pytest backend/api backend/investigation -q
 cd frontend
 npm ci
 npm run lint
+npm run format:check
 npm run build
 ```
 
-The application also provides `GET /health` for backend readiness and `GET /api/backend/health` for the browser path. See [the submission pack](submission/round1/README.md) for incident bundle format and export endpoints.
+The full backend suite also requires PostgreSQL and the `DATABASE_READONLY_URL` and `SANDBOX_DATABASE_URL` test settings. CI provisions these and runs `python -m pytest backend -q`. The application provides `GET /health` for backend readiness and `GET /api/backend/health` for the browser path. See [the Round 2 submission](submission/round2/README.md) for incident bundle format and export endpoints.
 
 ## Security and limits
 
-Production API routes require a server held token. The UI uses signed, HTTP only sessions and configured accounts; there are no demo passwords or public signup. The database reader receives `SELECT` on evidence tables only. Reports contain cryptographic signatures, while evidence and run state remain on persistent volumes. The replay fixtures demonstrate the workflow; live model and database behavior depends on real source data and provider credentials.
+Production API routes require a server held token. The UI uses signed, HTTP only sessions and configured accounts; there are no demo passwords or public signup. The database reader receives `SELECT` privileges only. Reports contain cryptographic signatures, while evidence, approval decisions, and run state remain on persistent volumes. The current deployment is single tenant and intended for a controlled pilot; see [the technical design](submission/round2/DESIGN.md) for limits before wider public use.
 
 ## Licence
 
