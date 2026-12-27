@@ -64,3 +64,11 @@ Open `http://localhost:3000`. The script runs a healthy order aggregation, intro
 ## Deployment check
 
 The stack is ready when all four services are healthy, the HTTPS login page loads, and a signed in user can run practice scenario 1 and open its evidence and report. The user facing API is routed through Next.js. Direct access to FastAPI and PostgreSQL is intentionally unavailable from outside the Compose network.
+
+Run the public endpoint check from your laptop after deployment:
+
+```bash
+python scripts/smoke_web.py https://causalpin.example.com --exercise
+```
+
+`--exercise` creates a throwaway explorer account and one signed practice run. Add `--judge` when the judge shortcut is enabled. Without either flag, the check only reads health and auth capability endpoints.
