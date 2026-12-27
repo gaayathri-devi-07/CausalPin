@@ -91,14 +91,17 @@ const nodeById = new Map(topologyNodes.map((node) => [node.id, node]));
 export function ThreeVisual({
   kind,
   unsettled = false,
+  appearance = "auto",
 }: {
   kind: VisualKind;
   unsettled?: boolean;
+  appearance?: "auto" | "dark";
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef(new Map<string, HTMLDivElement>());
   const [fallback, setFallback] = useState(false);
   const { theme } = useTheme();
+  const visualTheme = appearance === "dark" ? "dark" : theme;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -118,7 +121,7 @@ export function ThreeVisual({
       return;
     }
 
-    const isDark = theme === "dark";
+    const isDark = visualTheme === "dark";
     const colors = {
       glass: isDark ? 0x292832 : 0xe9e5e0,
       edge: isDark ? 0xaaa2c5 : 0x817c88,
@@ -452,12 +455,12 @@ export function ThreeVisual({
       renderer.domElement.remove();
       nodeLabelRefs.clear();
     };
-  }, [kind, theme, unsettled]);
+  }, [kind, visualTheme, unsettled]);
 
   return (
     <div
       ref={hostRef}
-      className={`three-visual topology-${kind} ${theme === "light" ? "theme-light" : "theme-dark"}`}
+      className={`three-visual topology-${kind} ${visualTheme === "light" ? "theme-light" : "theme-dark"}`}
       aria-label="Illustrative animated service topology"
     >
       {topologyNodes.map((node) => (

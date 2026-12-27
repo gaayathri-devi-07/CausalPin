@@ -25,6 +25,8 @@ docker compose ps
 
 The script refuses to overwrite an existing `.env`. Record `AUTH_ADMIN_PASSWORD` from that file in a password manager, then restrict the file to the deployment account. Use `docker compose logs --tail=100 backend frontend caddy` to inspect startup. Open `https://<your-domain>` and sign in with `AUTH_ADMIN_EMAIL` and `AUTH_ADMIN_PASSWORD`. `https://<your-domain>/api/backend/health` should respond successfully.
 
+The generated `.env` also contains a dedicated PostgreSQL auth password and a judge account. Public signup stores password hashes in PostgreSQL; the frontend database role can access only its account and practice-run tables. One-click judge entry is disabled in the production Compose profile. To enable it for a public hackathon demo, set `AUTH_JUDGE_DEMO_ENABLED=true` in `.env`; any visitor can then enter the scoped practice workspace.
+
 ## Operation
 
 ```bash
@@ -35,6 +37,14 @@ docker compose logs --tail=100
 ```
 
 Back up the `.env` file and the `postgres_data`, `run_data`, and `signing_keys` volumes together. The signing key volume is needed to verify historic reports. Avoid `docker compose down -v` because it deletes those volumes. To rotate an account password or token, edit `.env` and recreate the affected services with `docker compose up -d --force-recreate`. If PostgreSQL was previously initialized, changing the reader password in `.env` also requires changing the database role password; initialization SQL runs only on a new database volume.
+
+For an existing database volume, add `POSTGRES_AUTH_PASSWORD`, `AUTH_JUDGE_EMAIL`, and `AUTH_JUDGE_PASSWORD` to the private `.env`, recreate PostgreSQL, and apply the new auth schema once:
+
+```bash
+docker compose up -d postgres
+docker compose exec -T postgres psql -v ON_ERROR_STOP=1 -U causalpin_app -d causalpin -f /docker-entrypoint-initdb.d/002_auth_accounts.sql
+docker compose up -d --build
+```
 
 ## Live evidence
 

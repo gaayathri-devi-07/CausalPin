@@ -9,6 +9,8 @@ import { AuthPanel } from "@/components/auth-panel";
 
 function LoginContent() {
   const searchParams = useSearchParams();
+  const initialMode =
+    searchParams.get("mode") === "signup" ? "signup" : "signin";
   const requestedNext = searchParams.get("next") ?? "/dashboard";
   const nextPath =
     requestedNext.startsWith("/") && !requestedNext.startsWith("//")
@@ -30,13 +32,13 @@ function LoginContent() {
             <span className="eyebrow-index">CONTROL ROOM</span>
           </p>
           <h1 className="display-title">
-            The signal is yours.
+            Find the cause.
             <br />
-            <em>Follow the proof.</em>
+            <em>See the proof.</em>
           </h1>
           <p className="lead-copy">
-            Sign in to inspect evidence-backed investigations, test report
-            seals, and replay incident scenarios.
+            Create an explorer account, sign in to your team workspace, or use
+            the judge entry to try guided practice incidents.
           </p>
           <div className="login-proof-points">
             <span>Evidence-bound claims</span>
@@ -44,11 +46,11 @@ function LoginContent() {
             <span>Secure workspace</span>
           </div>
         </div>
-        <AuthPanel nextPath={nextPath} />
+        <AuthPanel nextPath={nextPath} initialMode={initialMode} />
       </section>
       <footer className="login-footer">
-        Authorized team access only. API requests are checked before they reach
-        the backend.
+        Explorer accounts can view their own practice runs. Operational data
+        remains available only to authorized team accounts.
       </footer>
     </main>
   );

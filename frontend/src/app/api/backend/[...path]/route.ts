@@ -1,4 +1,9 @@
-import { getSessionUser } from "@/lib/auth";
+import {
+  getSessionUser,
+  ownsPracticeRun,
+  practiceRunIds,
+  registerPracticeRun,
+} from "@/lib/auth";
 
 type Context = { params: Promise<{ path: string[] }> };
 const uuid = "[0-9a-fA-F-]{36}";
@@ -51,6 +56,46 @@ async function forward(request: Request, context: Context) {
     );
   }
 
+  if (
+    request.method === "POST" &&
+    user?.role === "explorer" &&
+    !/^api\/v1\/scenarios\/[1-8]\/run$/.test(path) &&
+    !path.endsWith("/verify-signature") &&
+    !path.endsWith("/approval/challenge")
+  ) {
+    return Response.json(
+      {
+        detail:
+          "Explorer accounts can inspect evidence and run practice replays only.",
+      },
+      { status: 403 },
+    );
+  }
+  if (user?.role === "explorer") {
+    if (path === "api/v1/usage-report")
+      return Response.json(
+        { detail: "Unavailable to explorer accounts." },
+        { status: 403 },
+      );
+    const runMatch = path.match(
+      new RegExp(`^api/v1/investigations/(${uuid})(?:/.*)?$`),
+    );
+    if (runMatch) {
+      try {
+        if (!(await ownsPracticeRun(user.id, runMatch[1])))
+          return Response.json(
+            { detail: "Investigation not found." },
+            { status: 404 },
+          );
+      } catch {
+        return Response.json(
+          { detail: "Practice run store is unavailable." },
+          { status: 503 },
+        );
+      }
+    }
+  }
+
   const backend = process.env.BACKEND_INTERNAL_URL || "http://127.0.0.1:8000";
   const token = process.env.BACKEND_API_TOKEN;
   if (
@@ -76,6 +121,35 @@ async function forward(request: Request, context: Context) {
         { detail: "Request is too large." },
         { status: 413 },
       );
+    if (
+      user?.role === "explorer" &&
+      /^api\/v1\/scenarios\/[1-8]\/run$/.test(path)
+    ) {
+      try {
+        if (JSON.parse(body).mode !== "replay")
+          return Response.json(
+            { detail: "Explorer accounts can run practice replays only." },
+            { status: 403 },
+          );
+      } catch {
+        return Response.json(
+          { detail: "Enter a valid replay request." },
+          { status: 400 },
+        );
+      }
+      try {
+        if ((await practiceRunIds(user.id)).size >= 24)
+          return Response.json(
+            { detail: "Practice limit reached for this explorer account." },
+            { status: 429 },
+          );
+      } catch {
+        return Response.json(
+          { detail: "Practice run store is unavailable." },
+          { status: 503 },
+        );
+      }
+    }
   }
   try {
     const target = new URL(`/${path}`, backend);
@@ -97,6 +171,34 @@ async function forward(request: Request, context: Context) {
       redirect: "manual",
       signal: AbortSignal.timeout(request.method === "POST" ? 180_000 : 20_000),
     });
+    if (user?.role === "explorer" && response.ok) {
+      if (
+        request.method === "POST" &&
+        /^api\/v1\/scenarios\/[1-8]\/run$/.test(path)
+      ) {
+        const result = (await response.json()) as { run_id?: string };
+        if (!result.run_id)
+          return Response.json(
+            { detail: "Practice run response is invalid." },
+            { status: 502 },
+          );
+        await registerPracticeRun(user.id, result.run_id);
+        return Response.json(result, {
+          status: response.status,
+          headers: { "cache-control": "no-store" },
+        });
+      }
+      if (request.method === "GET" && path === "api/v1/investigations") {
+        const result = (await response.json()) as {
+          items: Array<{ run_id: string }>;
+        };
+        const ownIds = await practiceRunIds(user.id);
+        return Response.json(
+          { items: result.items.filter((item) => ownIds.has(item.run_id)) },
+          { headers: { "cache-control": "no-store" } },
+        );
+      }
+    }
     return new Response(response.body, {
       status: response.status,
       headers: {

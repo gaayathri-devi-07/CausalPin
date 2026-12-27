@@ -29,12 +29,16 @@ def main() -> None:
                 "DOMAIN": domain,
                 "POSTGRES_PASSWORD": secrets.token_urlsafe(36),
                 "POSTGRES_READER_PASSWORD": secrets.token_urlsafe(36),
+                "POSTGRES_AUTH_PASSWORD": secrets.token_urlsafe(36),
                 "BACKEND_API_TOKEN": secrets.token_urlsafe(48),
                 "CAUSALPIN_MASKING_KEY": secrets.token_urlsafe(48),
                 "AUTH_SESSION_SECRET": secrets.token_urlsafe(48),
                 "AUTH_ADMIN_NAME": "Incident Commander",
                 "AUTH_ADMIN_EMAIL": email,
                 "AUTH_ADMIN_PASSWORD": secrets.token_urlsafe(24),
+                "AUTH_JUDGE_NAME": "Judge Explorer",
+                "AUTH_JUDGE_EMAIL": "judge@causalpin.demo",
+                "AUTH_JUDGE_PASSWORD": secrets.token_urlsafe(24),
                 "SANDBOX_OPERATOR_TOKEN": secrets.token_urlsafe(48),
             }
             stream.write("\n".join(f"{key}={value}" for key, value in pairs.items()) + "\n")

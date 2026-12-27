@@ -9,6 +9,7 @@ services:
       POSTGRES_USER: causalpin_app
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       POSTGRES_READER_PASSWORD: ${POSTGRES_READER_PASSWORD:?Set POSTGRES_READER_PASSWORD in .env}
+      POSTGRES_AUTH_PASSWORD: ${POSTGRES_AUTH_PASSWORD:?Set POSTGRES_AUTH_PASSWORD in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/verification/sql:/docker-entrypoint-initdb.d:ro
@@ -66,6 +67,11 @@ services:
       AUTH_AUDITOR_NAME: ${AUTH_AUDITOR_NAME:-Auditor}
       AUTH_AUDITOR_EMAIL: ${AUTH_AUDITOR_EMAIL:-}
       AUTH_AUDITOR_PASSWORD: ${AUTH_AUDITOR_PASSWORD:-}
+      AUTH_DATABASE_URL: postgresql://causalpin_auth:${POSTGRES_AUTH_PASSWORD:?Set POSTGRES_AUTH_PASSWORD in .env}@postgres:5432/causalpin
+      AUTH_JUDGE_DEMO_ENABLED: ${AUTH_JUDGE_DEMO_ENABLED:-false}
+      AUTH_JUDGE_NAME: ${AUTH_JUDGE_NAME:-Judge Explorer}
+      AUTH_JUDGE_EMAIL: ${AUTH_JUDGE_EMAIL:-}
+      AUTH_JUDGE_PASSWORD: ${AUTH_JUDGE_PASSWORD:-}
       BACKEND_INTERNAL_URL: http://backend:8000
       BACKEND_API_TOKEN: ${BACKEND_API_TOKEN:?Set BACKEND_API_TOKEN in .env}
     depends_on:

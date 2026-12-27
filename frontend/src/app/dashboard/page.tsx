@@ -80,7 +80,8 @@ function DashboardContent() {
     return () => window.clearTimeout(timer);
   }, [load]);
 
-  const canLaunch = user !== null && user.role !== "auditor";
+  const canLaunch =
+    user !== null && user.role !== "auditor" && user.role !== "explorer";
   const showLaunch = launchOpen || searchParams.get("launch") === "custom";
   const recentRuns = useMemo(() => runs.slice(0, 5), [runs]);
 

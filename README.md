@@ -11,6 +11,7 @@
 ## What it does
 
 - Investigates eight reproducible practice incidents or a caller supplied evidence bundle in replay mode, with no external model calls.
+- Offers public explorer signup, scoped practice runs, and an optional one-click judge entry for demo deployments.
 - Routes signals to nine specialist playbooks, then checks multi fault chains and graph cycles.
 - Masks sensitive data, screens prompt injection, maintains a run scoped evidence ledger, and verifies causal claims independently of model output.
 - Produces a signed report, inspectable evidence, a causal graph, a reasoning trace, and a usage manifest.
@@ -58,7 +59,7 @@ docker compose -f compose.yaml -f compose.demo.yaml --profile demo up -d --build
 python scripts/demo_platform.py demo
 ```
 
-Open `http://localhost:3000` and sign in with the private administrator password in `.env`. The operator script runs a healthy aggregation, injects a controlled configuration fault, runs the pipeline again, and triggers an observed investigation automatically. The investigator only has a read-only PostgreSQL credential. See [the Round 2 guide](submission/round2/README.md) for inputs, outputs, and the approval flow.
+Open `http://localhost:3000`. Create an explorer account, use the one-click judge entry, or sign in with the private administrator password in `.env`. The operator script runs a healthy aggregation, injects a controlled configuration fault, runs the pipeline again, and triggers an observed investigation automatically. The investigator only has a read-only PostgreSQL credential. See [the Round 2 guide](submission/round2/README.md) for inputs, outputs, and the approval flow.
 
 **Python and Next.js development:**
 
@@ -104,7 +105,7 @@ The full backend suite also requires PostgreSQL and the `DATABASE_READONLY_URL` 
 
 ## Security and limits
 
-Production API routes require a server held token. The UI uses signed, HTTP only sessions and configured accounts; there are no demo passwords or public signup. The database reader receives `SELECT` privileges only. Reports contain cryptographic signatures, while evidence, approval decisions, and run state remain on persistent volumes. The current deployment is single tenant and intended for a controlled pilot; see [the technical design](submission/round2/DESIGN.md) for limits before wider public use.
+Production API routes require a server held token. The UI uses signed, HTTP only sessions. Public signup creates explorer accounts that can access only their own practice replays; operational investigations remain restricted to configured team accounts. The judge shortcut is enabled only by the demo Compose overlay or an explicit deployment setting, and has the same scoped permissions. The database reader receives `SELECT` privileges only. Reports contain cryptographic signatures, while evidence, approval decisions, and run state remain on persistent volumes. The current deployment is single tenant and intended for a controlled pilot; see [the technical design](submission/round2/DESIGN.md) for limits before wider public use.
 
 ## Licence
 

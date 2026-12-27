@@ -3,5 +3,6 @@ services:
   frontend:
     environment:
       AUTH_COOKIE_SECURE: "false"
+      AUTH_JUDGE_DEMO_ENABLED: "true"
     ports:
       - "127.0.0.1:3000:3000"

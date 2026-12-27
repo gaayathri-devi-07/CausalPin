@@ -39,6 +39,7 @@ const roleNames = {
   commander: "Incident Commander",
   qa_reviewer: "QA Reviewer",
   auditor: "Read-Only Auditor",
+  explorer: "Explorer",
 };
 
 export function WorkspaceShell({
@@ -112,7 +113,7 @@ function WorkspaceFrame({
         : isUsage
           ? "Usage & Estimates"
           : "Control Room";
-  const canLaunch = user.role !== "auditor";
+  const canLaunch = user.role !== "auditor" && user.role !== "explorer";
 
   return (
     <div
@@ -179,14 +180,16 @@ function WorkspaceFrame({
             <Archive size={16} />
             {sidebarOpen && "Investigation History"}
           </Link>
-          <Link
-            className={`sidebar-link ${isUsage ? "active" : ""}`}
-            href="/usage"
-            onClick={() => setMobileOpen(false)}
-          >
-            <Gauge size={16} />
-            {sidebarOpen && "Usage & Estimates"}
-          </Link>
+          {user.role !== "explorer" && (
+            <Link
+              className={`sidebar-link ${isUsage ? "active" : ""}`}
+              href="/usage"
+              onClick={() => setMobileOpen(false)}
+            >
+              <Gauge size={16} />
+              {sidebarOpen && "Usage & Estimates"}
+            </Link>
+          )}
 
           <p className="sidebar-label">Issue groups</p>
           {issueLinks.map(([label, href, Icon]) => (

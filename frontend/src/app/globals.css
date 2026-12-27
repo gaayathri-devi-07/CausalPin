@@ -251,6 +251,59 @@ a { color: inherit; text-decoration: none; }
 .login-cta { min-width: 122px; margin-top: 28px; }
 
 /* Sign-in */
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--canvas);
+}
+.auth-tabs button {
+  min-height: 35px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-ink);
+  font-size: 11px;
+}
+.auth-tabs button.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 6px #0002;
+}
+.judge-entry {
+  display: grid;
+  gap: 9px;
+  margin-top: 19px;
+  padding-top: 17px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+.judge-entry > span {
+  color: var(--faint-ink);
+  font-size: 10px;
+}
+.judge-entry small {
+  color: var(--faint-ink);
+  font-size: 10px;
+}
+.judge-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  font-size: 11px;
+}
+.judge-button:hover {
+  background: var(--accent);
+  color: #fff;
+}
 .login-page { min-height: 100svh; padding: 0 clamp(20px, 6vw, 90px); background: radial-gradient(ellipse at 80% 75%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 46%), var(--canvas); }
 .login-header { display: flex; height: 68px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
 .login-layout { display: grid; width: min(1120px, 100%); min-height: calc(100svh - 120px); align-items: center; grid-template-columns: 1fr minmax(340px, 440px); gap: clamp(50px, 9vw, 130px); margin: 0 auto; padding: 54px 0; }
