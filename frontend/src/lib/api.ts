@@ -13,7 +13,23 @@ export type InvestigationListItem = {
   confidence: number;
   signature_valid: boolean;
   approval_status?: string;
+  mode?: string | null;
 };
+
+export function formatInvestigationMode(mode?: string | null): string {
+  switch (mode?.toLowerCase()) {
+    case "replay":
+      return "Replay";
+    case "observed":
+      return "Observed";
+    case "live":
+      return "Live model";
+    case "ollama":
+      return "Ollama";
+    default:
+      return "Mode unavailable";
+  }
+}
 
 export type ApprovalAction = {
   action_id: string;

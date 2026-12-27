@@ -92,3 +92,12 @@ def test_evidence_challenge_is_read_only_and_blocks_unsupported_action():
     assert package["approval"]["status"] == "AWAITING_REVIEW"
     with pytest.raises(ValueError):
         challenge_approval_package(package, ["not-retrieved"])
+
+
+def test_list_reports_mode_without_fetching_each_run_from_browser(tmp_path):
+    store = RunStore(tmp_path)
+    detail = sample_detail()
+    detail["created_at"] = "2026-12-27T00:00:00+00:00"
+    detail["usage"] = {"exact_mode": "observed"}
+    store.save(detail["run_id"], detail)
+    assert store.list()[0]["mode"] == "observed"

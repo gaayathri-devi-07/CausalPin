@@ -96,6 +96,7 @@ class RunStore:
                     "confidence": detail.get("confidence", 0.0),
                     "signature_valid": detail.get("signature_valid", False),
                     "approval_status": approval_status,
+                    "mode": (detail.get("usage") or {}).get("exact_mode"),
                 })
         return sorted(items, key=lambda item: item["created_at"], reverse=True)
 

@@ -16,7 +16,11 @@ import {
 
 import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import { CustomSelect } from "@/components/custom-select";
-import { api, type InvestigationListItem } from "@/lib/api";
+import {
+  api,
+  formatInvestigationMode,
+  type InvestigationListItem,
+} from "@/lib/api";
 
 type SortField = "title" | "status" | "confidence" | "created_at";
 type SortDirection = "asc" | "desc";
@@ -217,6 +221,7 @@ export default function HistoryPage() {
                       Status
                     </SortHeader>
                   </th>
+                  <th>Mode</th>
                   <th>
                     <SortHeader
                       field="confidence"
@@ -260,6 +265,11 @@ export default function HistoryPage() {
                         className={`status-pill ${run.status.toLowerCase().replace(/[^a-z]+/g, "-")}`}
                       >
                         {run.status.replaceAll("_", " ")}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="mode-pill">
+                        {formatInvestigationMode(run.mode)}
                       </span>
                     </td>
                     <td>

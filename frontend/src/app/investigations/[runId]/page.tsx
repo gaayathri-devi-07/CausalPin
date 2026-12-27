@@ -29,6 +29,7 @@ import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import { ApprovalPanel } from "@/components/approval-panel";
 import {
   api,
+  formatInvestigationMode,
   type ApprovalPackage,
   EvidenceRecord,
   InvestigationDetail,
@@ -78,6 +79,8 @@ function InvestigationContent() {
   const [markdown, setMarkdown] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [partialError, setPartialError] = useState("");
+  const [reloadToken, setReloadToken] = useState(0);
   const [selectedEvidenceIds, setSelectedEvidenceIds] = useState<string[]>([]);
   const [selectedNodeLabel, setSelectedNodeLabel] = useState("");
   const [tamperJson, setTamperJson] = useState(
@@ -102,19 +105,38 @@ function InvestigationContent() {
     async function load() {
       setLoading(true);
       setError("");
+      setPartialError("");
       try {
-        const [detailResult, evidenceResult, markdownResult, approvalResult] =
-          await Promise.all([
-            api.investigation(runId),
+        const detailResult = await api.investigation(runId);
+        const [evidenceResult, markdownResult, approvalResult] =
+          await Promise.allSettled([
             api.evidence(runId),
             api.reportMarkdown(runId),
             api.approvalPackage(runId),
           ]);
         if (!active) return;
         setDetail(detailResult);
-        setEvidence(evidenceResult.evidence);
-        setMarkdown(markdownResult);
-        setApproval(approvalResult);
+        setEvidence(
+          evidenceResult.status === "fulfilled"
+            ? evidenceResult.value.evidence
+            : detailResult.evidence,
+        );
+        setMarkdown(
+          markdownResult.status === "fulfilled" ? markdownResult.value : "",
+        );
+        setApproval(
+          approvalResult.status === "fulfilled" ? approvalResult.value : null,
+        );
+        const unavailable = [
+          evidenceResult.status === "rejected" ? "evidence export" : "",
+          markdownResult.status === "rejected" ? "Markdown report" : "",
+          approvalResult.status === "rejected" ? "approval package" : "",
+        ].filter(Boolean);
+        if (unavailable.length > 0) {
+          setPartialError(
+            `${unavailable.join(", ")} could not be loaded. The diagnosis remains available.`,
+          );
+        }
       } catch (caught) {
         if (active) {
           setError(
@@ -131,7 +153,7 @@ function InvestigationContent() {
     return () => {
       active = false;
     };
-  }, [checking, connected, runId]);
+  }, [checking, connected, reloadToken, runId]);
 
   const graphNodes = useMemo<Node[]>(() => {
     if (!detail) return [];
@@ -210,13 +232,16 @@ function InvestigationContent() {
   }
 
   function downloadReport() {
+    if (!markdown) return;
     const blob = new Blob([markdown], { type: "text/markdown" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
     anchor.download = `causalpin-${runId}.md`;
+    document.body.appendChild(anchor);
     anchor.click();
-    URL.revokeObjectURL(url);
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }
 
   if (!connected) {
@@ -243,6 +268,9 @@ function InvestigationContent() {
           <CardContent>
             <Button variant="outline" onClick={() => router.push("/dashboard")}>
               <ArrowLeft /> Back to dashboard
+            </Button>
+            <Button onClick={() => setReloadToken((value) => value + 1)}>
+              Retry
             </Button>
           </CardContent>
         </Card>
@@ -280,13 +308,31 @@ function InvestigationContent() {
           <Button variant="ghost" onClick={() => router.push("/dashboard")}>
             <ArrowLeft /> Dashboard
           </Button>
-          <Button variant="outline" onClick={downloadReport}>
+          <Button
+            variant="outline"
+            onClick={downloadReport}
+            disabled={!markdown}
+          >
             <Download /> Download report
           </Button>
         </div>
       </header>
 
       <div className="detail-content">
+        {partialError && (
+          <div
+            className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+            role="alert"
+          >
+            <span>{partialError}</span>
+            <Button
+              variant="outline"
+              onClick={() => setReloadToken((value) => value + 1)}
+            >
+              Retry supporting views
+            </Button>
+          </div>
+        )}
         {humanReview && (
           <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-950">
             <ShieldAlert className="mt-0.5 size-5" />
@@ -319,6 +365,9 @@ function InvestigationContent() {
             <CardHeader>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{detail.status}</Badge>
+                <Badge variant="outline">
+                  {formatInvestigationMode(detail.usage.exact_mode)}
+                </Badge>
                 {detail.is_false_alarm && <Badge>False alarm</Badge>}
                 {detail.secondary_fault && (
                   <Badge variant="outline">Secondary fault detected</Badge>

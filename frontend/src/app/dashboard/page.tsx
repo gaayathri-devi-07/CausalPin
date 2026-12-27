@@ -21,7 +21,11 @@ import {
 } from "lucide-react";
 
 import { OfflinePanel, useAPIStatus } from "@/components/api-status";
-import { api, type InvestigationListItem } from "@/lib/api";
+import {
+  api,
+  formatInvestigationMode,
+  type InvestigationListItem,
+} from "@/lib/api";
 import { useSessionUser } from "@/lib/use-session-user";
 
 function DashboardContent() {
@@ -292,6 +296,9 @@ function DashboardContent() {
                   className={`status-pill ${run.status.toLowerCase().replace(/[^a-z]+/g, "-")}`}
                 >
                   {run.status.replaceAll("_", " ")}
+                </span>
+                <span className="mode-pill">
+                  {formatInvestigationMode(run.mode)}
                 </span>
                 <span className="run-confidence">
                   {Math.round(run.confidence * 100)}%<small>confidence</small>
