@@ -4,6 +4,8 @@
 
 **Evidence first incident intelligence for data platforms.** CausalPin turns an operational signal into an explainable diagnosis, a scoped remediation recommendation, and a decision package for a human engineer. Its investigator reads source evidence; an independent verifier checks provenance and causal claims before issuing an Ed25519 signed report. The agent never applies a change.
 
+**Live evaluation site:** [causalpin.vercel.app](https://causalpin.vercel.app). Use **Try judge demo** for a prepared practice case, or create an explorer account to run a scoped replay. The hosted evaluation database currently contains synthetic replay cases and test accounts; no production telemetry has been connected.
+
 ![CausalPin Round 2 console](assets/demo/round2-poster.jpg)
 
 [Round 2 submission](submission/round2/) · [Round 2 presentation](submission/round2/CausalPin-Round2-Presentation.pdf) · [Narrated walkthrough](assets/demo/round2-walkthrough.mp4) · [Round 1 archive](submission/round1/)
@@ -88,7 +90,7 @@ Open `http://localhost:3000`. Replay mode needs no database or model key. To reg
 
 The [deployment guide](deploy/README.md) covers the existing Render PostgreSQL and API service with a Vercel frontend. Completed investigations and decisions are stored in PostgreSQL, and signing keys are configured as environment secrets. The [Compose stack](compose.yaml) remains available for local evaluation. Browser traffic uses the same-origin Next.js proxy, and the backend requires a shared server-side token.
 
-Follow [the deployment guide](deploy/README.md) to connect the existing Render API and PostgreSQL services to the Vercel frontend. The repository itself does not include a live host.
+The evaluation stack runs on Vercel (`frontend/`) and Render (`causalpin-api` with `causalpin-db`). Follow [the deployment guide](deploy/README.md) to recreate or verify it. The Render Free PostgreSQL instance is temporary; move to a durable database plan before relying on the service for real users.
 
 ## Verify
 
