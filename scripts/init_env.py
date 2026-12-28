@@ -3,9 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import re
 import secrets
 from pathlib import Path
+
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,6 +27,16 @@ def main() -> None:
     if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
         parser.error("--admin-email must be a valid email address")
     target = ROOT / ".env"
+    signing_key = Ed25519PrivateKey.generate()
+    private_pem = signing_key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    )
+    public_pem = signing_key.public_key().public_bytes(
+        serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo,
+    )
     try:
         with target.open("x", encoding="utf-8") as stream:
             pairs = {
@@ -32,6 +46,8 @@ def main() -> None:
                 "POSTGRES_AUTH_PASSWORD": secrets.token_urlsafe(36),
                 "BACKEND_API_TOKEN": secrets.token_urlsafe(48),
                 "CAUSALPIN_MASKING_KEY": secrets.token_urlsafe(48),
+                "CAUSALPIN_SIGNING_PRIVATE_KEY_B64": base64.b64encode(private_pem).decode("ascii"),
+                "CAUSALPIN_SIGNING_PUBLIC_KEY_B64": base64.b64encode(public_pem).decode("ascii"),
                 "AUTH_SESSION_SECRET": secrets.token_urlsafe(48),
                 "AUTH_ADMIN_NAME": "Incident Commander",
                 "AUTH_ADMIN_EMAIL": email,

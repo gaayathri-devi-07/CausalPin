@@ -19,6 +19,8 @@ CausalPin extends the Round 1 diagnosis with evidence-grounded remediation advic
 
 Requires Docker Engine, Compose, Python 3.12+, and a machine with enough memory for the backend language and NLP packages. From the repository root:
 
+Install the small local key-generation dependency once with `python -m pip install cryptography==50.0.2` before creating a new `.env`.
+
 ```bash
 python scripts/init_env.py --domain demo.localhost --admin-email admin@example.com
 docker compose -f compose.yaml -f compose.demo.yaml --profile demo up -d --build postgres backend frontend demo_platform

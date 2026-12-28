@@ -54,6 +54,7 @@ Independent operator sandbox → real order pipeline → PostgreSQL telemetry
 **Full live-data demo with Docker:**
 
 ```bash
+python -m pip install cryptography==50.0.2
 python scripts/init_env.py --domain demo.localhost --admin-email admin@example.com
 docker compose -f compose.yaml -f compose.demo.yaml --profile demo up -d --build postgres backend frontend demo_platform
 python scripts/demo_platform.py demo
