@@ -31,3 +31,4 @@ frontend/.env*
 *.log
 assets/demo/work/
 brag-output/
+.vercel/
