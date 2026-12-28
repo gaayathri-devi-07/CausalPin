@@ -4,6 +4,7 @@ import {
   judgeDemoAvailable,
   practiceRunIds,
   registerPracticeRun,
+  unregisterPracticeRun,
   setSessionCookie,
   toSessionUser,
 } from "@/lib/auth";
@@ -32,11 +33,28 @@ export async function POST(request: Request) {
     );
   try {
     const existing = await practiceRunIds(user.id);
-    if (existing.size === 0) {
-      const backend = process.env.BACKEND_INTERNAL_URL;
-      const token = process.env.BACKEND_API_TOKEN;
-      if (!backend || !token)
-        throw new Error("Demo service is not configured.");
+    const backend = process.env.BACKEND_INTERNAL_URL;
+    const token = process.env.BACKEND_API_TOKEN;
+    if (!backend || !token) throw new Error("Demo service is not configured.");
+    let liveCaseFound = false;
+    for (const runId of existing) {
+      const result = await fetch(
+        new URL(`/api/v1/investigations/${runId}`, backend),
+        {
+          headers: { "x-causalpin-token": token },
+          cache: "no-store",
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      if (result.ok) {
+        liveCaseFound = true;
+      } else if (result.status === 404) {
+        await unregisterPracticeRun(user.id, runId);
+      } else {
+        throw new Error("Could not verify the judge case.");
+      }
+    }
+    if (!liveCaseFound) {
       const response = await fetch(
         new URL("/api/v1/scenarios/1/run", backend),
         {

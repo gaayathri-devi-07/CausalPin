@@ -18,7 +18,7 @@ class DiagnosisReportService:
         self,
         ledger: EvidenceLedger,
         signer: Ed25519Signer,
-        private_key_path: str,
+        private_key_path: str | None,
     ):
         self.ledger = ledger
         self.verifier = ProofVerificationEngine(ledger)

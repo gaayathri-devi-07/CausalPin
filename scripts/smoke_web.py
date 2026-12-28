@@ -93,10 +93,28 @@ def main() -> None:
         check(status, 200, "practice detail")
         if not detail.get("signature_valid"):
             raise SystemExit("practice detail: report signature is invalid")
+        status, signature = client.request(
+            f"/api/backend/api/v1/investigations/{run_id}/verify-signature", {}
+        )
+        check(status, 200, "persisted signature verification")
+        if not signature.get("signature_valid"):
+            raise SystemExit("persisted signature verification failed")
         status, history = client.request("/api/backend/api/v1/investigations")
         check(status, 200, "scoped history")
         if {item.get("run_id") for item in history.get("items", [])} != {run_id}:
             raise SystemExit("scoped history: another account's case is visible")
+        other = Client(args.base_url)
+        status, _ = other.request(
+            "/api/auth/signup",
+            {"name": "Other Deployment Check", "email": f"smoke-{secrets.token_hex(8)}@example.invalid", "password": secrets.token_urlsafe(24)},
+        )
+        check(status, 201, "second explorer signup")
+        status, _ = other.request(f"/api/backend/api/v1/investigations/{run_id}")
+        check(status, 404, "cross-account case isolation")
+        status, other_history = other.request("/api/backend/api/v1/investigations")
+        check(status, 200, "second account history")
+        if other_history.get("items"):
+            raise SystemExit("account isolation: another account's case is visible")
 
     if args.judge:
         if not judge.get("available"):

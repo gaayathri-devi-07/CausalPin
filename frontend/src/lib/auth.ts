@@ -101,6 +101,15 @@ export async function registerPracticeRun(userId: string, runId: string) {
   );
 }
 
+export async function unregisterPracticeRun(userId: string, runId: string) {
+  const pool = database();
+  if (!pool) throw new Error("Practice run store is unavailable.");
+  await pool.query(
+    "DELETE FROM auth_practice_runs WHERE user_id = $1 AND run_id = $2",
+    [userId, runId],
+  );
+}
+
 export async function practiceRunIds(userId: string) {
   const pool = database();
   if (!pool) return new Set<string>();

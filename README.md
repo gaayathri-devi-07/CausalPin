@@ -85,9 +85,9 @@ Open `http://localhost:3000`. Replay mode needs no database or model key. To reg
 
 ## Deploy
 
-The production stack is defined in [compose.yaml](compose.yaml): PostgreSQL, a private FastAPI service, a private Next.js service, and Caddy as the only public service. Run storage and signing keys use persistent volumes. Browser traffic uses the same origin proxy, and the backend requires an internal token. Production accounts and secrets come from an ignored `.env` file.
+The [deployment guide](deploy/README.md) covers the existing Render PostgreSQL and API service with a Vercel frontend. Completed investigations and decisions are stored in PostgreSQL, and signing keys are configured as environment secrets. The [Compose stack](compose.yaml) remains available for local evaluation. Browser traffic uses the same-origin Next.js proxy, and the backend requires a shared server-side token.
 
-Follow [the deployment guide](deploy/README.md) for an Oracle Always Free VM or another Linux host with Docker Compose. A hostname and a VM are needed for a public HTTPS deployment. The repository itself does not include a live host.
+Follow [the deployment guide](deploy/README.md) to connect the existing Render API and PostgreSQL services to the Vercel frontend. The repository itself does not include a live host.
 
 ## Verify
 
@@ -105,7 +105,7 @@ The full backend suite also requires PostgreSQL and the `DATABASE_READONLY_URL` 
 
 ## Security and limits
 
-Production API routes require a server held token. The UI uses signed, HTTP only sessions. Public signup creates explorer accounts that can access only their own practice replays; operational investigations remain restricted to configured team accounts. The judge shortcut is enabled only by the demo Compose overlay or an explicit deployment setting, and has the same scoped permissions. The database reader receives `SELECT` privileges only. Reports contain cryptographic signatures, while evidence, approval decisions, and run state remain on persistent volumes. The current deployment is single tenant and intended for a controlled pilot; see [the technical design](submission/round2/DESIGN.md) for limits before wider public use.
+Production API routes require a server held token. The UI uses signed, HTTP only sessions. Public signup creates explorer accounts that can access only their own practice replays; operational investigations remain restricted to configured team accounts. The judge shortcut is enabled only by the demo Compose overlay or an explicit deployment setting, and has the same scoped permissions. The database reader receives `SELECT` privileges only. Reports contain cryptographic signatures; completed cases and approval decisions persist in PostgreSQL, and stable signing keys come from environment secrets. The current deployment is single tenant and intended for a controlled pilot; see [the technical design](submission/round2/DESIGN.md) for limits before wider public use.
 
 ## Licence
 

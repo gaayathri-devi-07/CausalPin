@@ -1,6 +1,7 @@
 
 import base64
 import hashlib
+import os
 
 from pathlib import Path
 
@@ -23,6 +24,25 @@ class Ed25519Signer:
     """
 
     ALGORITHM = "Ed25519"
+
+    @staticmethod
+    def environment_key_pair() -> tuple[Ed25519PrivateKey, Ed25519PublicKey] | None:
+        """Load the stable deployment key pair without touching the filesystem."""
+        private_value = os.getenv("CAUSALPIN_SIGNING_PRIVATE_KEY_B64", "")
+        public_value = os.getenv("CAUSALPIN_SIGNING_PUBLIC_KEY_B64", "")
+        if not private_value and not public_value:
+            return None
+        if not private_value or not public_value:
+            raise ValueError("Both CAUSALPIN_SIGNING_*_KEY_B64 variables are required.")
+        private = serialization.load_pem_private_key(base64.b64decode(private_value, validate=True), password=None)
+        public = serialization.load_pem_public_key(base64.b64decode(public_value, validate=True))
+        if not isinstance(private, Ed25519PrivateKey) or not isinstance(public, Ed25519PublicKey):
+            raise TypeError("Configured signing keys must be Ed25519 PEM keys.")
+        expected = private.public_key().public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+        actual = public.public_bytes(serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+        if expected != actual:
+            raise ValueError("Configured signing keys do not match.")
+        return private, public
 
     @staticmethod
     def generate_key_pair(
@@ -85,8 +105,14 @@ class Ed25519Signer:
 
     @staticmethod
     def load_private_key(
-        private_key_path: str,
+        private_key_path: str | None,
     ) -> Ed25519PrivateKey:
+
+        if private_key_path is None:
+            pair = Ed25519Signer.environment_key_pair()
+            if pair is None:
+                raise ValueError("Signing keys are not configured.")
+            return pair[0]
 
         with Path(private_key_path).open("rb") as file:
             key = serialization.load_pem_private_key(
@@ -101,8 +127,14 @@ class Ed25519Signer:
 
     @staticmethod
     def load_public_key(
-        public_key_path: str,
+        public_key_path: str | None,
     ) -> Ed25519PublicKey:
+
+        if public_key_path is None:
+            pair = Ed25519Signer.environment_key_pair()
+            if pair is None:
+                raise ValueError("Signing keys are not configured.")
+            return pair[1]
 
         with Path(public_key_path).open("rb") as file:
             key = serialization.load_pem_public_key(file.read())
@@ -127,7 +159,7 @@ class Ed25519Signer:
     def sign_report(
         self,
         report: dict,
-        private_key_path: str,
+        private_key_path: str | None,
     ) -> dict:
 
         private_key = self.load_private_key(private_key_path)
@@ -152,7 +184,7 @@ class Ed25519Signer:
         self,
         report: dict,
         signature_data: dict,
-        public_key_path: str,
+        public_key_path: str | None,
     ) -> bool:
 
         if signature_data.get("algorithm") != self.ALGORITHM:

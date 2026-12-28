@@ -1,4 +1,6 @@
 
+import base64
+
 import pytest
 
 from backend.verification.app.signatures.canonicalization import (
@@ -25,6 +27,16 @@ def key_paths(tmp_path):
     )
 
     return private_key, public_key
+
+
+def test_environment_keys_survive_a_new_signer(monkeypatch, key_paths):
+    private_key, public_key = key_paths
+    monkeypatch.setenv("CAUSALPIN_SIGNING_PRIVATE_KEY_B64", base64.b64encode(private_key.read_bytes()).decode())
+    monkeypatch.setenv("CAUSALPIN_SIGNING_PUBLIC_KEY_B64", base64.b64encode(public_key.read_bytes()).decode())
+    report = {"run_id": "persisted", "status": "DIAGNOSED"}
+    signature = Ed25519Signer().sign_report(report, None)
+    assert Ed25519Signer().verify_report(report, signature, None)
+    assert not Ed25519Signer().verify_report({**report, "status": "changed"}, signature, None)
 
 
 def test_canonicalization_is_deterministic():

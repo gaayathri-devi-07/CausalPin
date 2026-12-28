@@ -83,18 +83,21 @@ class TrustGuardGatewayAdapter:
         self.report_bundle: dict | None = None
         self.memory_records = list(memory_records or [])
 
-        if keys_path is None:
-            keys_dir = key_dir()
+        if self.signer.environment_key_pair() is not None:
+            self.private_key_path = None
+            self.public_key_path = None
         else:
-            keys_dir = Path(keys_path)
-        keys_dir.mkdir(parents=True, exist_ok=True)
-        self.private_key_path = keys_dir / "member2_private.pem"
-        self.public_key_path = keys_dir / "member2_public.pem"
-        with _member2_services_lock:
-            if not self.private_key_path.exists() and not self.public_key_path.exists():
-                self.signer.generate_key_pair(str(self.private_key_path), str(self.public_key_path))
-            elif not self.private_key_path.exists() or not self.public_key_path.exists():
-                raise FileNotFoundError("Both Member 2 signing key files must exist together.")
+            if os.getenv("APP_ENV", "").lower() == "production":
+                raise ValueError("Production signing keys must be configured in the environment.")
+            keys_dir = Path(keys_path) if keys_path is not None else key_dir()
+            keys_dir.mkdir(parents=True, exist_ok=True)
+            self.private_key_path = keys_dir / "member2_private.pem"
+            self.public_key_path = keys_dir / "member2_public.pem"
+            with _member2_services_lock:
+                if not self.private_key_path.exists() and not self.public_key_path.exists():
+                    self.signer.generate_key_pair(str(self.private_key_path), str(self.public_key_path))
+                elif not self.private_key_path.exists() or not self.public_key_path.exists():
+                    raise FileNotFoundError("Both Member 2 signing key files must exist together.")
 
     def fetch_evidence(self, tool_name: str, params: dict) -> EvidenceResponse:
         with self._evidence_lock:
@@ -275,7 +278,7 @@ class TrustGuardGatewayAdapter:
         report_service = DiagnosisReportService(
             ledger=self.ledger,
             signer=self.signer,
-            private_key_path=str(self.private_key_path),
+            private_key_path=str(self.private_key_path) if self.private_key_path else None,
         )
         report_bundle = report_service.generate_report(
             proof_request=proof_request,
@@ -292,7 +295,7 @@ class TrustGuardGatewayAdapter:
         signature_valid = self.signer.verify_report(
             report=report,
             signature_data=signature,
-            public_key_path=str(self.public_key_path),
+            public_key_path=str(self.public_key_path) if self.public_key_path else None,
         )
         report_sha256 = hashlib.sha256(canonicalize_json(report)).hexdigest()
 

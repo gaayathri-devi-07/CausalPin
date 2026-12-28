@@ -29,8 +29,9 @@ services:
       APP_ENV: production
       BACKEND_API_TOKEN: ${BACKEND_API_TOKEN:?Set BACKEND_API_TOKEN in .env}
       CAUSALPIN_MASKING_KEY: ${CAUSALPIN_MASKING_KEY:?Set CAUSALPIN_MASKING_KEY in .env}
-      CAUSALPIN_DATA_DIR: /data
-      CAUSALPIN_KEY_DIR: /keys
+      DATABASE_URL: postgresql://causalpin_app:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres:5432/causalpin
+      CAUSALPIN_SIGNING_PRIVATE_KEY_B64: ${CAUSALPIN_SIGNING_PRIVATE_KEY_B64:?Set CAUSALPIN_SIGNING_PRIVATE_KEY_B64 in .env}
+      CAUSALPIN_SIGNING_PUBLIC_KEY_B64: ${CAUSALPIN_SIGNING_PUBLIC_KEY_B64:?Set CAUSALPIN_SIGNING_PUBLIC_KEY_B64 in .env}
       DATABASE_READONLY_URL: postgresql://causalpin_reader:${POSTGRES_READER_PASSWORD:?Set POSTGRES_READER_PASSWORD in .env}@postgres:5432/causalpin
       LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
       LLM_MODEL: ${LLM_MODEL:-}
@@ -38,9 +39,6 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MAX_TOKENS_PER_RUN: ${MAX_TOKENS_PER_RUN:-25000}
       MAX_TOOL_CALLS: ${MAX_TOOL_CALLS:-12}
-    volumes:
-      - run_data:/data
-      - signing_keys:/keys
     depends_on:
       postgres:
         condition: service_healthy
@@ -128,7 +126,5 @@ networks:
 
 volumes:
   postgres_data:
-  run_data:
-  signing_keys:
   caddy_data:
   caddy_config:

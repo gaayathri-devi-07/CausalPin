@@ -5,6 +5,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import uuid
 from datetime import datetime
 from typing import Any, Literal
@@ -19,8 +20,10 @@ from backend.investigation.gateway_client import BundleEvidenceGateway, TrustGua
 from backend.investigation.prompts import sanitize_untrusted_text
 from backend.investigation.scenario_logic import SCENARIOS
 from backend.paths import key_dir
+from backend.verification.app.signatures.ed25519_signer import Ed25519Signer
 
 from .store import RunStore
+from .postgres_store import PostgresRunStore
 from .diagnosis import build_diagnosis, render_markdown
 from .approval import build_approval_package, challenge_approval_package, render_approval_markdown
 
@@ -32,8 +35,12 @@ if _is_production:
         raise RuntimeError("BACKEND_API_TOKEN must have at least 32 characters in production.")
     if len(os.getenv("CAUSALPIN_MASKING_KEY", "")) < 32:
         raise RuntimeError("CAUSALPIN_MASKING_KEY must have at least 32 characters in production.")
+    if not os.getenv("DATABASE_URL"):
+        raise RuntimeError("DATABASE_URL is required for durable production storage.")
+    if Ed25519Signer.environment_key_pair() is None:
+        raise RuntimeError("Production Ed25519 signing keys are required.")
 
-store = RunStore()
+store = PostgresRunStore(os.environ["DATABASE_URL"]) if os.getenv("DATABASE_URL") else RunStore()
 app = FastAPI(
     title="CausalPin API",
     description="Incident intelligence with independent evidence verification and signing.",
@@ -42,13 +49,16 @@ app = FastAPI(
     redoc_url=None if _is_production else "/redoc",
     openapi_url=None if _is_production else "/openapi.json",
 )
+_allowed_origins = [origin.strip().rstrip("/") for origin in os.getenv("CORS_ALLOWED_ORIGINS", "").split(",") if origin.strip()]
 if not _is_production:
+    _allowed_origins.extend(["http://localhost:3000", "http://127.0.0.1:3000"])
+if _allowed_origins:
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=_allowed_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["content-type", "x-causalpin-token"],
     )
 
 
@@ -192,18 +202,23 @@ def _build_detail(
 def _run(raw_signal: dict[str, Any], mode: str, *, practice_fixture: bool = False) -> dict[str, Any]:
     run_id = str(uuid.uuid4())
     safe_signal = _sanitize_signal(raw_signal)
-    gateway = TrustGuardGatewayAdapter(
-        member2_gateway=(
-            BundleEvidenceGateway(safe_signal.get("evidence"))
-            if mode == "replay" and not practice_fixture else None
-        ),
-        storage_path=store.run_directory(run_id),
-        incident_id=run_id,
-        evidence_mode="replay" if mode == "replay" else mode,
-    )
-    result = run_investigation(safe_signal, gateway=gateway, mode=mode)
-    detail = _build_detail(run_id, safe_signal, result, gateway)
-    return store.save(run_id, detail)
+    scratch = store.run_directory(run_id)
+    try:
+        gateway = TrustGuardGatewayAdapter(
+            member2_gateway=(
+                BundleEvidenceGateway(safe_signal.get("evidence"))
+                if mode == "replay" and not practice_fixture else None
+            ),
+            storage_path=scratch,
+            incident_id=run_id,
+            evidence_mode="replay" if mode == "replay" else mode,
+        )
+        result = run_investigation(safe_signal, gateway=gateway, mode=mode)
+        detail = _build_detail(run_id, safe_signal, result, gateway)
+        return store.save(run_id, detail)
+    finally:
+        if isinstance(store, PostgresRunStore):
+            shutil.rmtree(scratch, ignore_errors=True)
 
 
 def _sanitize_signal(value: Any, field: str = "") -> Any:
@@ -228,7 +243,12 @@ def _sanitize_signal(value: Any, field: str = "") -> Any:
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+def health() -> Any:
+    if isinstance(store, PostgresRunStore):
+        try:
+            store.check()
+        except Exception:
+            return JSONResponse({"status": "unavailable", "service": "CausalPin API"}, status_code=503)
     return {"status": "healthy", "service": "CausalPin API"}
 
 
@@ -459,12 +479,10 @@ async def verify_stored_signature(run_id: str, request: Request) -> dict[str, An
     if isinstance(payload, dict) and payload:
         candidate_report = payload.get("report") if isinstance(payload.get("report"), dict) else payload
 
-    from backend.verification.app.signatures.ed25519_signer import Ed25519Signer
-
     valid = Ed25519Signer().verify_report(
         report=candidate_report,
         signature_data=signature,
-        public_key_path=str(key_dir() / "member2_public.pem"),
+        public_key_path=None if Ed25519Signer.environment_key_pair() else str(key_dir() / "member2_public.pem"),
     )
     response = {"signature_valid": valid}
     if not valid:

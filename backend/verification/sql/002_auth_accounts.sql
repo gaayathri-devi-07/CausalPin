@@ -36,6 +36,6 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'causalpin_auth')
 GRANT CONNECT ON DATABASE causalpin TO causalpin_auth;
 GRANT USAGE ON SCHEMA public TO causalpin_auth;
 GRANT SELECT, INSERT ON public.auth_accounts TO causalpin_auth;
-GRANT SELECT, INSERT ON public.auth_practice_runs TO causalpin_auth;
+GRANT SELECT, INSERT, DELETE ON public.auth_practice_runs TO causalpin_auth;
 REVOKE ALL ON public.auth_accounts FROM causalpin_reader;
 REVOKE ALL ON public.auth_practice_runs FROM causalpin_reader;

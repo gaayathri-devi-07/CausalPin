@@ -32,8 +32,8 @@ ledger = EvidenceLedger(
 collector = EvidenceCollector()
 signer = Ed25519Signer()
 
-PRIVATE_KEY_PATH = "backend/verification/keys/private_key.pem"
-PUBLIC_KEY_PATH = "backend/verification/keys/public_key.pem"
+PRIVATE_KEY_PATH = None if Ed25519Signer.environment_key_pair() else "backend/verification/keys/private_key.pem"
+PUBLIC_KEY_PATH = None if Ed25519Signer.environment_key_pair() else "backend/verification/keys/public_key.pem"
 
 
 def get_report_service():
