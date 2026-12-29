@@ -82,13 +82,13 @@ canvas.setFillColor(colors.HexColor("#77E1E2"))
 canvas.setFont("Helvetica-Bold", 11)
 canvas.drawString(42, 478, "SHAASTRA 2027  /  FEDEX  /  ROUND 2")
 para("Evidence to<br/>decision.", 42, 445, 400, 49, 54, WHITE, True)
-para("A real incident investigation that proposes a cited change and leaves the decision with a human.", 42, 303, 375, 19, 27, colors.HexColor("#DCE8F7"))
+para("An observed investigation of synthetic source records that proposes a cited change and leaves the decision with a human.", 42, 303, 375, 19, 27, colors.HexColor("#DCE8F7"))
 canvas.setFillColor(colors.HexColor("#8BD9E1"))
 canvas.roundRect(42, 88, 340, 48, 8, fill=1, stroke=0)
 canvas.setFillColor(NAVY)
 canvas.setFont("Helvetica-Bold", 14)
 canvas.drawCentredString(212, 106, "OBSERVE  →  RECOMMEND  →  REVIEW")
-shot("round2-diagnosis.png", 437, 105, 480, 300)
+shot("round2-live-case-4.png", 437, 105, 480, 300)
 canvas.showPage()
 
 # 2. Problem
@@ -101,13 +101,13 @@ para("CausalPin follows Observe → Detect → Investigate → Diagnose → Reco
 canvas.showPage()
 
 # 3. Operational path
-base(3, "Executed work, retrieved evidence")
-para("The local orders platform is independent from the investigator. Its fault is operator controlled.", 42, 422, 835, 18, 26, MUTED)
+base(3, "A hosted dataset with traceable origins")
+para("Judge entry opens PostgreSQL-backed observed cases. Each hosted case and source event is marked synthetic.", 42, 422, 835, 18, 26, MUTED)
 cards = [
-    (42, "50 source orders", "Real rows in PostgreSQL"),
-    (265, "Healthy rollup", "Aggregation succeeds"),
-    (488, "Config mismatch", "Operator changes one field"),
-    (711, "Failed query", "Telemetry creates an alert"),
+    (42, "2,400 orders", "Five regions, 14 days"),
+    (265, "15 source events", "Time-stamped records"),
+    (488, "Four signals", "Three diagnosed cases"),
+    (711, "One unknown", "Missing evidence stays inconclusive"),
 ]
 for x, title, detail in cards:
     card(x, 224, 206, 130, title, detail)
@@ -115,7 +115,7 @@ canvas.setStrokeColor(TEAL)
 canvas.setLineWidth(2)
 for x in (252, 475, 698):
     canvas.line(x, 288, x + 12, 288)
-para("The agent reads only through <b>causalpin_reader</b>. It does not receive the expected answer or hold the operator credential.", 42, 185, 835, 18, 26, NAVY)
+para("Schema drift reproduces a PostgreSQL undefined-column error against generated orders. Carrier and cold-chain events are simulated; no FedEx or customer data is used.", 42, 185, 835, 17, 24, NAVY)
 canvas.showPage()
 
 # 4. Diagnosis
@@ -123,12 +123,12 @@ base(4, "A cause linked to source records")
 para("The same trace contains a failed source query, then a stale downstream API summary.", 42, 424, 300, 18, 26, INK, True)
 para("The correlator requires two distinct events, increasing timestamps, a shared trace ID, and a declared dependency. Unsupported claims stay inconclusive.", 42, 343, 300, 15, 22, MUTED)
 para("72% diagnostic confidence<br/><b>0 external model calls</b>", 42, 196, 300, 17, 26, TEAL)
-shot("round2-evidence.png", 380, 86, 530, 330)
+shot("round2-live-case-4.png", 380, 86, 530, 330)
 canvas.showPage()
 
 # 5. Decision package
 base(5, "A specific, non-executing proposal")
-para("The source event names <b>public.sandbox_config.amount_column</b> and the missing selected column.", 42, 418, 300, 17, 25, INK)
+para("In the separate local Docker demo, the source event names <b>public.sandbox_config.amount_column</b> and the missing selected column.", 42, 418, 300, 16, 23, INK)
 para("CausalPin cites the evidence, labels the reported location unverified, and provides risk, validation, and rollback beside the action.", 42, 310, 300, 15, 22, MUTED)
 para("Execution status: <b>NOT APPLIED</b>", 42, 164, 300, 17, 25, TEAL)
 shot("round2-approval.png", 380, 86, 530, 330)
@@ -163,8 +163,8 @@ canvas.setFillColor(colors.HexColor("#8BD9E1"))
 canvas.setFont("Helvetica-Bold", 11)
 canvas.drawString(42, 484, "WORKING ROUND 2 SUBMISSION")
 para("Cause, with proof.<br/>Change, with a gate.", 42, 451, 785, 42, 50, WHITE, True)
-para("Run the operational demo with Docker Compose and `python scripts/demo_platform.py demo`. Open the newest investigation to inspect its cited approval package and evidence challenge.", 42, 315, 790, 18, 26, colors.HexColor("#DCE8F7"))
-para("Controlled single-tenant pilot. Wider release requires tenant isolation, retention and load controls, and a formal accessibility audit.", 42, 200, 790, 15, 22, colors.HexColor("#C0CDE1"))
+para("Visit causalpin.vercel.app and choose 'Explore as a judge'. Inspect the four hosted synthetic observed cases, including the intentionally inconclusive inventory case.", 42, 315, 790, 18, 26, colors.HexColor("#DCE8F7"))
+para("The separate Docker demo exercises a local 50-order platform. Wider release needs tenant isolation, retention and load controls, and a formal accessibility audit.", 42, 200, 790, 15, 22, colors.HexColor("#C0CDE1"))
 canvas.setFillColor(colors.HexColor("#8BD9E1"))
 canvas.setFont("Helvetica-Bold", 12)
 canvas.drawString(42, 70, "github.com/gaayathri-devi-07/CausalPin")

@@ -1,274 +1,211 @@
-﻿1
-00:00:00,104 --> 00:00:02,904
-An alert tells a team something is wrong.
+1
+00:00:00,000 --> 00:00:02,331
+A familiar incident begins with an alert.
 
 2
-00:00:03,601 --> 00:00:06,319
-It rarely explains what failed first.
+00:00:02,331 --> 00:00:09,549
+It tells an operations team that a dashboard is stale, or that tracking has slowed, but it does not identify the first failure.
 
 3
-00:00:07,011 --> 00:00:13,371
-CausalPin follows the evidence from the signal to a
-causal diagnosis, then prepares a human
+00:00:09,549 --> 00:00:17,166
+CausalPin investigates the chain of evidence, prepares a specific recommendation, and leaves the final decision with a human reviewer.
 
 4
-00:00:13,084 --> 00:00:14,023
-decision.
+00:00:18,380 --> 00:00:22,924
+The public application has a real sign-in flow and a one-click judge entry.
 
 5
-00:00:18,087 --> 00:00:23,167
-For this Round Two demonstration, a separate order
-platform first processed fifty source
+00:00:22,924 --> 00:00:27,225
+An explorer can create an account and see only their own practice runs.
 
 6
-00:00:22,878 --> 00:00:27,758
-orders successfully. An operator changed one
-configuration field.
+00:00:27,225 --> 00:00:34,253
+The judge entry opens prepared evaluation cases, without requiring a password or access to another user's workspace.
 
 7
-00:00:28,298 --> 00:00:32,049
-Its next aggregation query really failed in
-PostgreSQL.
+00:00:34,253 --> 00:00:39,585
+This is the actual deployed interface, connected to its backend and PostgreSQL database.
 
 8
-00:00:33,088 --> 00:00:36,858
-The failed execution produced timestamped
-operational events.
+00:00:40,866 --> 00:00:45,201
+For Round Two, we added a reproducible synthetic operational dataset.
 
 9
-00:00:37,452 --> 00:00:42,684
-The agent received an alert and retrieved these
-records through its read-only database account.
+00:00:45,201 --> 00:00:55,001
+It contains two thousand four hundred generated orders across five regions and fourteen days, fifteen time-stamped source events, and four incident signals.
 
 10
-00:00:43,195 --> 00:00:47,091
-It did not receive a predefined root cause or a
-scenario answer.
+00:00:55,001 --> 00:00:59,461
+These records live in PostgreSQL, and the app labels them as synthetic.
 
 11
-00:00:48,098 --> 00:00:52,702
-Each source record has a reference, time and trace
-identifier.
+00:00:59,461 --> 00:01:02,226
+They are not FedEx data or customer records.
 
 12
-00:00:53,336 --> 00:00:59,049
-CausalPin links the source error to the later stale
-API event only when both belong to the
+00:01:03,514 --> 00:01:05,461
+Consider the stale order summary.
 
 13
-00:00:58,762 --> 00:01:02,029
-same operation and the dependency is declared.
+00:01:05,461 --> 00:01:09,059
+A configured source column no longer matches the order table.
 
 14
-00:01:03,092 --> 00:01:08,743
-The reasoning trace shows how the signal was
-triaged, which specialist ran, which evidence
+00:01:09,059 --> 00:01:18,083
+To prove the failure, the seed workflow executes an aggregation against those generated PostgreSQL rows and records the resulting undefined-column error.
 
 15
-00:01:08,455 --> 00:01:11,860
-was retrieved, and which claim survived
-verification.
+00:01:18,083 --> 00:01:24,631
+CausalPin retrieves that source evidence in observed mode; the expected diagnosis is not inserted as an answer.
 
 16
-00:01:12,400 --> 00:01:17,072
-Reviewers can inspect the steps instead of accepting
-a black box conclusion.
+00:01:25,908 --> 00:01:32,035
+The investigator links the failed aggregation to later skipped publishing and a stale dashboard summary.
 
 17
-00:01:18,086 --> 00:01:23,075
-The source event preceded the downstream symptom,
-and their dependency supports a causal
+00:01:32,035 --> 00:01:39,223
+A causal link requires two distinct records, increasing event times, the same trace identifier, and a declared dependency.
 
 18
-00:01:22,786 --> 00:01:27,457
-hypothesis. The diagnosis reports seventy two
-percent confidence.
+00:01:39,223 --> 00:01:44,761
+The result is a diagnosed case with cited evidence and a seventy-two percent confidence score.
 
 19
-00:01:27,970 --> 00:01:32,102
-It does not pretend that timing alone proves every
-possible mechanism.
+00:01:44,761 --> 00:01:47,117
+A score alone is never treated as proof.
 
 20
-00:01:33,099 --> 00:01:35,503
-Round Two adds the decision layer.
+00:01:48,394 --> 00:01:53,605
+A second case models a carrier API returning HTTP four twenty-nine during a tracking burst.
 
 21
-00:01:36,132 --> 00:01:42,708
-The package collects the verified cause, cited
-evidence, affected component, proposed change,
+00:01:53,605 --> 00:01:58,243
+Retry budget exhaustion is followed by a growing queue and stale shipment status.
 
 22
-00:01:42,575 --> 00:01:46,930
-risks, validation and rollback in one
-reviewer-facing brief.
+00:01:58,243 --> 00:02:03,511
+These events and metrics are simulated, and they are marked as such in their source records.
 
 23
-00:01:48,086 --> 00:01:51,580
-Here the failed query selected a column that does
-not exist.
+00:02:03,511 --> 00:02:09,753
+The point is to test whether CausalPin can trace a different failure pattern through the same evidence rules.
 
 24
-00:01:52,099 --> 00:01:56,833
-The recommendation points to the source-reported
-configuration field and asks an engineer
+00:02:11,025 --> 00:02:15,131
+In the cold-chain case, a telemetry gateway stops uploading readings.
 
 25
-00:01:56,545 --> 00:01:58,900
-to compare it with the last healthy schema.
+00:02:15,131 --> 00:02:18,941
+The evaluator does not claim that temperature went out of range.
 
 26
-00:01:59,449 --> 00:02:02,061
-The location remains marked unverified.
+00:02:18,941 --> 00:02:24,119
+Instead, the missing readings delay evaluation and send the shipment for manual review.
 
 27
-00:02:03,094 --> 00:02:06,600
-A useful recommendation also says what could go
-wrong.
+00:02:24,119 --> 00:02:30,904
+This distinction matters: a gap in monitoring is a reason to investigate, not evidence that an excursion happened.
 
 28
-00:02:07,194 --> 00:02:12,699
-Changing a pipeline can omit records, duplicate
-them, or replay the wrong window.
+00:02:32,182 --> 00:02:34,774
+The fourth signal is deliberately incomplete.
 
 29
-00:02:13,326 --> 00:02:17,027
-Those consequences are shown beside the proposed
-change.
+00:02:34,774 --> 00:02:40,763
+Inventory sync stopped reporting, but there is no downstream record to connect to its missing heartbeat.
 
 30
-00:02:18,100 --> 00:02:24,351
-The validation plan calls for an isolated run and
-reconciliation of row counts, freshness
+00:02:40,763 --> 00:02:45,197
+CausalPin returns an inconclusive outcome rather than inventing a root cause.
 
 31
-00:02:24,064 --> 00:02:27,516
-and downstream outputs against a known good window.
+00:02:45,197 --> 00:02:52,338
+For reviewers, that is a useful result: it names the evidence gap and keeps an unsupported change out of the approval queue.
 
 32
-00:02:28,227 --> 00:02:31,927
-An approval is not a substitute for that engineering
-check.
+00:02:53,611 --> 00:02:56,749
+There is also a separate local Docker demonstration.
 
 33
-00:02:33,104 --> 00:02:39,831
-If a later change fails, the rollback plan restores
-the last verified configuration and limits
+00:02:56,749 --> 00:03:04,532
+Its order platform starts with fifty source orders, runs a healthy aggregation, then an operator changes one configuration field.
 
 34
-00:02:39,545 --> 00:02:46,357
-replay to the affected window. The platform and
-investigator remain separate throughout this
+00:03:04,532 --> 00:03:09,178
+The next PostgreSQL query fails, and the platform emits the resulting events.
 
 35
-00:02:46,071 --> 00:02:46,846
-review.
+00:03:09,178 --> 00:03:15,816
+This local demo is distinct from the larger hosted synthetic dataset, and neither contains real customer data.
 
 36
-00:02:48,096 --> 00:02:53,130
-Each proposed action carries evidence identifiers
-from this investigation.
+00:03:17,097 --> 00:03:20,050
+Round Two adds a reviewer-facing action package.
 
 37
-00:02:53,723 --> 00:02:59,133
-The viewer can jump to the corresponding source
-records, rather than relying on a generic
+00:03:20,050 --> 00:03:27,432
+It includes the proposed change, evidence identifiers, affected component, risks, validation steps, and a rollback path.
 
 38
-00:02:58,845 --> 00:03:02,051
-explanation or an uncited model assertion.
+00:03:27,432 --> 00:03:36,782
+In the local schema-drift example, the configuration location is identified by the source event and still marked unverified until an engineer checks it.
 
 39
-00:03:03,098 --> 00:03:05,885
-CausalPin includes an evidence challenge.
+00:03:36,782 --> 00:03:40,043
+The application does not execute the proposed change.
 
 40
-00:03:06,546 --> 00:03:12,343
-A reviewer can temporarily withhold a cited record
-to ask whether the action still has enough
+00:03:41,327 --> 00:03:46,830
+A reviewer can challenge a recommendation by withholding one cited record in a read-only preview.
 
 41
-00:03:12,056 --> 00:03:16,999
-support. This preview never changes the stored
-investigation.
+00:03:46,830 --> 00:03:51,935
+The preview shows which action loses support, while the stored investigation stays intact.
 
 42
-00:03:18,095 --> 00:03:23,670
-In this case, withholding one of the two cited
-records makes the recommendation lose support.
+00:03:51,935 --> 00:03:56,473
+This makes evidence dependency visible in a way that a confidence number cannot.
 
 43
-00:03:24,305 --> 00:03:30,090
-That is a clearer statement of dependency than a
-confidence number alone, and gives reviewers
+00:03:56,473 --> 00:04:01,579
+A reviewer can then approve, reject, or request more investigation with a recorded reason.
 
 44
-00:03:29,802 --> 00:03:32,001
-a reason to investigate further.
+00:04:02,849 --> 00:04:06,686
+The architecture separates the investigator from its verifier.
 
 45
-00:03:33,104 --> 00:03:39,845
-An incident commander or QA reviewer can approve,
-reject, or request more investigation,
+00:04:06,686 --> 00:04:10,151
+Source access uses a restricted read-only database role.
 
 46
-00:03:39,830 --> 00:03:46,194
-with a recorded reason. Auditors may inspect the
-package but cannot make the decision.
+00:04:10,151 --> 00:04:13,679
+The gateway validates queries and masks sensitive values.
 
 47
-00:03:48,093 --> 00:03:53,102
-The decision record is write-once and includes the
-actor, time and package hash.
+00:04:13,679 --> 00:04:17,887
+Reports are signed, and authorization gates who can make a decision.
 
 48
-00:03:53,668 --> 00:03:56,893
-Even an approval is labelled approved, not applied.
+00:04:17,887 --> 00:04:24,633
+Even an approved recommendation remains unapplied; there is no remediation endpoint hidden behind the button.
 
 49
-00:03:57,503 --> 00:04:02,027
-CausalPin has no endpoint that executes the proposed
-operational change.
+00:04:24,633 --> 00:04:27,541
+The observed cases need no external model call.
 
 50
-00:04:03,096 --> 00:04:08,835
-Teams can download the package as structured JSON
-for workflow integration or Markdown for
+00:04:28,951 --> 00:04:34,914
+Open causalpin dot vercel dot app, choose Explore as a judge, and inspect the four hosted cases.
 
 51
-00:04:08,548 --> 00:04:15,567
-human review. Both formats describe the same
-evidence, risk, validation, rollback
+00:04:34,914 --> 00:04:42,120
+Start with schema drift, then compare carrier throttling, cold-chain telemetry, and the inconclusive inventory case.
 
 52
-00:04:15,279 --> 00:04:16,980
-and execution boundary.
+00:04:42,120 --> 00:04:45,164
+The public dataset is synthetic and reproducible.
 
 53
-00:04:18,083 --> 00:04:24,283
-The application adds a guarded API proxy, role-based
-sessions, sensitive-data masking, query
-
-54
-00:04:23,994 --> 00:04:28,819
-validation, signed reports, automated tests and
-keyboard-visible controls.
-
-55
-00:04:29,307 --> 00:04:32,111
-Observed mode needs no external model call.
-
-56
-00:04:33,080 --> 00:04:37,263
-This is a working single-tenant pilot on real
-executed sandbox telemetry.
-
-57
-00:04:37,725 --> 00:04:43,289
-Production use at wider scale still needs tenant
-isolation, retention controls, load testing
-
-58
-00:04:42,999 --> 00:04:47,183
-and a formal accessibility review. The core decision
-stays human.
+00:04:45,164 --> 00:04:54,916
+CausalPin is a working single-tenant pilot; broader release still needs tenant isolation, retention controls, load testing, and a formal accessibility audit.

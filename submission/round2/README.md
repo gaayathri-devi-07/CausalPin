@@ -13,7 +13,7 @@ CausalPin extends the Round 1 diagnosis with evidence-grounded remediation advic
 | Technical design | [`DESIGN.md`](DESIGN.md) and `technical-design.pdf` (maximum four pages) |
 | Evaluator presentation | [`CausalPin-Round2-Presentation.pdf`](CausalPin-Round2-Presentation.pdf) |
 | Usage declaration | [`USAGE.md`](USAGE.md) |
-| Narrated Round 2 walkthrough | [`assets/demo/round2-walkthrough.mp4`](../../assets/demo/round2-walkthrough.mp4) (4 minutes 48 seconds), with scene captions, embedded subtitles, and separate [`SRT`](../../assets/demo/round2-walkthrough.srt) |
+| Narrated Round 2 walkthrough | [`assets/demo/round2-walkthrough.mp4`](../../assets/demo/round2-walkthrough.mp4) (4 minutes 56 seconds), with Indian English narration, scene captions, embedded subtitles, separate [`SRT`](../../assets/demo/round2-walkthrough.srt), and the [`narration script`](../../assets/demo/round2-narration-script.md) |
 
 ## Reproduce the live Round 2 path
 

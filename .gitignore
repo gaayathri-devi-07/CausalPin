@@ -30,5 +30,6 @@ frontend/.env*
 .DS_Store
 *.log
 assets/demo/work/
+assets/demo/round2-video-work/
 brag-output/
 .vercel/
