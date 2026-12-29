@@ -92,10 +92,12 @@ export function ThreeVisual({
   kind,
   unsettled = false,
   appearance = "auto",
+  still = false,
 }: {
   kind: VisualKind;
   unsettled?: boolean;
   appearance?: "auto" | "dark";
+  still?: boolean;
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const labelsRef = useRef(new Map<string, HTMLDivElement>());
@@ -288,12 +290,14 @@ export function ThreeVisual({
         new THREE.SphereGeometry(edge.fault ? 0.055 : 0.04, 12, 12),
         pulseMaterial,
       );
+      const offset = (index * 0.19) % 1;
+      pulse.position.copy(curve.getPoint(offset));
       root.add(pulse);
       pulses.push({
         mesh: pulse,
         curve,
         speed: edge.speed,
-        offset: (index * 0.19) % 1,
+        offset,
       });
     }
 
@@ -367,18 +371,8 @@ export function ThreeVisual({
     };
     host.addEventListener("pointermove", onPointerMove);
 
-    const resizeObserver = new ResizeObserver((entries) => {
-      const bounds = entries[0]?.contentRect;
-      if (!bounds || !bounds.width || !bounds.height) return;
-      renderer.setSize(bounds.width, bounds.height, false);
-      camera.aspect = bounds.width / bounds.height;
-      camera.updateProjectionMatrix();
-    });
-    resizeObserver.observe(host);
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
+    const reducedMotion =
+      still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const clock = new THREE.Clock();
     let visible = false;
     let frame = 0;
@@ -423,6 +417,16 @@ export function ThreeVisual({
       else frame = 0;
     };
 
+    const resizeObserver = new ResizeObserver((entries) => {
+      const bounds = entries[0]?.contentRect;
+      if (!bounds || !bounds.width || !bounds.height) return;
+      renderer.setSize(bounds.width, bounds.height, false);
+      camera.aspect = bounds.width / bounds.height;
+      camera.updateProjectionMatrix();
+      if (visible && reducedMotion) animate();
+    });
+    resizeObserver.observe(host);
+
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       if (visible && frame === 0) frame = window.requestAnimationFrame(animate);
@@ -455,13 +459,17 @@ export function ThreeVisual({
       renderer.domElement.remove();
       nodeLabelRefs.clear();
     };
-  }, [kind, visualTheme, unsettled]);
+  }, [kind, visualTheme, unsettled, still]);
 
   return (
     <div
       ref={hostRef}
       className={`three-visual topology-${kind} ${visualTheme === "light" ? "theme-light" : "theme-dark"}`}
-      aria-label="Illustrative animated service topology"
+      aria-label={
+        still
+          ? "Illustrative service topology"
+          : "Illustrative animated service topology"
+      }
     >
       {topologyNodes.map((node) => (
         <div

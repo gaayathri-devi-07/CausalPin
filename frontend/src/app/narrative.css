@@ -25,7 +25,11 @@
   );
 }
 .narrative-root .wordmark {
-  color: var(--n-ink);
+  color: #f7fbff;
+}
+.narrative-root .wordmark-mark {
+  border-color: #b7f0df88;
+  color: #b7f0df;
 }
 .narrative-skip {
   position: fixed;
@@ -54,6 +58,19 @@
   border-bottom: 1px solid #ffffff13;
   background: #070b12bd;
   backdrop-filter: blur(20px);
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+.narrative-header.is-hidden {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+.narrative-header:focus-within {
+  transform: none;
+  opacity: 1;
+  pointer-events: auto;
 }
 .narrative-header-note {
   display: flex;
@@ -161,6 +178,9 @@
   position: relative;
   z-index: 4;
   width: min(620px, 54%);
+}
+.narrative-hero .narrative-copy {
+  width: min(820px, 82%);
 }
 .narrative-eyebrow {
   margin: 0 0 23px;
@@ -724,6 +744,9 @@
     padding: 100px 23px 55px;
   }
   .narrative-copy {
+    width: 100%;
+  }
+  .narrative-hero .narrative-copy {
     width: 100%;
   }
   .narrative-copy h1,

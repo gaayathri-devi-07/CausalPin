@@ -25,9 +25,41 @@ const steps = [
 
 export function StoryLanding() {
   const rootRef = useRef<HTMLElement>(null);
+  const pointerYRef = useRef(Number.POSITIVE_INFINITY);
   const [active, setActive] = useState(0);
   const [user, setUser] = useState(false);
   const [judgeReady, setJudgeReady] = useState(false);
+  const [headerHidden, setHeaderHidden] = useState(false);
+
+  useEffect(() => {
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const updateHeader = () => {
+      setHeaderHidden(
+        finePointer.matches &&
+          window.scrollY > 72 &&
+          pointerYRef.current > 76 &&
+          !document.activeElement?.closest(".narrative-header"),
+      );
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      pointerYRef.current = event.clientY;
+      updateHeader();
+    };
+    const onPointerLeave = () => {
+      pointerYRef.current = Number.POSITIVE_INFINITY;
+      updateHeader();
+    };
+    window.addEventListener("scroll", updateHeader, { passive: true });
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("pointerleave", onPointerLeave);
+    finePointer.addEventListener("change", updateHeader);
+    return () => {
+      window.removeEventListener("scroll", updateHeader);
+      window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("pointerleave", onPointerLeave);
+      finePointer.removeEventListener("change", updateHeader);
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -78,35 +110,6 @@ export function StoryLanding() {
         );
       });
       if (reduceMotion) return;
-      gsap.to(".story-portal", {
-        scale: 2.7,
-        xPercent: -16,
-        rotateY: -18,
-        opacity: 0,
-        ease: "none",
-        scrollTrigger: {
-          trigger: "#story-signal",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-      gsap.fromTo(
-        ".cause-map",
-        { scale: 0.55, rotateY: 25, opacity: 0 },
-        {
-          scale: 1,
-          rotateY: 0,
-          opacity: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "#story-chain",
-            start: "top bottom",
-            end: "top 20%",
-            scrub: 1,
-          },
-        },
-      );
       gsap.fromTo(
         ".evidence-stack",
         { y: 100, rotateX: 22 },
@@ -136,7 +139,10 @@ export function StoryLanding() {
       <a className="narrative-skip" href="#story-plan">
         Skip the story
       </a>
-      <header className="narrative-header">
+      <header
+        className={`narrative-header${headerHidden ? " is-hidden" : ""}`}
+        onFocusCapture={() => setHeaderHidden(false)}
+      >
         <Link href="/" className="wordmark">
           <span className="wordmark-mark">C</span>CausalPin
         </Link>
@@ -194,36 +200,6 @@ export function StoryLanding() {
             </a>
           </div>
         </div>
-        <div
-          className="story-portal"
-          aria-label="Illustration of an alert becoming an investigation"
-        >
-          <div className="portal-halo" />
-          <div className="portal-shell">
-            <div className="portal-top">
-              <span>
-                <i /> LIVE SIGNAL
-              </span>
-              <span>09:42:17</span>
-            </div>
-            <div className="portal-alert">
-              <span className="portal-icon">!</span>
-              <div>
-                <small>ORDERS PLATFORM</small>
-                <strong>Order data is 27 minutes behind</strong>
-                <span>Customers may see outdated availability.</span>
-              </div>
-            </div>
-            <div className="portal-thread">
-              <span />
-              <span />
-              <span />
-            </div>
-            <div className="portal-bottom">
-              One symptom. Several possible causes. <ArrowRight size={14} />
-            </div>
-          </div>
-        </div>
         <div className="narrative-scroll-note">
           SCROLL TO FOLLOW THE SIGNAL <ArrowDown size={15} />
         </div>
@@ -247,7 +223,7 @@ export function StoryLanding() {
           </div>
         </div>
         <div className="cause-map">
-          <ThreeVisual kind="lattice" appearance="dark" />
+          <ThreeVisual kind="lattice" appearance="dark" still />
           <div className="cause-map-caption">
             <span className="map-pulse" /> A failure chain, made visible
           </div>
