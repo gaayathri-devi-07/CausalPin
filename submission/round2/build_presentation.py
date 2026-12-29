@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "submission" / "round2" / "CausalPin-Round2-Presentation.pdf"
 ASSETS = ROOT / "assets" / "demo"
 W, H = 960, 540
+TOTAL = 9
 NAVY = colors.HexColor("#111B34")
 BLUE = colors.HexColor("#253E74")
 TEAL = colors.HexColor("#087F8C")
@@ -52,7 +53,7 @@ def base(number, title, kicker="SHAASTRA 2027  /  ROUND 2"):
     canvas.setFont("Helvetica", 9)
     canvas.setFillColor(MUTED)
     canvas.drawString(42, 23, "CAUSALPIN  |  Evidence to decision")
-    canvas.drawRightString(W - 42, 23, f"{number:02d} / 08")
+    canvas.drawRightString(W - 42, 23, f"{number:02d} / {TOTAL:02d}")
 
 
 def shot(name, x, y, width, height):
@@ -141,8 +142,21 @@ para("The stored run never changes. This makes a recommendation's evidence depen
 shot("round2-challenge.png", 380, 86, 530, 330)
 canvas.showPage()
 
-# 7. Evaluation criteria
-base(7, "Built for all six judging criteria")
+# 7. Architecture and method
+base(7, "A modular path from signal to approval")
+para("The investigator reads source records; an independent verifier checks what it claims.", 42, 422, 835, 18, 26, MUTED)
+card(42, 205, 275, 175, "SIGNAL + TRIAGE", "An alert, webhook or JSON bundle starts a run. Reusable playbooks select specialists and evidence tools.")
+card(343, 205, 275, 175, "EVIDENCE + CAUSE", "A bounded gateway retrieves records. Correlation checks trace, time and declared dependency.")
+card(644, 205, 275, 175, "VERIFY + REVIEW", "TrustGuard verifies provenance, signs the report and prepares a non-executing human decision.")
+canvas.setStrokeColor(TEAL)
+canvas.setLineWidth(2)
+for x in (325, 626):
+    canvas.line(x, 292, x + 10, 292)
+para("Read-only source role  |  PostgreSQL run store  |  Account-scoped explorer access", 42, 165, 835, 16, 23, NAVY, True)
+canvas.showPage()
+
+# 8. Evaluation criteria
+base(8, "Built for all six judging criteria")
 criteria = [
     ("CODE QUALITY", "Separated packages, typed contracts, versioned approval schema."),
     ("SECURITY", "Read-only DB role, SQL validation, role gate, masking, signed reports."),
@@ -156,7 +170,7 @@ for index, (label, body) in enumerate(criteria):
     card(42 + col * 452, 287 - row * 116, 426, 104, label, body)
 canvas.showPage()
 
-# 8. Close
+# 9. Close
 canvas.setFillColor(NAVY)
 canvas.rect(0, 0, W, H, fill=1, stroke=0)
 canvas.setFillColor(colors.HexColor("#8BD9E1"))
