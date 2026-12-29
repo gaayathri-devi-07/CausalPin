@@ -18,7 +18,7 @@ import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import { CustomSelect } from "@/components/custom-select";
 import {
   api,
-  formatInvestigationMode,
+  formatInvestigationSource,
   type InvestigationListItem,
 } from "@/lib/api";
 
@@ -269,7 +269,7 @@ export default function HistoryPage() {
                     </td>
                     <td>
                       <span className="mode-pill">
-                        {formatInvestigationMode(run.mode)}
+                        {formatInvestigationSource(run)}
                       </span>
                     </td>
                     <td>

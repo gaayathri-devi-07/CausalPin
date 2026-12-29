@@ -14,7 +14,14 @@ export type InvestigationListItem = {
   signature_valid: boolean;
   approval_status?: string;
   mode?: string | null;
+  data_origin?: string | null;
 };
+
+export function formatInvestigationSource(run: InvestigationListItem): string {
+  return run.data_origin === "synthetic" && run.mode === "observed"
+    ? "Synthetic observed"
+    : formatInvestigationMode(run.mode);
+}
 
 export function formatInvestigationMode(mode?: string | null): string {
   switch (mode?.toLowerCase()) {

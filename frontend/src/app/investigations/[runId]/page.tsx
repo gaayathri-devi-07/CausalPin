@@ -319,6 +319,16 @@ function InvestigationContent() {
       </header>
 
       <div className="detail-content">
+        {detail.incident.data_origin === "synthetic" && (
+          <div
+            className="mb-6 rounded-lg border border-sky-300 bg-sky-50 p-4 text-sm text-sky-950"
+            role="note"
+          >
+            <strong>Synthetic operational data.</strong> This case was generated
+            for evaluation. Its source events are stored in PostgreSQL and
+            investigated in observed mode; it contains no customer records.
+          </div>
+        )}
         {partialError && (
           <div
             className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"

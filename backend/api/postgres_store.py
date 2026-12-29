@@ -78,6 +78,7 @@ class PostgresRunStore(RunStore):
                 "signature_valid": detail.get("signature_valid", False),
                 "approval_status": decision["status"] if decision else detail.get("approval_package", {}).get("approval", {}).get("status", "NOT_AVAILABLE"),
                 "mode": (detail.get("usage") or {}).get("exact_mode"),
+                "data_origin": (detail.get("incident") or {}).get("data_origin"),
             })
         return items
 

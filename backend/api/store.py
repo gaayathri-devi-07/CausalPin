@@ -97,6 +97,7 @@ class RunStore:
                     "signature_valid": detail.get("signature_valid", False),
                     "approval_status": approval_status,
                     "mode": (detail.get("usage") or {}).get("exact_mode"),
+                    "data_origin": (detail.get("incident") or {}).get("data_origin"),
                 })
         return sorted(items, key=lambda item: item["created_at"], reverse=True)
 

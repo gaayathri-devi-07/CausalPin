@@ -23,7 +23,7 @@ import {
 import { OfflinePanel, useAPIStatus } from "@/components/api-status";
 import {
   api,
-  formatInvestigationMode,
+  formatInvestigationSource,
   type InvestigationListItem,
 } from "@/lib/api";
 import { useSessionUser } from "@/lib/use-session-user";
@@ -299,7 +299,7 @@ function DashboardContent() {
                   {run.status.replaceAll("_", " ")}
                 </span>
                 <span className="mode-pill">
-                  {formatInvestigationMode(run.mode)}
+                  {formatInvestigationSource(run)}
                 </span>
                 <span className="run-confidence">
                   {Math.round(run.confidence * 100)}%<small>confidence</small>

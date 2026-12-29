@@ -4,7 +4,7 @@
 
 **Evidence first incident intelligence for data platforms.** CausalPin turns an operational signal into an explainable diagnosis, a scoped remediation recommendation, and a decision package for a human engineer. Its investigator reads source evidence; an independent verifier checks provenance and causal claims before issuing an Ed25519 signed report. The agent never applies a change.
 
-**Live evaluation site:** [causalpin.vercel.app](https://causalpin.vercel.app). Use **Try judge demo** for a prepared practice case, or create an explorer account to run a scoped replay. The hosted evaluation database currently contains synthetic replay cases and test accounts; no production telemetry has been connected.
+**Live evaluation site:** [causalpin.vercel.app](https://causalpin.vercel.app). Use **Try judge demo** for prepared synthetic observed cases and a practice replay, or create an explorer account to run a scoped replay. The hosted database contains generated operational data and test accounts; no production telemetry or customer records have been connected.
 
 ![CausalPin Round 2 console](assets/demo/round2-poster.jpg)
 
